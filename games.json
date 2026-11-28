@@ -7,7 +7,7 @@
     "controls": "WASD to move, mouse to look, E to interact",
     "description": "A frozen mountain, a breaking timeline. Climb, hunt, tame, and survive the anomaly.",
     "mark": "ASC",
-    "cover": "covers/ascend-frozen-anomaly.svg",
+    "cover": "covers/ascend-frozen-anomaly.jpg",
     "url": "play.html?game=ascend-frozen-anomaly"
   },
   {
@@ -18,7 +18,7 @@
     "controls": "WASD or arrow keys to drive, space to jump",
     "description": "Five vehicles, hand-built physics, and a playground of ramps. Ride, trick, and combo.",
     "mark": "OFF",
-    "cover": "covers/offroad-stunt-sandbox.svg",
+    "cover": "covers/offroad-stunt-sandbox.jpg",
     "url": "play.html?game=offroad-stunt-sandbox"
   },
   {
@@ -29,7 +29,7 @@
     "controls": "WASD and mouse; click to grab, F to punch",
     "description": "Eight maps, breakable streets, and a growing zombie horde. Punch, grab, rip, repeat.",
     "mark": "GS",
-    "cover": "covers/gali-sandbox.svg",
+    "cover": "covers/gali-sandbox.jpg",
     "url": "play.html?game=gali-sandbox"
   },
   {
@@ -40,7 +40,7 @@
     "controls": "WASD or arrow keys to drive, space to brake",
     "description": "Weld a car together in a dead desert and drive until something breaks.",
     "mark": "DD",
-    "cover": "covers/dusty-drive.svg",
+    "cover": "covers/dusty-drive.jpg",
     "url": "play.html?game=dusty-drive"
   },
   {
@@ -51,7 +51,7 @@
     "controls": "WASD and mouse, E to use, shift to run",
     "description": "Five keys, one gate, and something grinning in the dark. Escape the funhouse.",
     "mark": "LH",
-    "cover": "covers/funhouse-night.svg",
+    "cover": "covers/funhouse-night.jpg",
     "url": "play.html?game=funhouse-night"
   },
   {
@@ -62,7 +62,7 @@
     "controls": "Click or tap the ingredients in the order shown",
     "description": "Build every burger exactly as ordered before the lunch crowd overwhelms the grill.",
     "mark": "BR",
-    "cover": "covers/burger-rush.svg",
+    "cover": "covers/burger-rush.jpg",
     "url": "play.html?game=burger-rush"
   },
   {
@@ -73,7 +73,7 @@
     "controls": "Space or tap to jump",
     "description": "Percy the pig is out for a run. Tap to jump, keep going, and beat your best.",
     "mark": "HJ",
-    "cover": "covers/hogjog.svg",
+    "cover": "covers/hogjog.jpg",
     "url": "play.html?game=hogjog"
   },
   {
@@ -84,7 +84,7 @@
     "controls": "Arrow keys to move, Z to punch, X to kick",
     "description": "Step into the alley and fight your way to victory.",
     "mark": "BAB",
-    "cover": "covers/back-alley-brawl.svg",
+    "cover": "covers/back-alley-brawl.jpg",
     "url": "play.html?game=back-alley-brawl"
   },
   {
@@ -95,7 +95,7 @@
     "controls": "WASD and mouse to aim and shoot, R to reload",
     "description": "A 3D zombie shooter. Survive the story, hold the horde, or open the sandbox.",
     "mark": "DS",
-    "cover": "covers/dead-signal.svg",
+    "cover": "covers/dead-signal.jpg",
     "url": "play.html?game=dead-signal"
   },
   {
@@ -106,7 +106,7 @@
     "controls": "WASD to move, mouse to aim, click to fire",
     "description": "A western action ride. Saddle up and settle the score with the Merrick Gang.",
     "mark": "RF",
-    "cover": "covers/red-frontier.svg",
+    "cover": "covers/red-frontier.jpg",
     "url": "play.html?game=red-frontier"
   },
   {
@@ -117,7 +117,7 @@
     "controls": "Arrow keys to move, Z and X to attack",
     "description": "A rooftop physics brawler. One roof, two fighters, no safety rail.",
     "mark": "SS",
-    "cover": "covers/skyline-slam.svg",
+    "cover": "covers/skyline-slam.jpg",
     "url": "play.html?game=skyline-slam"
   },
   {
@@ -128,7 +128,7 @@
     "controls": "WASD or arrow keys to drive, space to brake",
     "description": "Sunset Boulevard after dark. Drive, deal, and outrun the heat in a neon open city.",
     "mark": "NV",
-    "cover": "covers/neon-vice.svg",
+    "cover": "covers/neon-vice.jpg",
     "url": "play.html?game=neon-vice"
   },
   {
@@ -139,7 +139,7 @@
     "controls": "WASD and mouse; E to gather, C to craft",
     "description": "Prehistoric survival. Hunt, craft, build, and keep the raiders off your pack.",
     "mark": "PV",
-    "cover": "covers/primal-valley.svg",
+    "cover": "covers/primal-valley.jpg",
     "url": "play.html?game=primal-valley"
   },
   {
@@ -150,7 +150,7 @@
     "controls": "WASD and mouse; E to gather, C to craft",
     "description": "Wash up on a dinosaur island. Gather, craft, build, and tame the creatures around you.",
     "mark": "PI",
-    "cover": "covers/primeval-isle.svg",
+    "cover": "covers/primeval-isle.jpg",
     "url": "play.html?game=primeval-isle"
   },
   {
@@ -161,7 +161,7 @@
     "controls": "Mouse or arrow keys to move the paddle",
     "description": "A fast arcade brick-breaker. Five hand-built levels, power-ups, and one paddle between you and the floor.",
     "mark": "BS",
-    "cover": "covers/brick-storm.svg",
+    "cover": "covers/brick-storm.jpg",
     "url": "play.html?game=brick-storm"
   }
 ]
