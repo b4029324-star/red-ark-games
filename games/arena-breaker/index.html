@@ -18,56 +18,191 @@
 (function () {
   'use strict';
   var K = window.RedArk3D;
-  var S = K.stage({ bg: 0x0b0e1a, fog: 0x0b0e1a, fogNear: 34, fogFar: 90, fov: 55 });
+  var S = K.stage({ bg: 0x0b0e1a, fog: 0x0b0e1a, fogNear: 38, fogFar: 100, fov: 55, shadows: true, exposure: 1.04 });
   var scene = S.scene, camera = S.camera;
   var hud = K.hud(), best = K.best('redark.arenabreaker.best');
 
-  scene.add(new THREE.HemisphereLight(0x7f9bff, 0x0a0a12, 0.85));
-  var key = new THREE.DirectionalLight(0xffe3d0, 1.15);
-  key.position.set(10, 22, 8);
-  scene.add(key);
+  scene.add(new THREE.HemisphereLight(0x8fa8ff, 0x0a0a12, 0.45));
+  var key = K.sun(scene, { color: 0xffe8d6, intensity: 1.9, x: 12, y: 24, z: 10, size: 24, map: 1024, far: 80 });
+  var red = new THREE.PointLight(0xff2a4a, 2.2, 30);
+  red.position.set(-10, 3.5, -10);
+  scene.add(red);
+  var cyan = new THREE.PointLight(0x3ad8ff, 1.6, 26);
+  cyan.position.set(11, 3, 9);
+  scene.add(cyan);
 
   var R = 19;
-  var floor = new THREE.Mesh(new THREE.CircleGeometry(R, 48), new THREE.MeshStandardMaterial({ color: 0x11131f, roughness: 0.95 }));
+
+  /* Plated arena floor with a baked hazard band. */
+  var floorTex = K.tex(256, 256, function (g, w, h) {
+    g.fillStyle = '#141824'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 2200, 0.10, 80);
+    g.strokeStyle = 'rgba(70,90,130,.55)'; g.lineWidth = 6;
+    g.strokeRect(3, 3, w - 6, h - 6);
+    g.strokeStyle = 'rgba(255,60,90,.35)'; g.lineWidth = 2;
+    g.strokeRect(12, 12, w - 24, h - 24);
+    for (var i = 0; i < 24; i++) {
+      g.fillStyle = 'rgba(255,255,255,.05)';
+      g.fillRect(Math.random() * w, Math.random() * h, 12, 2);
+    }
+  }, 8, 8);
+  var floor = new THREE.Mesh(new THREE.CircleGeometry(R, 56),
+    new THREE.MeshStandardMaterial({ map: floorTex, color: 0x9aa6c2, roughness: 0.55, metalness: 0.45 }));
   floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
   scene.add(floor);
 
-  var grid = new THREE.GridHelper(R * 2, 26, 0x2a3350, 0x1a2033);
-  grid.position.y = 0.01;
+  var grid = new THREE.Mesh(new THREE.RingGeometry(R - 0.4, R, 64),
+    new THREE.MeshStandardMaterial({ color: 0xff3355, emissive: 0xff1740, emissiveIntensity: 2.4, roughness: 0.4 }));
+  grid.rotation.x = -Math.PI / 2;
+  grid.position.y = 0.02;
   scene.add(grid);
 
-  var ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.22, 8, 80), new THREE.MeshBasicMaterial({ color: 0xff3355 }));
+  var ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.22, 10, 90),
+    new THREE.MeshStandardMaterial({ color: 0xff4d63, emissive: 0xff1f3f, emissiveIntensity: 2.6, metalness: 0.3, roughness: 0.35 }));
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.05;
+  ring.position.y = 0.12;
   scene.add(ring);
 
+  /* Soldier: helmet, visor, armour plates, rifle and a walk cycle. */
+  var armour = new THREE.MeshStandardMaterial({ color: 0xdfe6f2, metalness: 0.45, roughness: 0.42 });
+  var darkKit = new THREE.MeshStandardMaterial({ color: 0x1b2130, metalness: 0.4, roughness: 0.6 });
+  var visorMat = new THREE.MeshStandardMaterial({ color: 0x0e2a33, emissive: 0x39d6ff, emissiveIntensity: 1.8, metalness: 0.7, roughness: 0.2 });
+  var gunMat = new THREE.MeshStandardMaterial({ color: 0x2b3142, metalness: 0.85, roughness: 0.32 });
+
+  function mk(geo, mat, x, y, z) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true;
+    return m;
+  }
+
   var hero = new THREE.Group();
-  var body = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.9, 1.5, 14), new THREE.MeshStandardMaterial({ color: 0xe8eef7, metalness: 0.3, roughness: 0.45 }));
-  body.position.y = 0.9;
-  hero.add(body);
-  var visor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.1), new THREE.MeshBasicMaterial({ color: 0x4be3ff }));
-  visor.position.set(0, 1.25, 0.62);
-  hero.add(visor);
-  var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0x2b3142 }));
+  var hips = new THREE.Group();
+  hips.position.y = 0.86;
+  hero.add(hips);
+  hips.add(mk(new THREE.BoxGeometry(0.52, 0.22, 0.32), darkKit, 0, 0.02, 0));
+
+  function heroLeg(sx) {
+    var g = new THREE.Group();
+    g.position.set(sx, 0, 0);
+    g.add(mk(new THREE.BoxGeometry(0.2, 0.42, 0.22), darkKit, 0, -0.22, 0));
+    var knee = new THREE.Group();
+    knee.position.y = -0.44;
+    knee.add(mk(new THREE.BoxGeometry(0.18, 0.4, 0.2), darkKit, 0, -0.2, 0));
+    knee.add(mk(new THREE.BoxGeometry(0.2, 0.12, 0.3), gunMat, 0, -0.42, 0.04));
+    g.add(knee);
+    hips.add(g);
+    return { hip: g, knee: knee };
+  }
+  var hLegL = heroLeg(-0.15), hLegR = heroLeg(0.15);
+
+  var chest = new THREE.Group();
+  chest.position.y = 1.06;
+  chest.add(mk(new THREE.BoxGeometry(0.56, 0.52, 0.3), armour, 0, 0.24, 0));
+  chest.add(mk(new THREE.BoxGeometry(0.5, 0.16, 0.34), armour, 0, 0.5, 0.01));
+  chest.add(mk(new THREE.BoxGeometry(0.34, 0.3, 0.06), visorMat, 0, 0.2, 0.17));
+  [-0.32, 0.32].forEach(function (x) {
+    var pad = mk(new THREE.SphereGeometry(0.15, 12, 10), armour, x, 0.44, 0);
+    pad.scale.set(1, 0.8, 1);
+    chest.add(pad);
+  });
+  var head = new THREE.Group();
+  head.position.y = 0.63;
+  var helm = mk(new THREE.SphereGeometry(0.18, 16, 12), armour, 0, 0, 0);
+  helm.scale.set(1, 1.05, 1.05);
+  head.add(helm);
+  var face = mk(new THREE.BoxGeometry(0.24, 0.09, 0.04), visorMat, 0, 0.01, 0.17);
+  head.add(face);
+  chest.add(head);
+
+  var armR = new THREE.Group();
+  armR.position.set(0.34, 0.34, 0);
+  armR.add(mk(new THREE.BoxGeometry(0.14, 0.34, 0.15), armour, 0, -0.17, 0));
+  var foreR = new THREE.Group();
+  foreR.position.y = -0.34;
+  foreR.add(mk(new THREE.BoxGeometry(0.12, 0.3, 0.13), darkKit, 0, -0.15, 0));
+  armR.add(foreR);
+  chest.add(armR);
+
+  var armL = new THREE.Group();
+  armL.position.set(-0.34, 0.34, 0);
+  armL.add(mk(new THREE.BoxGeometry(0.14, 0.34, 0.15), armour, 0, -0.17, 0));
+  var foreL = new THREE.Group();
+  foreL.position.y = -0.34;
+  foreL.add(mk(new THREE.BoxGeometry(0.12, 0.3, 0.13), darkKit, 0, -0.15, 0));
+  armL.add(foreL);
+  chest.add(armL);
+
+  var rifle = new THREE.Group();
+  rifle.position.set(0, -0.42, 0.28);
+  rifle.add(mk(new THREE.BoxGeometry(0.09, 0.12, 0.62), gunMat, 0, 0, 0.1));
+  var barrel = mk(new THREE.CylinderGeometry(0.032, 0.032, 0.5, 10), gunMat, 0, 0.01, 0.62);
   barrel.rotation.x = Math.PI / 2;
-  barrel.position.set(0, 1.05, 0.75);
-  hero.add(barrel);
+  rifle.add(barrel);
+  rifle.add(mk(new THREE.BoxGeometry(0.06, 0.2, 0.1), gunMat, 0, -0.13, 0.02));
+  rifle.add(mk(new THREE.BoxGeometry(0.07, 0.08, 0.22), gunMat, 0, 0.02, -0.26));
+  var muzzle = K.glow(0xffd07a, 1.5);
+  muzzle.position.set(0, 0.01, 0.9);
+  muzzle.visible = false;
+  rifle.add(muzzle);
+  armR.add(rifle);
+  rifle.position.set(-0.02, -0.36, 0.3);
+  hero.userData.rifle = rifle;
+  hero.userData.muzzle = muzzle;
+
+  var torso = chest;
+  hero.add(chest);
   scene.add(hero);
 
-  var aim = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.6, 20), new THREE.MeshBasicMaterial({ color: 0xff4d63, side: THREE.DoubleSide }));
+  var aim = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.6, 24),
+    new THREE.MeshBasicMaterial({ color: 0xff4d63, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
   aim.rotation.x = -Math.PI / 2;
   aim.position.y = 0.03;
   scene.add(aim);
 
+  /* Drone bots: armoured core, red optic ring and three scuttling legs. */
+  var droneShell = new THREE.MeshStandardMaterial({ color: 0x3a4152, metalness: 0.8, roughness: 0.35 });
+  var droneEye = new THREE.MeshStandardMaterial({ color: 0xff8a9a, emissive: 0xff1a3a, emissiveIntensity: 3, roughness: 0.3 });
   var enemies = [], shots = [];
   for (var i = 0; i < 26; i++) {
-    var e = new THREE.Mesh(new THREE.IcosahedronGeometry(0.72, 0), new THREE.MeshStandardMaterial({ color: 0xff4d63, emissive: 0x5a0a16, emissiveIntensity: 1, flatShading: true }));
+    var e = new THREE.Group();
+    var core = mk(new THREE.IcosahedronGeometry(0.55, 0), droneShell, 0, 0, 0);
+    core.scale.set(1, 0.85, 1);
+    e.add(core);
+    var collar = mk(new THREE.TorusGeometry(0.62, 0.06, 6, 22), droneShell, 0, 0, 0);
+    collar.rotation.x = Math.PI / 2;
+    e.add(collar);
+    e.add(mk(new THREE.SphereGeometry(0.16, 12, 10), droneEye, 0, 0, 0.52));
+    var eyeGlow = K.glow(0xff3050, 1.7);
+    eyeGlow.position.set(0, 0, 0.6);
+    e.add(eyeGlow);
+    var legs = [];
+    for (var lg = 0; lg < 3; lg++) {
+      var a = (lg / 3) * Math.PI * 2;
+      var leg = new THREE.Group();
+      leg.position.set(Math.cos(a) * 0.42, -0.1, Math.sin(a) * 0.42);
+      leg.rotation.y = -a;
+      var thigh = mk(new THREE.BoxGeometry(0.07, 0.42, 0.07), droneShell, 0, -0.21, 0);
+      thigh.rotation.x = 0.45;
+      leg.add(thigh);
+      e.add(leg);
+      legs.push(leg);
+    }
+    e.userData.legs = legs;
     e.visible = false;
     scene.add(e);
     enemies.push(e);
   }
+  var shotMat = new THREE.MeshStandardMaterial({ color: 0xffe9a8, emissive: 0xffc23c, emissiveIntensity: 3, roughness: 0.3 });
+  var trailMat = new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
   for (i = 0; i < 14; i++) {
-    var b = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe066 }));
+    var b = new THREE.Group();
+    b.add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), shotMat));
+    var trail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.09, 1.1, 8), trailMat);
+    trail.rotation.x = Math.PI / 2;
+    trail.position.z = -0.6;
+    b.add(trail);
     b.visible = false;
     scene.add(b);
     shots.push(b);
@@ -121,6 +256,9 @@
     dir.y = 0;
     dir.normalize();
     b.userData.v = dir.multiplyScalar(34);
+    b.rotation.y = Math.atan2(dir.x, dir.z);
+    st.recoil = 0.32;
+    muzzle.visible = true;
     b.userData.life = 1.4;
     b.visible = true;
     st.score += 1;
@@ -152,7 +290,22 @@
     if (d > R - 1.2) { st.x = (st.x / d) * (R - 1.2); st.z = (st.z / d) * (R - 1.2); }
     hero.position.set(st.x, 0, st.z);
     hero.rotation.y = Math.atan2(aimPt.x - st.x, aimPt.z - st.z);
+    var moving = mx || mz;
+    st.t2 = (st.t2 || 0) + dt * (moving ? 9 : 2.2);
+    var sw = Math.sin(st.t2) * (moving ? 0.7 : 0.1);
+    hLegL.hip.rotation.x = sw; hLegR.hip.rotation.x = -sw;
+    hLegL.knee.rotation.x = Math.max(0, -sw) * 0.9 + 0.1;
+    hLegR.knee.rotation.x = Math.max(0, sw) * 0.9 + 0.1;
+    armL.rotation.x = -0.35 - sw * 0.4;
+    armL.rotation.z = 0.22;
+    foreL.rotation.x = -0.5;
+    chest.position.y = 1.06 + Math.abs(sw) * 0.02;
+    chest.rotation.x = 0.06;
+    st.recoil = Math.max(0, (st.recoil || 0) - dt * 3.2);
+    armR.rotation.x = -0.2 - st.recoil * 1.6;
+    rifle.position.z = 0.3 - st.recoil * 0.1;
 
+    if (st.recoil <= 0.05) muzzle.visible = false;
     if (st.kills >= 4 + st.wave * 2) { st.wave++; st.kills = 0; spawnWave(); }
 
     enemies.forEach(function (e) {
@@ -162,7 +315,9 @@
       e.position.x += (dx / dl) * e.userData.speed * dt;
       e.position.z += (dz / dl) * e.userData.speed * dt;
       e.rotation.y += dt * 1.6;
-      e.position.y = 0.75 + Math.sin(st.t * 4 + e.position.x) * 0.12;
+      e.position.y = 0.82 + Math.sin(st.t * 4 + e.position.x) * 0.1;
+      var scuttle = Math.sin(st.t * 12 + e.position.z) * 0.35;
+      e.userData.legs.forEach(function (leg, k) { leg.rotation.x = scuttle * (k % 2 ? 1 : -1); });
       if (dl < 1.5) {
         e.visible = false;
         st.lives--;
@@ -190,6 +345,8 @@
 
     if (enemies.filter(function (e) { return e.visible; }).length === 0 && st.run) spawnWave();
 
+    key.position.set(st.x + 12, 24, st.z + 10);
+    key.target.position.set(st.x, 0, st.z);
     camera.position.set(st.x * 0.55 + 0.001, 24, st.z * 0.55 + 18);
     camera.lookAt(st.x * 0.6, 0, st.z * 0.6 - 1.5);
 

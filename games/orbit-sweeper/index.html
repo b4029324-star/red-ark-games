@@ -18,55 +18,124 @@
 (function () {
   'use strict';
   var K = window.RedArk3D;
-  var S = K.stage({ bg: 0x070c1e, fog: 0x070c1e, fogNear: 26, fogFar: 96, fov: 74 });
+  var S = K.stage({ bg: 0x070c1e, fog: 0x070c1e, fogNear: 30, fogFar: 110, fov: 74, shadows: false, exposure: 1.1 });
   var scene = S.scene, camera = S.camera;
   var hud = K.hud(), best = K.best('redark.orbitsweeper.best');
 
-  scene.add(new THREE.AmbientLight(0x7788cc, 1.25));
-  var head = new THREE.PointLight(0xaad4ff, 1.4, 40);
+  scene.add(new THREE.AmbientLight(0x6f80c0, 0.85));
+  var torch = new THREE.DirectionalLight(0xbfd4ff, 1.1);
+  torch.position.set(3, 6, 4);
+  scene.add(torch);
+  var head = new THREE.PointLight(0xaad4ff, 1.8, 46);
   scene.add(head);
 
   var TUBE_R = 5.2;
-  var tube = new THREE.Mesh(
-    new THREE.CylinderGeometry(TUBE_R, TUBE_R, 260, 26, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x24406e, wireframe: true, side: THREE.BackSide })
-  );
+
+  /* Panelled tunnel wall: plating texture plus an emissive grid that scrolls. */
+  var wallTex = K.tex(256, 256, function (g, w, h) {
+    g.fillStyle = '#1b2b4a'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 1800, 0.12, 70);
+    g.strokeStyle = 'rgba(110,150,220,.5)'; g.lineWidth = 4;
+    for (var x = 0; x <= w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    for (var y = 0; y <= h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    g.strokeStyle = 'rgba(90,220,255,.75)'; g.lineWidth = 2;
+    for (var y2 = 32; y2 < h; y2 += 64) { g.beginPath(); g.moveTo(0, y2); g.lineTo(w, y2); g.stroke(); }
+  }, 8, 18);
+  var tubeMat = new THREE.MeshStandardMaterial({
+    map: wallTex, color: 0x7f93c0, roughness: 0.55, metalness: 0.55,
+    emissiveMap: wallTex, emissive: 0x3a7ad0, emissiveIntensity: 0.55,
+    side: THREE.BackSide
+  });
+  var tube = new THREE.Mesh(new THREE.CylinderGeometry(TUBE_R, TUBE_R, 260, 32, 1, true), tubeMat);
   tube.rotation.x = Math.PI / 2;
   tube.position.z = -110;
   scene.add(tube);
 
   var hoops = [];
+  var hoopMat = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, emissive: 0x3fa8ff, emissiveIntensity: 2.2, metalness: 0.8, roughness: 0.25 });
   for (var i = 0; i < 16; i++) {
-    var h = new THREE.Mesh(new THREE.TorusGeometry(TUBE_R - 0.1, 0.06, 6, 40), new THREE.MeshBasicMaterial({ color: 0x5b8cff }));
+    var h = new THREE.Mesh(new THREE.TorusGeometry(TUBE_R - 0.1, 0.075, 8, 44), hoopMat);
+    h.add(K.glow(0x3fa8ff, 1.4));
     h.position.z = -i * 18;
     scene.add(h);
     hoops.push(h);
   }
 
+  /* Ship: nose cone, fuselage, canopy, swept wings, twin engines, exhaust glow. */
+  var hullMat = new THREE.MeshStandardMaterial({ color: 0xe4ecf8, metalness: 0.7, roughness: 0.28 });
+  var accentMat = new THREE.MeshStandardMaterial({ color: 0xd21f3a, metalness: 0.55, roughness: 0.3 });
+  var canopyMat = new THREE.MeshStandardMaterial({ color: 0x0b1a2a, metalness: 0.95, roughness: 0.06 });
   var ship = new THREE.Group();
-  var hull = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.9, 10), new THREE.MeshStandardMaterial({ color: 0xdfe9ff, metalness: 0.6, roughness: 0.3 }));
-  hull.rotation.x = -Math.PI / 2;
-  ship.add(hull);
-  [[-0.75, 0.1], [0.75, 0.1]].forEach(function (p) {
-    var wing = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.1, 0.6), new THREE.MeshStandardMaterial({ color: 0xff3355, metalness: 0.4, roughness: 0.4 }));
-    wing.position.set(p[0], 0, p[1]);
-    wing.rotation.z = p[0] > 0 ? -0.22 : 0.22;
+  var nose = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.1, 16), hullMat);
+  nose.rotation.x = -Math.PI / 2;
+  nose.position.z = -1.15;
+  ship.add(nose);
+  var fus = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 1.8, 16), hullMat);
+  fus.rotation.x = Math.PI / 2;
+  ship.add(fus);
+  var canopy = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), canopyMat);
+  canopy.scale.set(1, 0.75, 1.5);
+  canopy.position.set(0, 0.24, -0.35);
+  ship.add(canopy);
+  var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.09, 1.3), accentMat);
+  stripe.position.set(0, -0.06, -0.1);
+  ship.add(stripe);
+  [[-1, 1], [1, 1], [-0.85, -1], [0.85, -1]].forEach(function (p) {
+    var wing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.07, 0.62), hullMat);
+    wing.position.set(p[0] * 0.6, -0.02, p[1] * 0.42);
+    wing.rotation.z = p[0] > 0 ? -0.18 : 0.18;
+    wing.rotation.y = p[0] > 0 ? -p[1] * 0.24 : p[1] * 0.24;
     ship.add(wing);
+    var tip = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, 0.24), accentMat);
+    tip.position.set(p[0] * 1.05, -0.02, p[1] * 0.42);
+    ship.add(tip);
   });
-  var flame = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), new THREE.MeshBasicMaterial({ color: 0x66d9ff }));
-  flame.position.z = 1.1;
-  ship.add(flame);
+  var flameMat = new THREE.MeshStandardMaterial({ color: 0xbfefff, emissive: 0x4fc9ff, emissiveIntensity: 3, roughness: 0.2 });
+  var flames = [];
+  [-0.22, 0.22].forEach(function (x) {
+    var engine = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.36, 12), accentMat);
+    engine.rotation.x = Math.PI / 2;
+    engine.position.set(x, 0, 0.92);
+    ship.add(engine);
+    var f = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.55, 12), flameMat);
+    f.rotation.x = Math.PI / 2;
+    f.position.set(x, 0, 1.36);
+    ship.add(f);
+    var gl = K.glow(0x63d6ff, 1.1);
+    gl.position.set(x, 0, 1.42);
+    ship.add(gl);
+    flames.push(f);
+  });
+  var flame = flames[0];
   scene.add(ship);
 
   var mines = [], cores = [];
+  var mineShell = new THREE.MeshStandardMaterial({ color: 0x3a2030, metalness: 0.8, roughness: 0.35 });
+  var mineGlow = new THREE.MeshStandardMaterial({ color: 0xff8090, emissive: 0xff1230, emissiveIntensity: 3, roughness: 0.3 });
   for (i = 0; i < 12; i++) {
-    var m = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), new THREE.MeshStandardMaterial({ color: 0xff2e46, emissive: 0x6a0a16, roughness: 0.7, flatShading: true }));
+    var m = new THREE.Group();
+    m.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), mineShell));
+    var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), mineGlow);
+    m.add(bulb);
+    m.add(K.glow(0xff2a45, 2.2));
+    for (var s2 = 0; s2 < 4; s2++) {
+      var spike = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 6), mineShell);
+      var aa = (s2 / 4) * Math.PI * 2;
+      spike.position.set(Math.cos(aa) * 0.5, Math.sin(aa) * 0.5, 0);
+      spike.rotation.z = -aa + Math.PI / 2;
+      m.add(spike);
+    }
     m.visible = false;
     scene.add(m);
     mines.push(m);
   }
   for (i = 0; i < 10; i++) {
-    var c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 0), new THREE.MeshBasicMaterial({ color: 0x66e0ff }));
+    var c = new THREE.Group();
+    var gem = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 0), new THREE.MeshStandardMaterial({ color: 0xbdf0ff, emissive: 0x31c8ff, emissiveIntensity: 3, metalness: 0.4, roughness: 0.2 }));
+    c.add(gem);
+    c.add(K.glow(0x45d4ff, 1.9));
+    var halo = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.02, 4, 24), new THREE.MeshBasicMaterial({ color: 0x66e0ff, transparent: true, opacity: 0.7 }));
+    c.add(halo);
     c.visible = false;
     scene.add(c);
     cores.push(c);
@@ -122,12 +191,17 @@
     st.score += st.speed * dt * 0.9;
 
     ship.position.set(st.x, st.y, 0);
+    head.position.set(st.x, st.y + 0.6, 2.4);
     st.tilt += ((-st.vx * 0.05) - st.tilt) * Math.min(1, dt * 6);
     ship.rotation.z = st.tilt;
+    ship.rotation.y = -st.vx * 0.02;
     ship.rotation.x = st.vy * 0.03;
-    flame.scale.setScalar(1 + Math.sin(st.t * 30) * 0.18);
+    flames.forEach(function (f, k) {
+      f.scale.set(1 + Math.sin(st.t * 30 + k) * 0.2, 1, 1 + Math.sin(st.t * 30 + k) * 0.2);
+    });
 
     var dz = st.speed * dt;
+    wallTex.offset.y -= dz / 14.5;
     hoops.forEach(function (h) {
       h.position.z += dz;
       if (h.position.z > 10) h.position.z -= 16 * 18;

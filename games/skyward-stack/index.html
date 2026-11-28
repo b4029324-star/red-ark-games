@@ -18,25 +18,62 @@
 (function () {
   'use strict';
   var K = window.RedArk3D;
-  var S = K.stage({ bg: 0x0a0d18, fog: 0x0a0d18, fogNear: 40, fogFar: 130, fov: 46 });
+  var S = K.stage({ bg: 0x0a0d18, fog: 0x0a0d18, fogNear: 46, fogFar: 150, fov: 46, shadows: true, exposure: 1.05 });
   var scene = S.scene, camera = S.camera;
   var hud = K.hud(), best = K.best('redark.skywardstack.best');
 
-  scene.add(new THREE.HemisphereLight(0xa9c6ff, 0x14182a, 0.95));
-  var sun = new THREE.DirectionalLight(0xffe9d0, 1.25);
-  sun.position.set(12, 26, 14);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(512, 512);
-  scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xa9c6ff, 0x0d1020, 0.5));
+  var sun = K.sun(scene, { color: 0xffe6c8, intensity: 2.1, x: 15, y: 27, z: 13, size: 17, map: 1024, far: 80 });
+  var rimLight = new THREE.DirectionalLight(0xff4d6b, 0.85);
+  rimLight.position.set(-12, 9, -13);
+  scene.add(rimLight);
 
-  var ground = new THREE.Mesh(new THREE.CircleGeometry(26, 40), new THREE.MeshStandardMaterial({ color: 0x11162a, roughness: 1 }));
+  /* Brushed concrete pad with painted markings. */
+  var padTex = K.tex(256, 256, function (g, w, h) {
+    g.fillStyle = '#2a3040'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 2400, 0.12, 90);
+    g.strokeStyle = 'rgba(120,140,175,.18)';
+    g.lineWidth = 2;
+    for (var i = 0; i <= w; i += 64) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke();
+      g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke();
+    }
+  }, 7, 7);
+  var ground = new THREE.Mesh(new THREE.CircleGeometry(26, 48),
+    new THREE.MeshStandardMaterial({ map: padTex, color: 0x8b96ad, roughness: 0.72, metalness: 0.28 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
-  var rim = new THREE.Mesh(new THREE.TorusGeometry(26, 0.12, 6, 60), new THREE.MeshBasicMaterial({ color: 0xff3355 }));
+  var rim = new THREE.Mesh(new THREE.TorusGeometry(26, 0.12, 8, 72),
+    new THREE.MeshStandardMaterial({ color: 0xff3355, emissive: 0xff1740, emissiveIntensity: 2.2, roughness: 0.4 }));
   rim.rotation.x = -Math.PI / 2;
   rim.position.y = 0.02;
   scene.add(rim);
+
+  /* Distant skyline with lit windows, so the tower reads as a real city rooftop. */
+  var winTex = K.tex(128, 256, function (g, w, h) {
+    g.fillStyle = '#0a0d16'; g.fillRect(0, 0, w, h);
+    for (var y = 6; y < h - 6; y += 12) {
+      for (var x = 6; x < w - 6; x += 12) {
+        if (Math.random() < 0.42) {
+          g.fillStyle = Math.random() < 0.3 ? 'rgba(255,205,150,.85)' : 'rgba(140,180,255,.55)';
+          g.fillRect(x, y, 6, 7);
+        }
+      }
+    }
+  }, 1, 1);
+  var towerMat = new THREE.MeshStandardMaterial({ color: 0x1d2436, roughness: 0.85, metalness: 0.15 });
+  var litMat = new THREE.MeshStandardMaterial({ map: winTex, emissiveMap: winTex, emissive: 0xffffff, emissiveIntensity: 0.9, roughness: 0.9 });
+  for (var i = 0; i < 26; i++) {
+    var ang = (i / 26) * Math.PI * 2 + 0.2;
+    var rad = 31 + Math.random() * 13;
+    var hgt = 7 + Math.random() * 20;
+    var bld = new THREE.Mesh(new THREE.BoxGeometry(4 + Math.random() * 5, hgt, 4 + Math.random() * 5),
+      i % 3 === 0 ? litMat : towerMat);
+    bld.position.set(Math.cos(ang) * rad, hgt / 2, Math.sin(ang) * rad);
+    bld.rotation.y = ang;
+    scene.add(bld);
+  }
 
   var BASE = 3.2, H = 0.72;
   var tower = [];
@@ -44,11 +81,30 @@
   var st = { run: false, height: 0, width: BASE, depth: BASE, x: 0, z: 0, axis: 'x', dir: 1, speed: 3.4, score: 0, combo: 0, trail: 0 };
 
   var COLORS = [0xff4257, 0xff9a3c, 0xffe066, 0x5ce1a8, 0x4bb8ff, 0xa77bff];
+  var blockTex = K.tex(128, 128, function (g, w, h) {
+    g.fillStyle = '#e8e8e8'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 900, 0.10, 90);
+    g.strokeStyle = 'rgba(60,60,60,.35)'; g.lineWidth = 3;
+    g.strokeRect(1.5, 1.5, w - 3, h - 3);
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1;
+    g.strokeRect(6, 6, w - 12, h - 12);
+  }, 1, 1);
+  function blockMat(color, rough) {
+    return new THREE.MeshStandardMaterial({
+      map: blockTex, color: color, roughness: rough === undefined ? 0.58 : rough,
+      metalness: 0.22, emissive: color, emissiveIntensity: 0.07
+    });
+  }
+  var marker = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.3, 24),
+    new THREE.MeshBasicMaterial({ color: 0x66e0ff, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
+  marker.rotation.x = -Math.PI / 2;
+  marker.visible = false;
+  scene.add(marker);
 
   function colorFor(i) { return COLORS[i % COLORS.length]; }
 
   function addBlock(w, d, x, z, y, color) {
-    var m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), new THREE.MeshStandardMaterial({ color: color, roughness: 0.55, metalness: 0.12 }));
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), blockMat(color));
     m.position.set(x, y, z);
     m.castShadow = true;
     m.receiveShadow = true;
@@ -60,7 +116,7 @@
   function makeMover() {
     var w = st.axis === 'x' ? st.width : st.width;
     var d = st.depth;
-    var m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), new THREE.MeshStandardMaterial({ color: colorFor(st.height + 1), roughness: 0.45, metalness: 0.15, emissive: 0x120a14 }));
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), blockMat(colorFor(st.height + 1), 0.42));
     m.castShadow = true;
     var y = H / 2 + st.height * H;
     if (st.axis === 'x') {
@@ -70,6 +126,7 @@
     }
     scene.add(m);
     mover = m;
+    st.axisT0 = performance.now();
   }
 
   function clearTower() {
@@ -148,16 +205,13 @@
     }
     if (!mover) makeMover();
 
+    /* Position from wall-clock time, so the sweep is the same speed whatever the frame rate. */
     var reach = BASE * 1.7;
-    if (st.axis === 'x') {
-      mover.position.x += st.dir * st.speed * dt;
-      if (mover.position.x > reach) { mover.position.x = reach; st.dir = -1; }
-      if (mover.position.x < -reach) { mover.position.x = -reach; st.dir = 1; }
-    } else {
-      mover.position.z += st.dir * st.speed * dt;
-      if (mover.position.z > reach) { mover.position.z = reach; st.dir = -1; }
-      if (mover.position.z < -reach) { mover.position.z = -reach; st.dir = 1; }
-    }
+    var sweep = (st.speed * (performance.now() - st.axisT0) / 1000) % (2 * reach);
+    if (sweep > reach) sweep = 2 * reach - sweep;
+    sweep -= reach;
+    if (st.axis === 'x') mover.position.x = sweep;
+    else mover.position.z = sweep;
 
     if (K.keys.down('Space')) {
       if (!dropFired) { dropFired = true; drop(); }
@@ -166,6 +220,8 @@
     }
 
     var topY = st.height * H;
+    marker.visible = true;
+    marker.position.set(st.axis === 'x' ? mover.position.x : st.x, topY + 0.02, st.axis === 'x' ? st.z : mover.position.z);
     camera.position.set(st.x + 11, topY + 7.5, st.z + 13);
     camera.lookAt(st.x, Math.max(1, topY - 0.6), st.z);
 

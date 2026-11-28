@@ -13,6 +13,11 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = !!o.shadows;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
+    if (THREE.ACESFilmicToneMapping !== undefined) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = o.exposure || 1.02;
+    }
     host.appendChild(renderer.domElement);
 
     var scene = new THREE.Scene();
@@ -94,6 +99,69 @@
       },
       hide: function () { el.classList.remove('on'); }
     };
+  };
+
+  /* Procedural canvas textures — one 256px sheet per material, no downloads. */
+  K.tex = function (w, h, draw, rx, ry) {
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx || 1, ry || 1);
+    if (THREE.sRGBEncoding !== undefined) t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 4;
+    return t;
+  };
+
+  /* Speckle pass used by every surface so nothing looks like flat plastic. */
+  K.grain = function (g, w, h, count, alpha, spread) {
+    for (var i = 0; i < count; i++) {
+      var v = Math.floor(Math.random() * (spread || 60));
+      g.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (alpha || 0.08) + ')';
+      g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+  };
+
+  /* Soft radial sprite, used for headlights, flames, embers and pickups. */
+  K.glow = function (color, size) {
+    var t = K.tex(64, 64, function (g, w, h) {
+      var grd = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      grd.addColorStop(0, 'rgba(255,255,255,1)');
+      grd.addColorStop(0.35, 'rgba(255,255,255,.55)');
+      grd.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grd;
+      g.fillRect(0, 0, w, h);
+    });
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: t, color: color, blending: THREE.AdditiveBlending,
+      transparent: true, depthWrite: false
+    }));
+    sp.scale.set(size || 3, size || 3, 1);
+    return sp;
+  };
+
+  /* Key light with a shadow frustum tight enough to stay sharp on a small map. */
+  K.sun = function (scene, o) {
+    o = o || {};
+    var light = new THREE.DirectionalLight(o.color === undefined ? 0xfff1df : o.color, o.intensity || 1.4);
+    light.position.set(o.x === undefined ? 12 : o.x, o.y === undefined ? 24 : o.y, o.z === undefined ? 10 : o.z);
+    if (o.shadows !== false) {
+      light.castShadow = true;
+      var size = o.size || 24;
+      light.shadow.mapSize.set(o.map || 1024, o.map || 1024);
+      light.shadow.camera.left = -size;
+      light.shadow.camera.right = size;
+      light.shadow.camera.top = size;
+      light.shadow.camera.bottom = -size;
+      light.shadow.camera.near = 1;
+      light.shadow.camera.far = o.far || 90;
+      light.shadow.bias = -0.0008;
+      light.shadow.normalBias = 0.02;
+    }
+    scene.add(light);
+    scene.add(light.target);
+    return light;
   };
 
   /* Deterministic little PRNG so layouts look hand-placed but stay cheap. */
