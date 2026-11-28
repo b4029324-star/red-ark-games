@@ -192,20 +192,17 @@
     var src = window.location.href;
     var title = PRESETS[state.preset].title;
 
-    var anchor = document.createElement('a');
-    anchor.href = 'about:blank';
-    anchor.target = BLANK_NAME;
-    anchor.style.display = 'none';
-    anchor.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-
     var painted = false;
     var tries = 0;
+    /* Ask for the tab right now, while the click still counts as the person's
+       own action. A look-up by name later, on a timer, is outside that grace
+       period, and browsers that refuse it are why the button could look dead
+       even in an ordinary tab. */
+    var target = null;
+    try { target = window.open('about:blank', BLANK_NAME); } catch (err) { target = null; }
     function paint() {
-      var win = null;
-      try { win = window.open('', BLANK_NAME); } catch (err) { win = null; }
+      var win = target && !target.closed ? target : null;
+      if (!win) { try { win = window.open('', BLANK_NAME); } catch (err) { win = null; } }
       if (win) {
         try {
           // Leave a page the person opened in that tab themselves alone.
@@ -221,6 +218,7 @@
       if (!painted && ++tries < 20) { window.setTimeout(paint, 100); return; }
       if (!painted) note('This page cannot open a tab — the site is inside a preview frame or tabs are blocked. Use the site at its own address.');
     }
+    paint();
     window.setTimeout(paint, 40);
     return true;
   }
