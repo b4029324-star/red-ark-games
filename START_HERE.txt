@@ -1,0 +1,9 @@
+RED ARK GAMES hub
+- Open index.html or games.html to use the fourteen-game library.
+- Click anywhere on a game card (or PLAY NOW) to open it in the page.
+- In the player: Play Game, Pause/Resume, Fullscreen, and Exit Game.
+- Fork Knife is included in games/FORK KNIFE but needs its own Node/WebSocket
+  server, so it is not part of the static player.
+- Use the ADMIN button and the password you supplied to manage games and featured ads.
+- This is a browser-only prototype: the password gate and localStorage are not
+  secure/shared across visitors.

@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home - Google Classroom</title>
+<meta name="description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f9d58'/%3E%3Crect x='13' y='17' width='38' height='26' rx='3' fill='%23fff'/%3E%3Ccircle cx='25' cy='28' r='5' fill='%230f9d58'/%3E%3Ccircle cx='40' cy='25' r='2' fill='%230f9d58'/%3E%3Ccircle cx='45' cy='25' r='2' fill='%230f9d58'/%3E%3Ccircle cx='40' cy='31' r='2' fill='%230f9d58'/%3E%3Ccircle cx='45' cy='31' r='2' fill='%230f9d58'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Google Classroom">
+<meta property="og:title" content="Home - Google Classroom">
+<meta property="og:description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<script src="cloak.js"></script>
+<script src="library.js"></script>
+<meta name="description" content="Play Back Alley Brawl right here on RED ARK GAMES — no downloads, no new tabs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090a0d'/%3E%3Ccircle cx='32' cy='32' r='17' fill='%23e32636'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#090a0d;--red:#e32636;--text:#f4f4f5;--muted:#a5a7ad}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#241015 0,#090a0d 42%);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{padding:18px clamp(18px,5vw,64px);border-bottom:1px solid #292c33;background:#090a0ddd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:900;letter-spacing:2px;font-size:clamp(18px,3vw,24px);color:var(--text);text-decoration:none}
+.brand span{color:var(--red)}
+.back{color:#ff6571;text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
+.back:hover{text-decoration:underline}
+main{width:min(1120px,92%);margin:30px auto 56px}
+footer{border-top:1px solid #292c33;padding:25px;text-align:center;color:var(--muted);font-size:13px}
+footer a{color:#ddd;margin:0 8px;text-decoration:none}
+@media(max-width:560px){main{width:100%;margin:14px auto 34px}header{padding:14px 16px}}
+
+  .mgc-thumb{aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid #ffffff1f;background:#0b0c10}
+  .mgc-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .mgc-genre{align-self:flex-start;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;padding:5px 11px;border-radius:999px;border:1px solid currentColor;color:#ff8a93}
+  .mgc-controls{margin:0;color:var(--mgc-muted);font-size:13px;line-height:1.5}
+  .mgc-open{display:inline-flex;align-items:center;gap:6px;margin:2px 0 0;padding:9px 14px;border-radius:10px;border:1px solid #ffffff26;background:#ffffff10;color:#ffd7d9;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;width:max-content}
+  .mgc-open:hover{background:#ffffff1a;color:#fff}
+  .mgc-open[hidden]{display:none}
+  .mgc-controls b{color:#e9eaec;font-weight:800;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">RED <span>ARK</span> GAMES</a>
+  <a class="back" href="games.html">&larr; GAME LIBRARY</a>
+</header>
+<main>
+<style>
+  /* =====================================================================
+     GAME CONTAINER — paste from here down into your page
+     ===================================================================== */
+  .mgc{
+    --mgc-accent:#ff5a3c;
+    --mgc-accent-2:#ffb02e;
+    --mgc-line:#ffffff1c;
+    --mgc-text:#f7efe6;
+    --mgc-muted:#b9ada3;
+    position:relative;
+    width:100%;
+    max-width:1040px;
+    margin:0 auto;
+    border:1px solid var(--mgc-line);
+    border-radius:22px;
+    overflow:hidden;
+    background:#0d0808;
+    color:var(--mgc-text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    box-shadow:0 30px 80px -36px #000,0 0 0 1px #00000045 inset;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mgc [hidden]{display:none!important}
+  .mgc :focus-visible{outline:2px solid var(--mgc-accent);outline-offset:3px}
+
+  /* ---------- preview card ---------- */
+  .mgc-preview{
+    display:grid;
+    grid-template-columns:1.06fr 1fr;
+    min-height:440px;
+  }
+  .mgc-art{
+    position:relative;
+    overflow:hidden;
+    background:
+      radial-gradient(120% 95% at 22% 8%, #5a1218 0%, transparent 58%),
+      radial-gradient(90% 80% at 80% 92%, #3a1a06 0%, transparent 60%),
+      linear-gradient(160deg,#1a0b0e 0%,#080506 100%);
+  }
+  .mgc-art::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      repeating-linear-gradient(45deg,#ffffff09 0 1px,transparent 1px 15px),
+      repeating-linear-gradient(-45deg,#ffffff09 0 1px,transparent 1px 15px);
+    -webkit-mask-image:radial-gradient(circle at 50% 46%,#000 8%,transparent 72%);
+    mask-image:radial-gradient(circle at 50% 46%,#000 8%,transparent 72%);
+    opacity:.55;
+  }
+  .mgc-art::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(62% 62% at 50% 44%,transparent 36%,#080506cc 100%),
+      linear-gradient(180deg,transparent 52%,#080506e6 100%);
+    pointer-events:none;
+  }
+  .mgc-emblem{
+    position:absolute;
+    z-index:1;
+    left:50%;top:44%;
+    translate:-50% -50%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:11px;
+    text-align:center;
+    pointer-events:none;
+  }
+  .mgc-emblem-ring{
+    display:grid;
+    place-items:center;
+    width:clamp(116px,15vw,158px);
+    aspect-ratio:1;
+    border-radius:50%;
+    border:1px solid #ffb02e66;
+    background:
+      radial-gradient(circle at 50% 34%,#ff4d3d26,transparent 64%),
+      #120708cc;
+    box-shadow:0 0 0 10px #ff4d3d0f,0 0 80px #ff4d3d3d,0 0 0 1px #000 inset;
+  }
+  .mgc-emblem-mark{
+    font-size:clamp(44px,6.2vw,64px);
+    font-weight:900;
+    letter-spacing:-.06em;
+    line-height:1;
+    background:linear-gradient(150deg,#fff 8%,#ffd27a 48%,#ff5a3c 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 0 18px #ff5a3c55);
+  }
+  .mgc-emblem-name{
+    color:#ffd9a1;
+    font-size:10.5px;
+    font-weight:900;
+    letter-spacing:.32em;
+    text-transform:uppercase;
+  }
+  .mgc-emblem-sub{
+    color:#ff9b8d;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+  .mgc-art-tag{
+    position:absolute;
+    z-index:2;
+    left:18px;bottom:16px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:7px 12px;
+    border:1px solid #ffffff24;
+    border-radius:999px;
+    background:#0b0607b8;
+    backdrop-filter:blur(8px);
+    color:#ffe4d4;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+  }
+  .mgc-art-tag i{
+    width:6px;height:6px;border-radius:50%;
+    background:#7cf0b4;
+    box-shadow:0 0 0 3px #7cf0b429;
+  }
+
+  /* ---------- preview copy ---------- */
+  .mgc-copy{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:18px;
+    padding:clamp(26px,4vw,52px);
+    background:linear-gradient(180deg,#150c0d 0%,#0d0808 100%);
+  }
+  .mgc-copy::before{
+    content:"";
+    position:absolute;
+    width:280px;height:280px;
+    right:-120px;top:-140px;
+    border-radius:50%;
+    background:radial-gradient(circle,#ff5a3c30,transparent 68%);
+    pointer-events:none;
+  }
+  .mgc-kicker{
+    display:flex;align-items:center;gap:9px;
+    color:#d9c3b4;
+    font-size:11.5px;font-weight:800;
+    letter-spacing:.24em;text-transform:uppercase;
+  }
+  .mgc-kicker::before{
+    content:"";
+    width:22px;height:1px;
+    background:linear-gradient(90deg,var(--mgc-accent),transparent);
+  }
+  .mgc-title{
+    margin:0;
+    font-size:clamp(34px,4.5vw,52px);
+    line-height:.95;
+    letter-spacing:-.035em;
+    font-weight:850;
+    background:linear-gradient(135deg,#ffffff 8%,#ffe9c9 48%,#ffb02e 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .mgc-desc{
+    margin:0;
+    max-width:38ch;
+    color:var(--mgc-muted);
+    font-size:15px;
+    line-height:1.65;
+  }
+  .mgc-meta{
+    display:flex;flex-wrap:wrap;gap:8px;
+    margin:2px 0 4px;
+    padding:0;list-style:none;
+  }
+  .mgc-meta li{
+    padding:6px 11px;
+    border:1px solid #ffffff1c;
+    border-radius:8px;
+    background:#ffffff08;
+    color:#e0cfc2;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.03em;
+  }
+  .mgc-play{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:11px;
+    align-self:flex-start;
+    min-height:54px;
+    padding:0 26px 0 20px;
+    border:0;
+    border-radius:999px;
+    background:linear-gradient(135deg,var(--mgc-accent),var(--mgc-accent-2));
+    color:#1a0805;
+    font:inherit;
+    font-size:16px;
+    font-weight:850;
+    letter-spacing:.01em;
+    cursor:pointer;
+    box-shadow:0 14px 34px -12px #ff5a3cb3,0 1px 0 #ffffff80 inset;
+    transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+  }
+  .mgc-play:hover{transform:translateY(-2px);filter:brightness(1.04);box-shadow:0 20px 40px -14px #ff5a3ccc,0 1px 0 #ffffffa6 inset}
+  .mgc-play:active{transform:translateY(0)}
+  .mgc-play-icon{
+    display:grid;place-items:center;
+    width:30px;height:30px;
+    border-radius:50%;
+    background:#1a080522;
+    box-shadow:0 0 0 1px #1a080533 inset;
+  }
+  .mgc-hint{
+    margin:-4px 0 0;
+    color:#9c8b80;
+    font-size:12px;
+    letter-spacing:.01em;
+  }
+
+  /* ---------- player + control bar ---------- */
+  .mgc-player{
+    container-type:inline-size;
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    background:#05060c;
+  }
+  .mgc-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:10px 12px 10px 18px;
+    background:#160c0d;
+    border-bottom:1px solid var(--mgc-line);
+  }
+  .mgc-bar-title{
+    display:flex;align-items:center;gap:9px;
+    min-width:0;
+    color:#f3e6da;
+    font-size:13.5px;
+    font-weight:750;
+  }
+  .mgc-bar-title span:last-child{
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .mgc-live{
+    flex:none;
+    width:8px;height:8px;
+    border-radius:50%;
+    background:#6ee7a8;
+    box-shadow:0 0 0 4px #6ee7a822,0 0 12px #6ee7a8aa;
+  }
+  .mgc-actions{display:flex;gap:8px;margin-left:auto}
+  .mgc-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:0 16px;
+    border:1px solid #ffffff1f;
+    border-radius:10px;
+    background:#241416;
+    color:#f3e6da;
+    font:inherit;
+    font-size:13.5px;
+    font-weight:750;
+    line-height:1;
+    cursor:pointer;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+  }
+  .mgc-btn:hover{background:#321b1e;border-color:#ffffff38}
+  .mgc-btn:active{transform:translateY(1px)}
+  .mgc-btn svg{flex:none;width:16px;height:16px}
+  .mgc-btn[data-state="fullscreen"]{
+    background:#ff5a3c1f;
+    border-color:#ff5a3c66;
+    color:#ffe3d9;
+  }
+  .mgc-btn[data-state="fullscreen"]:hover{background:#ff5a3c30}
+  .mgc-btn--exit{background:transparent;border-color:#ffffff17;color:#b9c2dd}
+  .mgc-btn--exit:hover{background:#ff5f711a;border-color:#ff8f9f59;color:#ffe3e7}
+  .mgc-stage{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9;
+    background:#080506;
+    overflow:hidden;
+  }
+  .mgc-stage iframe{
+    position:absolute;
+    inset:0;
+    display:block;
+    width:100%;
+    height:100%;
+    border:0;
+    background:#080506;
+  }
+  .mgc-btn[data-state="paused"]{
+    background:#ffb02e1f;
+    border-color:#ffb02e66;
+    color:#ffe7bd;
+  }
+  .mgc-btn[data-state="paused"]:hover{background:#ffb02e30}
+  .mgc-paused{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    padding:24px;
+    background:#05060ccc;
+    backdrop-filter:blur(6px);
+    z-index:4;
+  }
+  .mgc-paused[hidden]{display:none}
+  .mgc-paused-card{
+    display:grid;
+    justify-items:center;
+    gap:10px;
+    max-width:320px;
+    padding:24px 28px;
+    border:1px solid var(--mgc-line);
+    border-radius:16px;
+    background:#160c0d;
+    text-align:center;
+    box-shadow:0 24px 70px #000a;
+  }
+  .mgc-paused-kicker{
+    color:var(--mgc-accent-2);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+  }
+  .mgc-paused-card strong{
+    color:var(--mgc-text);
+    font-size:20px;
+    line-height:1.2;
+  }
+  .mgc-paused-card p{
+    margin:0;
+    color:var(--mgc-muted);
+    font-size:13px;
+    line-height:1.5;
+  }
+
+  .mgc-loader{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    gap:14px;
+    align-content:center;
+    background:radial-gradient(circle at 50% 45%,#1c0d10 0%,#080506 70%);
+    color:#9aa3c0;
+    font-size:12.5px;
+    letter-spacing:.04em;
+    z-index:2;
+  }
+  .mgc-spinner{
+    width:34px;height:34px;
+    border:2px solid #ffffff1f;
+    border-top-color:var(--mgc-accent);
+    border-radius:50%;
+    animation:mgc-spin .8s linear infinite;
+  }
+
+  /* ---------- fullscreen (native + CSS fallback for iOS) ---------- */
+  .mgc-player:fullscreen,
+  .mgc-player:-webkit-full-screen,
+  .mgc-player.is-pseudo-fullscreen{
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    height:100%;
+    background:#080506;
+    border-radius:0;
+  }
+  .mgc-player:fullscreen .mgc-stage,
+  .mgc-player:-webkit-full-screen .mgc-stage,
+  .mgc-player.is-pseudo-fullscreen .mgc-stage{
+    flex:1 1 auto;
+    min-height:0;
+    aspect-ratio:auto;
+  }
+  .mgc-player.is-pseudo-fullscreen{
+    position:fixed;
+    inset:0;
+    z-index:2147483000;
+  }
+  .mgc-player:fullscreen .mgc-bar,
+  .mgc-player:-webkit-full-screen .mgc-bar{padding:10px 16px}
+  body.mgc-fs-lock{overflow:hidden}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:760px){
+    .mgc-art-tag{bottom:12px}
+    .mgc{border-radius:0;border-left:0;border-right:0}
+    .mgc-preview{grid-template-columns:1fr;min-height:0}
+    .mgc-art{height:240px}
+    .mgc-copy{padding:24px 20px 28px;gap:15px}
+    .mgc-title{font-size:clamp(38px,11vw,50px)}
+    .mgc-desc{font-size:14.5px}
+    .mgc-play{width:100%;align-self:stretch}
+    .mgc-hint{text-align:center}
+    .mgc-bar{padding:8px 8px;gap:8px}
+    .mgc-bar-title{font-size:12.5px;padding-left:4px}
+    .mgc-actions{width:100%;margin-left:0}
+    .mgc-btn{flex:1;padding:0 10px;font-size:12.5px;min-height:44px}
+    .mgc-stage{aspect-ratio:auto;height:calc(56.25vw + 186px)}
+    .mgc[data-stage="touch"] .mgc-stage{height:max(540px,calc(56.25vw + 280px))}
+    /* Fit games keep full width and get enough height for their menus. */
+    .mgc[data-stage="fit"] .mgc-stage{aspect-ratio:auto;height:max(420px,56.25vw)}
+    .mgc[data-stage="tall"] .mgc-stage{aspect-ratio:auto;height:clamp(790px,100svh,860px)}
+  }
+  @media (max-width:760px) and (max-height:700px){
+    .mgc-art{height:150px}
+    .mgc-copy{padding:18px 20px 20px;gap:11px}
+    .mgc-title{font-size:clamp(32px,10vw,42px)}
+    .mgc-desc{font-size:14px}
+    .mgc-meta li{font-size:11px}
+  }
+  @media (max-width:760px){
+    .mgc-paused{place-items:start center;padding:18px 16px}
+  }
+  @media (max-width:380px){
+    .mgc-actions{gap:5px}
+    .mgc-btn{padding:0 7px;font-size:11.5px;gap:5px}
+    .mgc-btn svg{width:14px;height:14px}
+  }
+  @container (max-width:370px){
+    .mgc[data-stage="touch"] .mgc-stage{height:max(540px,calc(56.25cqw + 280px))}
+    .mgc[data-stage="fit"] .mgc-stage{height:max(420px,56.25cqw)}
+    .mgc[data-stage="tall"] .mgc-stage{height:clamp(790px,100svh,860px)}
+  }
+  /* Fullscreen always wins over the mobile height rules above. */
+  .mgc-player:fullscreen .mgc-stage,
+  .mgc-player:-webkit-full-screen .mgc-stage,
+  .mgc-player.is-pseudo-fullscreen .mgc-stage{
+    flex:1 1 auto;
+    height:auto;
+    aspect-ratio:auto;
+  }
+
+  @keyframes mgc-spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){
+    .mgc-play,.mgc-btn{transition:none}
+  }
+</style>
+
+  <!-- GAME CONTAINER MARKUP -->
+  <section class="mgc" id="mgc" data-stage="touch" aria-label="Back Alley Brawl game">
+    <!-- Preview card -->
+    <div class="mgc-preview" id="mgc-preview">
+      <div class="mgc-art" id="mgc-art">
+        <div class="mgc-emblem" aria-hidden="true">
+          <div class="mgc-emblem-ring"><span class="mgc-emblem-mark" id="mgc-mark">RA</span></div>
+          <span class="mgc-emblem-name">Red Ark Games</span>
+          <span class="mgc-emblem-sub" id="mgc-emblem-sub">Back Alley Brawl</span>
+        </div>
+        <span class="mgc-art-tag"><i></i>Ready to play</span>
+      </div>
+      <div class="mgc-copy">
+        <div class="mgc-thumb" id="mgc-thumb" hidden><img id="mgc-cover" alt="" decoding="async"></div>
+        <span class="mgc-kicker">Red Ark Games presents</span>
+        <span class="mgc-genre" id="mgc-genre" hidden></span>
+        <h2 class="mgc-title" id="mgc-title">Back Alley Brawl</h2>
+        <p class="mgc-desc" id="mgc-desc">
+          Underground fight night. Win the belt, defend it, and fight dirty
+          when the ref isn't looking. Runs right here — no downloads, no new tabs.
+        </p>
+        <p class="mgc-controls" id="mgc-controls" hidden></p>
+        <a class="mgc-open" id="mgc-open" href="#" target="_blank" rel="noopener" hidden>Open in a new tab</a>
+        <ul class="mgc-meta" id="mgc-meta">
+          <li>Single player</li>
+          <li>Keyboard + touch</li>
+          <li>Instant play</li>
+        </ul>
+        <button class="mgc-play" id="mgc-play" type="button">
+          <span class="mgc-play-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11.02-6.86a1.05 1.05 0 0 0 0-1.8L9.56 4.24A1.05 1.05 0 0 0 8 5.14Z"/></svg>
+          </span>
+          Play Game
+        </button>
+        <p class="mgc-hint">Opens in this page. Sound may start after your first click.</p>
+      </div>
+    </div>
+
+    <!-- Player (hidden until Play Game) -->
+    <div class="mgc-player" id="mgc-player" tabindex="-1" hidden>
+      <div class="mgc-bar">
+        <div class="mgc-bar-title">
+          <span class="mgc-live" aria-hidden="true"></span>
+          <span id="mgc-bar-title">Back Alley Brawl</span>
+        </div>
+        <div class="mgc-actions">
+          <button class="mgc-btn" id="mgc-pause" type="button" aria-pressed="false" aria-label="Pause game">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="7" y="5" width="3.6" height="14" rx="1"/><rect x="13.4" y="5" width="3.6" height="14" rx="1"/>
+            </svg>
+            <span id="mgc-pause-label">Pause</span>
+          </button>
+          <button class="mgc-btn" id="mgc-fs" type="button" aria-pressed="false" aria-label="Enter fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/>
+              <path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+            </svg>
+            <span id="mgc-fs-label">Fullscreen</span>
+          </button>
+          <button class="mgc-btn mgc-btn--exit" id="mgc-exit" type="button" aria-label="Exit game">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+            <span>Exit Game</span>
+          </button>
+        </div>
+      </div>
+      <div class="mgc-stage" id="mgc-stage">
+        <div class="mgc-loader" id="mgc-loader" role="status">
+          <span class="mgc-spinner" aria-hidden="true"></span>
+          <span id="mgc-loader-text">Loading Back Alley Brawl…</span>
+        </div>
+        <div class="mgc-paused" id="mgc-paused" hidden>
+          <div class="mgc-paused-card" role="status">
+            <span class="mgc-paused-kicker">Game paused</span>
+            <strong>Take a breather.</strong>
+            <p>The game is frozen and sound is off. Pick up right where you left off.</p>
+            <button class="mgc-btn" id="mgc-resume" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11.02-6.86a1.05 1.05 0 0 0 0-1.8L9.56 4.24A1.05 1.05 0 0 0 8 5.14Z"/></svg>
+              <span>Resume</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="cloud-config.js"></script>
+  <script src="redark-cloud.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var GAMES = {
+      'ascend-frozen-anomaly': {
+        name: 'Ascend',
+        sub: 'The Frozen Anomaly',
+        url: './games/ascend-frozen-anomaly/index.html',
+        description: 'A third-person survival climb through a frozen mountain where time itself comes apart. Hunt, build, tame, and push higher.',
+        meta: ['Survival', 'Mouse + keyboard', '3D expedition'],
+        mark: 'ASC',
+        art: 'radial-gradient(120% 95% at 22% 8%, #163a4a 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #2a4a55 0%, transparent 60%), linear-gradient(160deg,#0b1418 0%,#050708 100%)',
+        stage: 'tall'
+      },
+      'offroad-stunt-sandbox': {
+        name: 'Lemon Off-Road',
+        sub: 'Wheelie & Stunt Sandbox',
+        url: './games/offroad-stunt-sandbox/index.html',
+        description: 'Five vehicle classes, hand-built physics, and a whole playground of ramps. Ride, trick, combo, and customise your machine.',
+        meta: ['Stunt sandbox', 'Keyboard + touch', '3D physics'],
+        mark: 'OFF',
+        art: 'radial-gradient(120% 95% at 22% 8%, #4a3a10 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #3a2a12 0%, transparent 60%), linear-gradient(160deg,#1a130a 0%,#080604 100%)',
+        stage: 'touch'
+      },
+      'gali-sandbox': {
+        name: 'Gali Sandbox',
+        sub: 'Physics Playground',
+        url: './games/gali-sandbox/index.html',
+        description: 'Eight maps, a street full of breakable things, and a horde that grows every time someone gets bitten. Punch, grab, rip, repeat.',
+        meta: ['Physics sandbox', 'Keyboard + touch', 'Zombie playground'],
+        mark: 'GS',
+        art: 'radial-gradient(120% 95% at 22% 8%, #4a1a10 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #3a2a08 0%, transparent 60%), linear-gradient(160deg,#1a1208 0%,#080604 100%)',
+        stage: 'touch'
+      },
+      'dusty-drive': {
+        name: 'Dusty Drive',
+        sub: 'Weld. Drive. Survive.',
+        url: './games/dusty-drive/index.html',
+        description: 'Build a car from scrap in a dead desert, weld it together, and drive until something breaks. The road is long and the dead are walking.',
+        meta: ['Survival driving', 'Mouse + keyboard', 'Craft + drive'],
+        mark: 'DD',
+        art: 'radial-gradient(120% 95% at 22% 8%, #4a2a10 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #2a1208 0%, transparent 60%), linear-gradient(160deg,#1e140c 0%,#080604 100%)',
+        stage: 'tall'
+      },
+      'funhouse-night': {
+        name: 'The Laughing House',
+        sub: 'A Funhouse Horror',
+        url: './games/funhouse-night/dist/index.html',
+        description: 'Five keys. One gate. A grinning thing in the dark has been waiting for you. Keep the lights on and do not trust the music.',
+        meta: ['Horror', 'Mouse + keyboard', 'Escape the funhouse'],
+        mark: 'LH',
+        art: 'radial-gradient(120% 95% at 22% 8%, #4a1010 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #2a0810 0%, transparent 60%), linear-gradient(160deg,#12060a 0%,#050304 100%)',
+        stage: 'tall'
+      },
+      'brick-storm': {
+        name: 'Brick Storm',
+        sub: 'Arcade Brick-Breaker',
+        url: './games/brick-storm/index.html',
+        description: 'Five hand-built boards, three balls and one paddle between you and the floor. Break every brick, catch the power-ups, and do not drop the ball.',
+        meta: ['Arcade', 'Mouse + touch', 'Five levels'],
+        mark: 'BS',
+        art: 'radial-gradient(120% 95% at 22% 8%, #4a3408 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #4a1220 0%, transparent 60%), linear-gradient(160deg,#171420 0%,#08070c 100%)',
+        stage: 'touch'
+      },
+      'burger-rush': {
+        name: 'Burger Rush',
+        sub: 'Kitchen Chaos',
+        url: './games/burger-rush/index.html',
+        description: 'The lunch crowd is here and every order has to be perfect. Build burgers fast, keep the grill moving, and survive the shift.',
+        meta: ['Arcade', 'Keyboard + touch', 'High-score chase'],
+        mark: 'BR',
+        art: 'radial-gradient(120% 95% at 22% 8%, #4a1e10 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #3a2a08 0%, transparent 60%), linear-gradient(160deg,#1a1008 0%,#080604 100%)',
+        stage: 'touch'
+      },
+      'hogjog': {
+        name: 'Hog Jog',
+        sub: 'Endless Runner',
+        url: './games/hogjog/index.html',
+        description: 'Percy the pig is out for his morning run. Tap or press space to jump, keep him moving, and beat your best distance.',
+        meta: ['Endless runner', 'Keyboard + touch', 'One-tap'],
+        mark: 'HJ',
+        art: 'radial-gradient(120% 95% at 22% 8%, #4a2010 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #3a3008 0%, transparent 60%), linear-gradient(160deg,#1a1608 0%,#080604 100%)',
+        stage: 'touch'
+      },
+      'back-alley-brawl': {
+        name: 'Back Alley Brawl',
+        sub: 'Underground Fighter',
+        url: './games/back-alley-brawl/index.html?embed=1',
+        description: "Underground fight night. Win the belt, defend it, and fight dirty when the ref isn't looking. Runs right here — no downloads, no new tabs.",
+        meta: ['Single player', 'Keyboard + touch', 'Instant play'],
+        mark: 'BAB',
+        art: 'radial-gradient(120% 95% at 22% 8%, #5a1218 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #3a1a06 0%, transparent 60%), linear-gradient(160deg,#1a0b0e 0%,#080506 100%)',
+        stage: 'touch'
+      },
+      'dead-signal': {
+        name: 'Dead Signal',
+        sub: '3D Zombie Shooter',
+        url: './games/dead-signal-3d-zombie-shooter/index.html',
+        description: 'The outbreak started three days ago. Fight through Redwater in story mode, hold the horde, or open the sandbox and spawn everything.',
+        meta: ['Story + horde', 'Mouse + keyboard', '3D shooter'],
+        mark: 'DS',
+        art: 'radial-gradient(120% 95% at 22% 8%, #173a24 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #1b2b09 0%, transparent 60%), linear-gradient(160deg,#0b1410 0%,#060a08 100%)',
+        stage: 'fit'
+      },
+      'red-frontier': {
+        name: 'Red Frontier',
+        sub: 'A Tale of the Old West',
+        url: './games/RED-FRONTIER/dist/index.html',
+        description: 'Cole Ryker rides home with the Merrick Gang on his trail. Saddle up, take the territory, and settle the score.',
+        meta: ['Open range', 'Mouse + keyboard', 'Western action'],
+        mark: 'RF',
+        art: 'radial-gradient(120% 95% at 22% 8%, #4a2a10 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #3a1a08 0%, transparent 60%), linear-gradient(160deg,#1a120a 0%,#080605 100%)',
+        stage: 'fit'
+      },
+      'neon-vice': {
+        name: 'Neon Vice',
+        sub: 'Sunset Boulevard',
+        url: './games/neon-vice/index.html',
+        description: 'Sunset Boulevard after dark. Drive, deal, and outrun the heat in a neon-soaked open city.',
+        meta: ['Open city', 'Keyboard + touch', 'Neon sandbox'],
+        mark: 'NV',
+        art: 'radial-gradient(120% 95% at 22% 8%, #4a1450 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #12324f 0%, transparent 60%), linear-gradient(160deg,#160b1c 0%,#05060b 100%)',
+        stage: 'fit'
+      },
+      'primal-valley': {
+        name: 'Primal Valley',
+        sub: 'Prehistoric Survival',
+        url: './games/primal-valley/primal-valley/index.html',
+        description: 'Survive a prehistoric valley: hunt, craft, build, and keep the raiders off your pack.',
+        meta: ['Survival', 'Keyboard + touch', 'Craft + build'],
+        mark: 'PV',
+        art: 'radial-gradient(120% 95% at 22% 8%, #2c4a18 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #4a2a10 0%, transparent 60%), linear-gradient(160deg,#101a0c 0%,#060805 100%)',
+        stage: 'tall'
+      },
+      'primeval-isle': {
+        name: 'Primeval Isle',
+        sub: 'Survival & Taming',
+        url: './games/primeval-isle/index.html',
+        description: 'Wash up on an island of dinosaurs. Gather, craft, build, and tame the creatures around you.',
+        meta: ['Survival + taming', 'Mouse + keyboard', '3D island'],
+        mark: 'PI',
+        art: 'radial-gradient(120% 95% at 22% 8%, #12403a 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #2c4a18 0%, transparent 60%), linear-gradient(160deg,#081614 0%,#040807 100%)',
+        stage: 'tall'
+      },
+      'skyline-slam': {
+        name: 'Skyline Slam',
+        sub: 'Rooftop Physics Brawler',
+        url: './games/skyline-slam-play/skyline-slam/index.html',
+        description: 'Two fighters, one rooftop, and no safety rail. Throw hands, use the space, and knock your rival off the skyline.',
+        meta: ['Local versus', 'Keyboard + touch', 'Physics brawler'],
+        mark: 'SS',
+        art: 'radial-gradient(120% 95% at 22% 8%, #12324f 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #2a1830 0%, transparent 60%), linear-gradient(160deg,#0b1118 0%,#05070b 100%)',
+        stage: 'tall'
+      }
+    };
+    var requested = '';
+    try { requested = new URLSearchParams(window.location.search).get('game') || ''; } catch (err) {}
+    var game = GAMES[requested] || null;
+    var GAME_URL = game ? game.url : '';
+
+    var preview = document.getElementById('mgc-preview');
+    var player  = document.getElementById('mgc-player');
+    var stage   = document.getElementById('mgc-stage');
+    var loader  = document.getElementById('mgc-loader');
+    var playBtn = document.getElementById('mgc-play');
+    var fsBtn   = document.getElementById('mgc-fs');
+    var fsLabel = document.getElementById('mgc-fs-label');
+    var exitBtn = document.getElementById('mgc-exit');
+    var pauseBtn   = document.getElementById('mgc-pause');
+    var pauseLabel = document.getElementById('mgc-pause-label');
+    var pausedCard = document.getElementById('mgc-paused');
+    var resumeBtn  = document.getElementById('mgc-resume');
+    var mgc     = document.getElementById('mgc');
+    var iframe  = null;
+    var paused  = false;
+    var focusAfterFullscreen = false;
+
+    // One player page, one catalog: fill the card before anything is shown.
+    function applyGame(game) {
+      mgc.setAttribute('data-stage', game.stage);
+      mgc.setAttribute('aria-label', game.name + ' game');
+      document.getElementById('mgc-art').style.background = game.art;
+      document.getElementById('mgc-mark').textContent = game.mark;
+      document.getElementById('mgc-emblem-sub').textContent = game.sub;
+      document.getElementById('mgc-title').textContent = game.name;
+      document.getElementById('mgc-desc').textContent = game.description;
+      document.getElementById('mgc-bar-title').textContent = game.name;
+      document.getElementById('mgc-loader-text').textContent = 'Loading ' + game.name + '…';
+      document.getElementById('mgc-play').setAttribute('aria-label', 'Play ' + game.name);
+
+      var meta = document.getElementById('mgc-meta');
+      meta.textContent = '';
+      game.meta.forEach(function (item) {
+        var li = document.createElement('li');
+        li.textContent = item;
+        meta.appendChild(li);
+      });
+
+      var thumb = document.getElementById('mgc-thumb');
+      var cover = document.getElementById('mgc-cover');
+      var src = safeCover(game.cover);
+      if (src) { cover.src = src; cover.alt = game.name + ' cover'; thumb.hidden = false; }
+      else { thumb.hidden = true; cover.removeAttribute('src'); }
+
+      var genreEl = document.getElementById('mgc-genre');
+      if (game.genre) {
+        genreEl.textContent = game.genre;
+        genreEl.hidden = false;
+        var tone = window.RedArkLibrary ? RedArkLibrary.genreColor(game.genre) : '#ff8a93';
+        genreEl.style.color = tone; genreEl.style.borderColor = tone + '80';
+      } else genreEl.hidden = true;
+
+      var controlsEl = document.getElementById('mgc-controls');
+      if (game.controls) {
+        controlsEl.textContent = '';
+        var label = document.createElement('b'); label.textContent = 'CONTROLS  ';
+        controlsEl.append(label, document.createTextNode(game.controls));
+        controlsEl.hidden = false;
+      } else controlsEl.hidden = true;
+
+      var openEl = document.getElementById('mgc-open');
+      if (game.openUrl) { openEl.href = game.openUrl; openEl.hidden = false; }
+      else { openEl.hidden = true; openEl.removeAttribute('href'); }
+
+      setGameTitle(game.name + ' — RED ARK GAMES');
+      var description = document.querySelector('meta[name="description"]');
+      if (description) {
+        description.setAttribute('content', 'Play ' + game.name + ' right here on RED ARK GAMES — no downloads, no new tabs.');
+      }
+    }
+
+    function fullscreenEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    function isPseudoFs() {
+      return player.classList.contains('is-pseudo-fullscreen');
+    }
+    function isFullscreen() {
+      return fullscreenEl() === player || isPseudoFs();
+    }
+    function syncFsButton() {
+      var on = isFullscreen();
+      if (on) fsBtn.setAttribute('data-state', 'fullscreen');
+      else fsBtn.removeAttribute('data-state');
+      fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
+      fsLabel.textContent = on ? 'Exit Fullscreen' : 'Fullscreen';
+    }
+
+    function pseudoOn() {
+      player.classList.add('is-pseudo-fullscreen');
+      document.body.classList.add('mgc-fs-lock');
+      syncFsButton();
+    }
+    function pseudoOff() {
+      player.classList.remove('is-pseudo-fullscreen');
+      document.body.classList.remove('mgc-fs-lock');
+      syncFsButton();
+    }
+
+    function enterFullscreen() {
+      if (isFullscreen()) return;
+      var req = player.requestFullscreen || player.webkitRequestFullscreen || player.msRequestFullscreen;
+      if (!req) { pseudoOn(); return; }
+      try {
+        var result = req.call(player, { navigationUI: 'hide' });
+        if (result && typeof result.catch === 'function') {
+          result.catch(pseudoOn);
+        }
+      } catch (err) {
+        // iPhone Safari (and others) without element fullscreen support.
+        pseudoOn();
+      }
+    }
+
+    function exitFullscreen() {
+      if (isPseudoFs()) { pseudoOff(); return; }
+      var exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (fullscreenEl() && exit) {
+        try {
+          var result = exit.call(document);
+          if (result && typeof result.catch === 'function') result.catch(function () {});
+        } catch (err) { /* already out of fullscreen */ }
+      }
+      pseudoOff();
+    }
+
+    function toggleFullscreen() {
+      if (isFullscreen()) exitFullscreen();
+      else enterFullscreen();
+    }
+
+    function postPause(next) {
+      if (!iframe) return;
+      try {
+        iframe.contentWindow.postMessage({ type: 'mgc-pause', paused: next }, '*');
+      } catch (err) { /* the game may already be gone */ }
+    }
+
+    function setPaused(next) {
+      if (!iframe) return;
+      paused = !!next;
+      pauseBtn.setAttribute('data-state', paused ? 'paused' : '');
+      if (!paused) pauseBtn.removeAttribute('data-state');
+      pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      pauseBtn.setAttribute('aria-label', paused ? 'Resume game' : 'Pause game');
+      pauseLabel.textContent = paused ? 'Resume' : 'Pause';
+      pausedCard.hidden = !paused;
+      player.classList.toggle('is-paused', paused);
+      postPause(paused);
+      try {
+        if (paused) iframe.blur();
+        else iframe.focus({ preventScroll: true });
+      } catch (err) { /* focus is best-effort */ }
+    }
+
+    // Leaving the page (back to the library, a new tab, a reload) drops the
+    // game document straight away instead of waiting for the browser to
+    // collect it: on a short-RAM device that is the difference between a
+    // working page and a reloaded tab.
+    function releaseGame() {
+      if (!iframe) return;
+      try { iframe.srcdoc = ''; } catch (err) { /* already detached */ }
+      try { iframe.src = 'about:blank'; } catch (err) { /* already detached */ }
+      try { iframe.remove(); } catch (err) { /* already detached */ }
+      iframe = null;
+    }
+    window.addEventListener('pagehide', releaseGame);
+
+    // A hidden tab keeps a WebGL game's buffers alive for nothing. Freeze the
+    // game while the tab is in the background and pick it up again on return.
+    var autoPaused = false;
+    document.addEventListener('visibilitychange', function () {
+      if (!iframe) return;
+      if (document.hidden) {
+        if (!paused) { autoPaused = true; setPaused(true); }
+      } else if (autoPaused) {
+        autoPaused = false;
+        setPaused(false);
+      }
+    });
+    window.addEventListener('beforeunload', releaseGame);
+
+    function startGame() {
+      if (iframe) return;
+      preview.hidden = true;
+      player.hidden = false;
+      loader.hidden = false;
+      paused = false;
+      pauseBtn.removeAttribute('data-state');
+      pauseBtn.setAttribute('aria-pressed', 'false');
+      pauseLabel.textContent = 'Pause';
+      pausedCard.hidden = true;
+      player.classList.remove('is-paused');
+
+      iframe = document.createElement('iframe');
+      iframe.title = game.name + ' game';
+      iframe.setAttribute('allow', 'fullscreen; autoplay; pointer-lock');
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.addEventListener('load', function () {
+        loader.hidden = true;
+        if (paused) postPause(true);
+        // Put the keyboard straight into the game after the click.
+        try { if (!paused) iframe.focus({ preventScroll: true }); } catch (err) {}
+      });
+      stage.appendChild(iframe);
+
+      // Load the game into the frame instead of navigating it. Some static
+      // hosts send X-Frame-Options: DENY on every file, which blocks a normal
+      // iframe src but not an inline srcdoc document.
+      var frameUrl = new URL(GAME_URL, location.href).href;
+      if (new URL(frameUrl).origin !== location.origin) {
+        // Another host: fetch+srcdoc would be blocked by CORS, so point the
+        // frame at the page itself. Its own X-Frame-Options still applies.
+        iframe.src = frameUrl;
+        syncFsButton();
+        player.focus({ preventScroll: true });
+        return;
+      }
+      fetch(frameUrl, { credentials: 'same-origin' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(function (html) {
+          var base = '<base href="' + frameUrl.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">';
+          if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, '$&' + base);
+          else html = base + html;
+          iframe.srcdoc = html;
+        })
+        .catch(function () {
+          loader.hidden = true;
+          document.getElementById('mgc-loader-text').textContent = 'Could not load ' + game.name + '.';
+        });
+
+      syncFsButton();
+      player.focus({ preventScroll: true });
+    }
+
+    function exitGame() {
+      focusAfterFullscreen = true;
+      if (isFullscreen()) exitFullscreen();
+      if (iframe) {
+        iframe.src = 'about:blank'; // stop audio and game loops right away
+        iframe.remove();
+        iframe = null;
+      }
+      loader.hidden = true;
+      player.hidden = true;
+      preview.hidden = false;
+      paused = false;
+      pauseBtn.removeAttribute('data-state');
+      pauseBtn.setAttribute('aria-pressed', 'false');
+      pauseLabel.textContent = 'Pause';
+      pausedCard.hidden = true;
+      player.classList.remove('is-paused');
+      if (!fullscreenEl()) {
+        focusAfterFullscreen = false;
+        playBtn.focus({ preventScroll: true });
+      }
+    }
+
+    playBtn.addEventListener('click', startGame);
+    pauseBtn.addEventListener('click', function () { setPaused(!paused); });
+    resumeBtn.addEventListener('click', function () { setPaused(false); });
+    fsBtn.addEventListener('click', toggleFullscreen);
+    exitBtn.addEventListener('click', exitGame);
+
+    ['fullscreenchange', 'webkitfullscreenchange', 'MSFullscreenChange'].forEach(function (name) {
+      document.addEventListener(name, function () {
+        if (!fullscreenEl()) {
+          player.classList.remove('is-pseudo-fullscreen');
+          if (focusAfterFullscreen) {
+            focusAfterFullscreen = false;
+            playBtn.focus({ preventScroll: true });
+          }
+        }
+        syncFsButton();
+      });
+    });
+
+    // CSS fallback fullscreen has no native Esc handling.
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && isPseudoFs()) pseudoOff();
+    });
+
+    // Unload the game if the visitor navigates away.
+    window.addEventListener('pagehide', function () {
+      if (iframe) {
+        iframe.src = 'about:blank';
+        iframe.remove();
+        iframe = null;
+      }
+    });
+
+    // Coming back from the back/forward cache: the game is gone, show the card.
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted && !iframe && !player.hidden) exitGame();
+    });
+
+    function initials(name) {
+      return String(name || '').replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean)
+        .slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase() || 'RA';
+    }
+    function libraryCard(row) {
+      var raw = String(row.url || '');
+      return {
+        name: row.name,
+        sub: 'From the RED ARK library',
+        url: raw,
+        // A game hosted on its own site may refuse to be framed; the player
+        // shows this link so the game is still reachable with one click.
+        openUrl: /^https?:\/\//i.test(raw) && raw.indexOf(location.origin) !== 0 ? raw : '',
+        description: row.description || 'Added by RED ARK GAMES.',
+        meta: ['Added by the studio', 'Keyboard + mouse', 'In-tab player'],
+        mark: row.mark || initials(row.name),
+        genre: row.genre || '',
+        controls: row.controls || '',
+        cover: row.cover || '',
+        art: 'radial-gradient(120% 95% at 22% 8%, #4a1420 0%, transparent 58%), radial-gradient(90% 80% at 80% 92%, #2a1830 0%, transparent 60%), linear-gradient(160deg,#120b10 0%,#07050a 100%)',
+        stage: 'tall'
+      };
+    }
+    function safeCover(value) {
+      var v = String(value || '').trim();
+      if (!v) return '';
+      if (/^https?:\/\//i.test(v)) return v;
+      return /^[A-Za-z0-9._\/-]+$/.test(v) && !/^\//.test(v) ? v : (/^\/covers\//.test(v) ? v : '');
+    }
+    function setGameTitle(real) {
+      document.title = window.RedArkCloak ? RedArkCloak.titleFor(real) : real;
+    }
+    if (window.RedArkCloak) {
+      RedArkCloak.onChange(function () { setGameTitle(game ? game.name + ' — RED ARK GAMES' : document.title); });
+    }
+    function bootGame(g) {
+      game = g;
+      GAME_URL = g.url || '';
+      applyGame(g);
+    }
+    // Games added in the Admin panel are saved in this browser first; the
+    // player has to find them there, or a new game would fall back to the
+    // built-in one instead of opening.
+    var STORE_GAMES = 'redArkGames_customGames_v1';
+    function localGame(id) {
+      if (!id) return null;
+      try {
+        var list = JSON.parse(localStorage.getItem(STORE_GAMES) || '[]');
+        if (!Array.isArray(list)) return null;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].id === id) return list[i];
+        }
+      } catch (err) { /* private mode or bad data: treat as no local games */ }
+      return null;
+    }
+
+    if (GAMES[requested]) {
+      bootGame(GAMES[requested]);
+      if (window.RedArkLibrary) {
+        RedArkLibrary.load().then(function (list) {
+          var entry = RedArkLibrary.byId(list, requested);
+          if (!entry || !game) return;
+          game.genre = entry.genre; game.controls = entry.controls; game.cover = entry.cover;
+          applyGame(game);
+        });
+      }
+    } else if (localGame(requested)) {
+      bootGame(libraryCard(localGame(requested)));
+    } else if (requested && window.RedArkCloud && window.RedArkCloud.configured()) {
+      // A database-added game: fill the card with a placeholder, then swap in
+      // the real row. Same player, same play button, nothing to download.
+      bootGame({ name: 'Loading…', sub: '', url: '', description: 'Fetching this game from the RED ARK library…',
+        meta: ['From the library', 'Keyboard + mouse', 'In-tab player'], mark: '..',
+        art: 'linear-gradient(160deg,#171320 0%,#0b0910 100%)', stage: 'tall' });
+      window.RedArkCloud.getGame(requested).then(function (row) {
+        bootGame(row ? libraryCard(row) : GAMES['back-alley-brawl']);
+      }).catch(function () {
+        bootGame(GAMES['back-alley-brawl']);
+      });
+    } else {
+      bootGame(GAMES['back-alley-brawl']);
+    }
+  })();
+  </script>
+  <!-- END GAME CONTAINER -->
+</main>
+<footer><div>&copy; RED ARK GAMES</div><p><a href="about.html">About</a><a href="catalogue.html">Catalogue</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="glossary.html">Glossary</a><a href="contact.html">Contact</a></p></footer>
+</body>
+</html>

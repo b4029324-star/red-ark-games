@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0d14">
+<script>
+/* Short-RAM devices skip the web fonts (and their connections) and fall back to
+   the local stack in the stylesheet; everything else loads them as before. */
+(function () {
+  var ram = navigator.deviceMemory, net = navigator.connection;
+  var light = (typeof ram === "number" && ram <= 2) || (net && net.saveData) ||
+              window.matchMedia("(prefers-reduced-data: reduce)").matches;
+  if (light) { document.documentElement.setAttribute("data-lowram", ""); return; }
+  document.write('<link rel="preconnect" href="https://fonts.googleapis.com">' +
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap">');
+})();
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap"></noscript>
+<style>
+:root{--bg:#0f0d14;--panel:#191622;--line:#2d2839;--ink:#efe8dc;--muted:#a199ae;--accent:#ffb02e;--hot:#ff4d5e;--display:"Bungee",Impact,"Arial Black",sans-serif;--body:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 18px/1.5 var(--body);padding:20px 16px 28px}
+main{max-width:920px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:30px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15}
+h1{font-size:clamp(24px,5vw,36px);margin:0}
+h1 span{color:var(--accent)}
+h2{font-size:clamp(23px,4vw,32px);margin:10px 0 14px}
+h3{font-size:20px;color:var(--accent);margin:22px 0 8px}
+p,li{color:#d1cbd7}
+a{color:var(--accent)}
+.eyebrow{color:var(--hot);font:400 11px var(--display);letter-spacing:2px;text-transform:uppercase}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:20px;margin:16px 0}
+.back{display:inline-block;background:var(--accent);color:#1b1306;text-decoration:none;padding:10px 16px;border-radius:4px;font:400 13px var(--display);margin-top:18px}
+.back:hover{filter:brightness(1.1)}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--accent);font-family:var(--display);font-size:12px;font-weight:400}
+td{color:#d1cbd7}
+.site-footer{max-width:920px;margin:28px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:var(--panel);display:flex;justify-content:center;align-items:center;gap:8px 18px;flex-wrap:wrap;color:var(--muted);font:600 13px/1.3 var(--body)}
+.site-footer a{color:var(--accent);text-decoration:none}.site-footer a:hover{text-decoration:underline;color:var(--ink)}
+@media(max-width:560px){body{font-size:16px;padding:16px 12px 24px}.panel{padding:15px}table{font-size:14px}}
+section{content-visibility:auto;contain-intrinsic-size:auto 420px}
+</style>
+<title>Home - Google Classroom</title>
+<meta name="description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Google Classroom">
+<meta property="og:title" content="Home - Google Classroom">
+<meta property="og:description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<script src="cloak.js"></script></head><body><main>
+<header><div><div class="eyebrow">RED ARK GAMES</div><h1>TERMS OF <span>SERVICE</span></h1></div><a class="back" href="index.html">BACK TO GAME</a></header>
+<p><strong>Last updated: November 28, 2026</strong></p>
+<p>These terms apply to the RED ARK GAMES website and to the browser games it hosts, including <strong>Back Alley Brawl</strong> (together, the "Site"). By using the Site you agree to these terms. If you do not agree, please do not use the Site.</p>
+<p>Words used here — <em>localStorage</em>, <em>CDN</em>, <em>personal data</em>, and the rest — are defined in the <a href="glossary.html">glossary</a>, which also indexes every game.</p>
+<section class="panel">
+<h3>1. THE SERVICE</h3>
+<p>The Site is a free, browser-based game library. It holds fifteen full games and the <strong>Arcade 100</strong> collection of one hundred small games, all made by RED ARK GAMES. The games run in your browser and do not require an account, installation, or payment.</p>
+<p>Some games save progress, scores, or settings in your browser. That data stays on your device, and we cannot recover it if it is cleared.</p>
+<p>The studio publishes its own games and featured cards to the Site through an Admin panel backed by a database, which is why they appear on every device. That panel is for RED ARK GAMES only: it requires the studio's own email-and-password account, and nothing on the Site lets a visitor create one. Content published there is part of the Site and is covered by these terms.</p>
+</section>
+<section class="panel">
+<h3>2. ACCEPTABLE USE</h3>
+<p>You may use the Site for personal entertainment. You agree not to:</p>
+<ul>
+<li>use the Site for anything unlawful, or in a way that harms other people;</li>
+<li>attempt to gain unauthorised access to the Site, its servers, the Admin panel, its database, or any connected system, or to obtain or use the studio's credentials;</li>
+<li>overload, disrupt, or interfere with the Site (for example with automated requests or denial-of-service activity);</li>
+<li>copy, republish, or redistribute the games or their assets as your own, or remove ownership notices;</li>
+<li>use the Site to distribute malware or fraudulent content;</li>
+<li>publish content to the Site's database without authorisation, or attempt to add, alter, or delete games or featured cards.</li>
+</ul>
+<p>We may restrict or end access for anyone who breaks these rules.</p>
+</section>
+<section class="panel">
+<h3>3. INTELLECTUAL PROPERTY</h3>
+<p>The Site's design, branding, game code, artwork, audio, and text are owned by RED ARK GAMES or its licensors, and are protected by copyright and other laws. That includes all fifteen full games and every title in the Arcade 100 collection, including their names.</p>
+<p>Some games use open-source libraries (for example three.js and cannon-es), which are covered by their own licences.</p>
+<p>You receive a personal, non-exclusive, non-transferable, revocable licence to play the games on the Site. No other rights are granted.</p>
+</section>
+<section class="panel">
+<h3>4. THIRD-PARTY LINKS AND SERVICES</h3>
+<p>The Site links to outside services such as YouTube and TikTok, and loads fonts and libraries from third-party providers. Those services are not controlled by us, and we are not responsible for their content, availability, or practices. Their own terms and privacy policies apply when you use them.</p>
+<p>Six of the games listed in the catalogue were made by other studios and are marked <strong>Play</strong>, and our official-games player also carries Venge.io. Those games are not ours: the player loads each one live from its studio's official site, unmodified, and we do not host, copy, sell, or support them. The studio's terms, age rules, purchases, accounts, and advertising apply while you play, and any problem with the game itself must be taken to that studio. We can remove any embedded game at any time, without notice, if a studio asks us to or if it stops working.</p>
+</section>
+<section class="panel">
+<h3>5. AVAILABILITY AND CHANGES</h3>
+<p>The Site is provided free of charge and may change at any time. We may add, modify, or remove games, features, or the entire Site without notice, and we do not guarantee that any part of it will stay available.</p>
+</section>
+<section class="panel">
+<h3>6. DISCLAIMER</h3>
+<p>The Site and its games are provided "as is" and "as available". To the extent permitted by law, we make no warranties that the Site will be uninterrupted, error-free, or free of harmful components.</p>
+<p>The games are works of fiction and contain simulated cartoon violence. They are not instructions or encouragement for real-world behaviour.</p>
+</section>
+<section class="panel">
+<h3>7. LIMITATION OF LIABILITY</h3>
+<p>To the fullest extent permitted by law, RED ARK GAMES is not liable for indirect, incidental, special, or consequential losses, or for lost data, lost scores, lost profits, or loss of goodwill arising from your use of the Site.</p>
+<p>Nothing in these terms excludes or limits liability that cannot lawfully be excluded, or any rights you have under mandatory consumer protection law in your country.</p>
+</section>
+<section class="panel">
+<h3>8. PRIVACY</h3>
+<p>Our <a href="privacy.html">Privacy Policy</a> explains what information the Site handles and the choices you have. It forms part of these terms.</p>
+</section>
+<section class="panel">
+<h3>9. CHILDREN</h3>
+<p>The Site is intended for a general audience and is not directed to children under 13. We do not knowingly collect personal information from children. Parents and guardians should decide whether a game is suitable for a younger player.</p>
+</section>
+<section class="panel">
+<h3>10. CHANGES TO THESE TERMS</h3>
+<p>We may update these terms as the Site changes. The current version will always be posted on this page with its updated date. Continuing to use the Site after a change means you accept the revised terms.</p>
+</section>
+<section class="panel">
+<h3>11. GENERAL</h3>
+<p>If any part of these terms is found to be unenforceable, the remaining parts stay in effect. These terms, together with the Privacy Policy, are the whole agreement between you and RED ARK GAMES about the Site.</p>
+</section>
+<section class="panel">
+<h3>12. CONTACT</h3>
+<p>Questions about these terms? Email <a href="mailto:b4029324@gmail.com">b4029324@gmail.com</a> or use the <a href="contact.html">contact page</a>.</p>
+</section>
+<a class="back" href="index.html">BACK TO GAME</a>
+</main>
+<footer class="site-footer" aria-label="Site information">
+  <span class="copy">© 2026 RED ARK GAMES</span>
+  <a href="about.html">About</a>
+  <a href="catalogue.html">Catalogue</a>
+  <a href="terms.html">Terms</a>
+  <a href="privacy.html">Privacy</a>
+  <a href="glossary.html">Glossary</a>
+  <a href="contact.html">Contact</a>
+</footer>
+</body></html>

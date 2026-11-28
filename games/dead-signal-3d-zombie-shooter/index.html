@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DEAD SIGNAL — 3D Zombie Shooter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%230b0d0c%22/%3E%3Cpath d=%22M8 8h16v4H12v4h10v4H12v4H8z%22 fill=%22%23b5ff4a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="../pause-bridge.js"></script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="grain"></div>
+<div id="vignette"></div>
+<div id="dmgflash"></div>
+<div id="healflash"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="hud-top">
+    <div class="panel" id="missionPanel">
+      <div class="panel-label" id="missionLabel">OBJECTIVE</div>
+      <div id="objectiveText">—</div>
+      <div id="objectiveProg"></div>
+    </div>
+    <div class="panel" id="scorePanel">
+      <div class="stat"><span class="label">WAVE</span><b id="waveNum">1</b></div>
+      <div class="stat"><span class="label">KILLS</span><b id="killNum">0</b></div>
+      <div class="stat"><span class="label">SCORE</span><b id="scoreNum">0</b></div>
+    </div>
+  </div>
+
+  <div id="crosshair">
+    <span class="ch ch-t"></span><span class="ch ch-b"></span>
+    <span class="ch ch-l"></span><span class="ch ch-r"></span>
+    <span class="ch-dot"></span>
+  </div>
+  <div id="hitmarker"><span></span><span></span><span></span><span></span></div>
+  <div id="marker"><div class="marker-arrow"></div><div class="marker-ring"></div><div class="marker-diamond"></div><div class="marker-dist"></div></div>
+
+  <div id="hud-bottom">
+    <div id="vitals">
+      <div class="hp-wrap">
+        <div class="hp-row"><span class="hp-ico">✚</span><div class="bar health"><i id="healthBar"></i></div><b id="healthNum">100</b></div>
+        <div class="hp-row stamina-row"><span class="hp-ico">»</span><div class="bar stamina"><i id="staminaBar"></i></div></div>
+        <div class="hp-row armor-row"><span class="hp-ico">◈</span><div class="bar armor"><i id="armorBar"></i></div><b id="armorNum">0</b></div>
+        <div class="hp-row inf-row" id="infRow"><span class="hp-ico">☣</span><div class="bar infection"><i id="infectionBar"></i></div><b id="infectionNum">0%</b></div>
+      </div>
+    </div>
+    <div id="weaponHud">
+      <div id="weaponName">PISTOL</div>
+      <div id="weaponSlotList"></div>
+      <div class="ammo-row"><b id="ammoMag">12</b><span id="ammoRes">/ 60</span></div>
+      <div id="reloadHint" class="hidden">RELOAD <kbd>R</kbd></div>
+    </div>
+  </div>
+
+  <div id="teammatePanel" class="hidden">
+    <div class="tm-head"><span class="tm-name">ROOK</span><span class="tm-state" id="tmState">FOLLOWING</span></div>
+    <div class="tm-row"><span class="tm-ico">✚</span><div class="bar tm-health"><i id="tmHealthBar"></i></div></div>
+    <div class="tm-row"><span class="tm-ico">☣</span><div class="bar tm-inf"><i id="tmInfectionBar"></i></div></div>
+  </div>
+
+  <div id="killfeed"></div>
+  <div id="centerMsg" class="hidden"></div>
+  <div id="subtitle" class="hidden">
+    <span id="subSpeaker">RADIO</span><span id="subText"></span>
+  </div>
+  <div id="waveBanner" class="hidden"><h2></h2><p></p></div>
+  <div id="toast" class="hidden"></div>
+  <div id="sandboxBar" class="hidden">
+    <button data-sb="spawn-walker">WALKER</button>
+    <button data-sb="spawn-runner">RUNNER</button>
+    <button data-sb="spawn-brute">BRUTE</button>
+    <button data-sb="spawn-boss">MUTANT</button>
+    <span class="sb-sep"></span>
+    <button data-sb="god">GOD MODE</button>
+    <button data-sb="ammo">∞ AMMO</button>
+    <button data-sb="slow">SLOW-MO</button>
+    <button data-sb="heal">HEAL</button>
+    <button data-sb="clear">CLEAR HORDE</button>
+    <button data-sb="nuke">NUKE</button>
+  </div>
+  <div id="interactHint" class="hidden"><kbd>E</kbd> <span></span></div>
+</div>
+
+<!-- ============ OVERLAYS ============ -->
+<div id="overlay">
+
+  <!-- MAIN MENU -->
+  <section class="screen active" id="screen-menu">
+    <div class="menu-wrap">
+      <div class="brand">
+        <div class="brand-kicker">SURVIVAL HORROR</div>
+        <h1>DEAD<span>SIGNAL</span></h1>
+        <div class="brand-sub">The outbreak started three days ago. You are all that answered the radio.</div>
+      </div>
+      <nav class="menu-nav">
+        <button class="menu-btn primary" data-menu="story">
+          <span class="mb-title">STORY MODE</span>
+          <span class="mb-sub">19 seasons · survive the fall of Redwater</span>
+        </button>
+        <button class="menu-btn" data-menu="waves">
+          <span class="mb-title">HORDE MODE</span>
+          <span class="mb-sub">Endless waves · upgrade between rounds</span>
+        </button>
+        <button class="menu-btn" data-menu="sandbox">
+          <span class="mb-title">SANDBOX</span>
+          <span class="mb-sub">Spawn anything · god mode · slow motion</span>
+        </button>
+        <div class="menu-row">
+          <button class="menu-btn small" data-menu="settings">SETTINGS</button>
+          <button class="menu-btn small" data-menu="controls">CONTROLS</button>
+        </div>
+      </nav>
+      <div class="menu-foot">
+        <span id="bestScoreLabel">BEST SCORE · 0</span>
+        <span class="foot-note">Headphones recommended · click to lock mouse</span>
+      </div>
+    </div>
+    <div class="menu-side">
+      <div class="side-title">FIELD NOTES</div>
+      <ul>
+        <li><b>HEADSHOTS</b> deal 2.6× damage. Aim for the skull.</li>
+        <li><b>STAMINA</b> drains while sprinting. Break line of sight.</li>
+        <li><b>R</b> reloads, <b>1-4</b> swap weapons, <b>E</b> interacts.</li>
+        <li><b>ESC</b> pauses. The horde does not.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="screen-settings">
+    <div class="modal">
+      <h2>SETTINGS</h2>
+      <div class="setting">
+        <label>Mouse sensitivity <b id="sensVal">1.00</b></label>
+        <input type="range" id="sensSlider" min="0.2" max="3" step="0.05" value="1">
+      </div>
+      <div class="setting">
+        <label>Master volume <b id="volVal">70%</b></label>
+        <input type="range" id="volSlider" min="0" max="100" step="1" value="70">
+      </div>
+      <div class="setting toggle-row">
+        <label>Shadows</label>
+        <button class="toggle on" id="shadowToggle">ON</button>
+      </div>
+      <div class="setting toggle-row">
+        <label>Screen shake</label>
+        <button class="toggle on" id="shakeToggle">ON</button>
+      </div>
+      <div class="setting toggle-row">
+        <label>Rain &amp; weather</label>
+        <button class="toggle on" id="rainToggle">ON</button>
+      </div>
+      <div class="modal-actions">
+        <button class="menu-btn small" data-back="menu">BACK</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTROLS -->
+  <section class="screen" id="screen-controls">
+    <div class="modal wide">
+      <h2>CONTROLS</h2>
+      <div class="controls-grid">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+        <div><kbd>MOUSE</kbd><span>Look / Aim</span></div>
+        <div><kbd>LMB</kbd><span>Fire</span></div>
+        <div><kbd>R</kbd><span>Reload</span></div>
+        <div><kbd>SHIFT</kbd><span>Sprint</span></div>
+        <div><kbd>SPACE</kbd><span>Jump</span></div>
+        <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><span>Switch weapon</span></div>
+        <div><kbd>E</kbd><span>Interact / collect</span></div>
+        <div><kbd>F</kbd><span>Flashlight</span></div>
+        <div><kbd>ESC</kbd><span>Pause</span></div>
+        <div><kbd>B</kbd><span>Sandbox console</span></div>
+        <div><kbd>TAB</kbd><span>Hold: mission info</span></div>
+      </div>
+      <div class="modal-actions">
+        <button class="menu-btn small" data-back="menu">BACK</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY SELECT -->
+  <section class="screen" id="screen-storyselect">
+    <div class="modal wide">
+      <h2>STORY MODE <span class="h2-sub">REDWATER COUNTY</span></h2>
+      <div id="chapterList" class="chapter-list"></div>
+      <div class="modal-actions">
+        <button class="menu-btn small" data-back="menu">BACK</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="screen" id="screen-shop">
+    <div class="modal wide">
+      <h2>ARMORY <span class="h2-sub">SPEND SALVAGED CREDITS</span></h2>
+      <div class="shop-head">
+        <span>CREDITS <b id="shopCredits">0</b></span>
+        <span id="shopWaveInfo">NEXT WAVE IN <b>00</b></span>
+      </div>
+      <div id="shopGrid" class="shop-grid"></div>
+      <div class="modal-actions">
+        <button class="menu-btn primary" id="shopContinue">DEPLOY NOW</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAUSE -->
+  <section class="screen" id="screen-pause">
+    <div class="modal">
+      <h2>PAUSED</h2>
+      <p class="muted" id="pauseSub">The horde is waiting.</p>
+      <div class="modal-actions col">
+        <button class="menu-btn" id="btnResume">RESUME</button>
+        <button class="menu-btn" id="btnRestart">RESTART</button>
+        <button class="menu-btn small" data-menu="settings">SETTINGS</button>
+        <button class="menu-btn small" id="btnQuit">QUIT TO MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERMISSION (story) -->
+  <section class="screen" id="screen-intermission">
+    <div class="modal">
+      <div class="chapter-tag" id="intTag">SEASON 1 COMPLETE</div>
+      <h2 id="intTitle">SAFE FOR NOW</h2>
+      <p class="muted" id="intText"></p>
+      <div id="intStats" class="stat-strip"></div>
+      <div class="modal-actions">
+        <button class="menu-btn primary" id="intNext">CONTINUE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section class="screen" id="screen-inventory">
+    <div class="modal wide">
+      <div class="chapter-tag">FIELD PACK</div>
+      <h2>INVENTORY</h2>
+      <p class="muted">Click an item to use it. Press <kbd>TAB</kbd> to close.</p>
+      <div id="invGrid" class="inv-grid"></div>
+      <div id="invDetail" class="inv-detail">Select an item</div>
+      <div class="modal-actions">
+        <button class="menu-btn small" id="invClose">CLOSE</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-turned">
+    <div class="modal">
+      <div class="chapter-tag red">INFECTION CRITICAL</div>
+      <h2 class="blood">YOU TURNED</h2>
+      <p class="muted" id="turnSub">The fever wins. Redwater has a new walker.</p>
+      <div id="turnStats" class="stat-strip"></div>
+      <div class="modal-actions col">
+        <button class="menu-btn primary" id="turnRetry">TRY AGAIN</button>
+        <button class="menu-btn small" data-back="menu">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-gameover">
+    <div class="modal">
+      <div class="chapter-tag red">YOU DIED</div>
+      <h2 class="blood">THE SIGNAL FADES</h2>
+      <p class="muted" id="goSub">Redwater belongs to the dead now.</p>
+      <div id="goStats" class="stat-strip"></div>
+      <div class="modal-actions col">
+        <button class="menu-btn primary" id="goRetry">TRY AGAIN</button>
+        <button class="menu-btn small" id="goMenu">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VICTORY -->
+  <section class="screen" id="screen-victory">
+    <div class="modal">
+      <div class="chapter-tag">SIGNAL RESTORED</div>
+      <h2>YOU MADE IT OUT</h2>
+      <p class="muted" id="vicText">The truck engine turns over. Redwater shrinks in the mirror.</p>
+      <div id="vicStats" class="stat-strip"></div>
+      <div class="modal-actions col">
+        <button class="menu-btn primary" id="vicWaves">ENTER THE HORDE</button>
+        <button class="menu-btn small" data-back="menu">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="loading">
+  <div class="load-title">DEAD SIGNAL</div>
+  <div class="load-bar"><i id="loadBar"></i></div>
+  <div class="load-sub" id="loadSub">Booting field terminal…</div>
+</div>
+
+<div id="pauseHint" class="hidden">CLICK TO RESUME</div>
+<div id="fps"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/world.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/zombies.js"></script>
+<script src="js/teammate.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/player.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/touch.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

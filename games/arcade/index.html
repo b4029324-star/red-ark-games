@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0d14">
+<script src="../pause-bridge.js"></script>
+<title>Arcade 100 — RED ARK GAMES</title>
+<meta name="description" content="Arcade 100: one hundred original browser games made by RED ARK GAMES, playable in this tab with no downloads and no plugins.">
+<style>
+  :root{--bg:#0b0910;--panel:#171320;--line:#2c2637;--ink:#efe8dc;--muted:#a199ae;--accent:#ffb02e}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#1d1830 0%,var(--bg) 60%);color:var(--ink);
+    font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex;justify-content:center;padding:10px;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+  .wrap{width:min(900px,100%);display:flex;flex-direction:column;gap:8px}
+  .hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hud a,.hud button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+    padding:7px 11px;font:700 11px/1 inherit;letter-spacing:.1em;text-decoration:none;cursor:pointer}
+  .hud a:hover,.hud button:hover{border-color:var(--accent);color:var(--accent)}
+  .tag{font-weight:900;letter-spacing:.14em;font-size:11px;color:var(--accent);white-space:nowrap}
+  .stat{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+  .stat b{font-size:18px;font-weight:800}
+  .stat span{font-size:9px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .spacer{flex:1}
+  .stage{position:relative;background:#05040a;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    aspect-ratio:4/3;display:grid;place-items:center}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  .overlay{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:16px;
+    background:rgba(8,6,12,.84);backdrop-filter:blur(3px)}
+  .overlay.show{display:grid}
+  .overlay h2{margin:0 0 6px;font-size:clamp(18px,4vw,26px);letter-spacing:.06em}
+  .overlay p{margin:0 0 14px;color:var(--muted);font-size:13px;max-width:34ch}
+  .overlay button{background:var(--accent);color:#1a1206;border:0;border-radius:9px;padding:11px 20px;
+    font:800 12px/1 inherit;letter-spacing:.12em;cursor:pointer;margin:0 4px}
+  .overlay button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .hint{margin:0;color:var(--muted);font-size:12px;min-height:1.2em}
+  .pads{display:none;gap:10px;justify-content:space-between;align-items:center}
+  .dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:6px}
+  .pads button{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;
+    font:800 15px/1 inherit;touch-action:none}
+  .pads button:active{background:var(--accent);color:#1a1206}
+  .pads .acts{display:flex;gap:8px}
+  .pads .acts button{width:64px;height:64px;border-radius:50%;font-size:12px;letter-spacing:.08em}
+  @media (pointer:coarse){.pads{display:flex}}
+  .picker{position:fixed;inset:0;display:none;background:rgba(6,5,10,.94);padding:16px;overflow:auto;z-index:20}
+  .picker.show{display:block}
+  .picker header{display:flex;align-items:center;gap:10px;max-width:1000px;margin:0 auto 12px}
+  .picker h1{font-size:15px;letter-spacing:.14em;margin:0;color:var(--accent)}
+  .picker .close{margin-left:auto;background:var(--panel);border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:8px 12px;font:700 11px/1 inherit;letter-spacing:.1em;cursor:pointer}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-width:1000px;margin:0 auto}
+  .grid a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 10px;
+    text-decoration:none;color:var(--ink)}
+  .grid a:hover{border-color:var(--accent)}
+  .grid strong{display:block;font-size:12.5px;line-height:1.25}
+  .grid small{display:block;color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+  .grid a.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <a href="../../games.html">&#9664; HUB</a>
+    <span class="tag" id="tag">ARCADE 100</span>
+    <span class="stat"><b id="score">0</b><span>score</span></span>
+    <span class="stat"><b id="best">0</b><span>best</span></span>
+    <span class="spacer"></span>
+    <button id="btnPause">PAUSE</button>
+    <button id="btnPick">GAMES</button>
+    <button id="btnRestart">RESTART</button>
+  </div>
+  <div class="stage">
+    <canvas id="c" width="480" height="360"></canvas>
+    <div class="overlay" id="overlay">
+      <div>
+        <h2 id="ovTitle">GAME OVER</h2>
+        <p id="ovText"></p>
+        <button id="ovAgain">PLAY AGAIN</button>
+        <button class="ghost" id="ovPick">PICK ANOTHER</button>
+      </div>
+    </div>
+  </div>
+  <div class="pads">
+    <div class="dpad">
+      <button data-key="ArrowUp" style="grid-column:2">&#9650;</button>
+      <button data-key="ArrowLeft">&#9664;</button>
+      <button data-key="ArrowDown">&#9660;</button>
+      <button data-key="ArrowRight">&#9654;</button>
+    </div>
+    <div class="acts">
+      <button data-key="Space">A</button>
+      <button data-key="ShiftLeft">B</button>
+    </div>
+  </div>
+  <p class="hint" id="hint"></p>
+</div>
+
+<div class="picker" id="picker">
+  <header>
+    <h1>ARCADE 100</h1>
+    <span class="tag" id="pickCount"></span>
+    <button class="close" id="pickClose">CLOSE</button>
+  </header>
+  <div class="grid" id="pickGrid"></div>
+</div>
+
+<script src="catalog.js"></script>
+<script src="engines.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id)};
+  var cv=$("c"), ctx=cv.getContext("2d",{alpha:false});
+  var DEF={bg:"#0b0910",ink:"#efe8dc",muted:"#8b8398",a:"#ffb02e",b:"#5ad1ff",c:"#ff4d5e",d:"#8bff9c"};
+  var keys=new Set(), pressed=new Set();
+  var ptr={x:0,y:0,down:false,inside:false};
+  var IN={keys:keys,pressed:pressed,ptr:ptr};
+  var cur=null, game=null, paused=false, last=0, overShown=false, raf=0, scoreShown=-1;
+
+  function bestKey(s){return "arcade-best:"+s}
+  function getBest(s){try{return parseInt(localStorage.getItem(bestKey(s))||"0",10)||0}catch(e){return 0}}
+  function setBest(s,v){try{if(v>getBest(s))localStorage.setItem(bestKey(s),String(v))}catch(e){}}
+
+  function start(slug){
+    var meta=null;
+    for(var i=0;i<CATALOG.length;i++) if(CATALOG[i].s===slug){meta=CATALOG[i];break}
+    if(!meta) meta=CATALOG[0];
+    cur=meta;
+    var E=ENGINES[meta.e];
+    cv.width=E.w||480; cv.height=E.h||360;
+    game={w:cv.width,h:cv.height,cfg:meta.c||{},pal:Object.assign({},DEF,meta.p||{}),
+      s:{},score:0,over:false,won:false,msg:"",t:0,level:1};
+    game.slug=meta.s;
+    overShown=false; paused=false; scoreShown=-1;
+    $("tag").textContent=meta.n.toUpperCase();
+    $("hint").textContent=meta.h;
+    $("overlay").classList.remove("show");
+    $("btnPause").textContent="PAUSE";
+    document.title=meta.n+" — RED ARK GAMES";
+    try{history.replaceState(null,"","?g="+encodeURIComponent(meta.s))}catch(e){}
+    markPicker();
+    E.init(game);
+    E.draw(game,ctx);
+    if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}
+  }
+
+  function end(g,won,msg){ g.over=true; g.won=won; g.msg=msg||""; setBest(g.slug,g.score) }
+
+  function syncHud(){
+    if(scoreShown!==game.score){scoreShown=game.score;$("score").textContent=game.score;
+      if(game.score>getBest(game.slug))setBest(game.slug,game.score);
+      $("best").textContent=getBest(game.slug)}
+  }
+
+  function showOver(){
+    if(overShown) return; overShown=true;
+    $("ovTitle").textContent=game.won?"CLEARED":"GAME OVER";
+    $("ovText").textContent=(game.msg?game.msg+" ":"")+"Score "+game.score+" · best "+getBest(game.slug);
+    $("overlay").classList.add("show");
+  }
+
+  function frame(ts){
+    raf=requestAnimationFrame(frame);
+    var dt=(ts-last)/1000; last=ts;
+    if(!(dt>0)) dt=0.016; if(dt>0.05) dt=0.05;
+    if(!paused && game && !game.over){
+      game.t+=dt;
+      try{ENGINES[cur.e].update(game,dt,IN)}catch(e){ end(game,false,"Something broke in the engine."); if(window.console) console.error(e); }
+    }
+    if(game) ENGINES[cur.e].draw(game,ctx);
+    if(game && game.over) showOver();
+    if(game) syncHud();
+    pressed.clear();
+  }
+
+  // ---- input
+  window.addEventListener("keydown",function(e){
+    if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(e.code)>-1) e.preventDefault();
+    if(e.repeat) return;
+    keys.add(e.code); pressed.add(e.code);
+    if(e.code==="KeyP") togglePause();
+  },{passive:false});
+  window.addEventListener("keyup",function(e){keys.delete(e.code)});
+  window.addEventListener("blur",function(){keys.clear()});
+
+  function toCanvas(e){
+    var r=cv.getBoundingClientRect();
+    ptr.x=(e.clientX-r.left)*(cv.width/r.width);
+    ptr.y=(e.clientY-r.top)*(cv.height/r.height);
+  }
+  cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);toCanvas(e);ptr.down=true;ptr.inside=true;e.preventDefault()});
+  cv.addEventListener("pointermove",function(e){toCanvas(e);ptr.inside=true});
+  cv.addEventListener("pointerup",function(e){toCanvas(e);ptr.down=false});
+  cv.addEventListener("pointercancel",function(){ptr.down=false});
+  cv.addEventListener("pointerleave",function(){ptr.inside=false;ptr.down=false});
+  cv.addEventListener("contextmenu",function(e){e.preventDefault()});
+
+  document.querySelectorAll(".pads button").forEach(function(b){
+    var k=b.getAttribute("data-key");
+    b.addEventListener("pointerdown",function(e){e.preventDefault();keys.add(k);pressed.add(k);b.setPointerCapture(e.pointerId)});
+    ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+      b.addEventListener(ev,function(){keys.delete(k)});
+    });
+  });
+
+  // ---- controls
+  function togglePause(){
+    if(!game || game.over) return;
+    paused=!paused;
+    $("btnPause").textContent=paused?"RESUME":"PAUSE";
+  }
+  $("btnPause").onclick=togglePause;
+  $("btnRestart").onclick=function(){start(cur.s)};
+  $("ovAgain").onclick=function(){start(cur.s)};
+  $("ovPick").onclick=function(){openPicker()};
+  $("btnPick").onclick=function(){openPicker()};
+  $("pickClose").onclick=function(){$("picker").classList.remove("show")};
+
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden){keys.clear();ptr.down=false;if(game&&!game.over&&!paused){paused=true;$("btnPause").textContent="RESUME"}}
+  });
+  window.addEventListener("message",function(ev){
+    var d=ev.data;
+    if(!d||d.type!=="mgc-pause") return;
+    if(d.paused && !paused && game && !game.over){paused=true;$("btnPause").textContent="RESUME"}
+    else if(!d.paused && paused){paused=false;$("btnPause").textContent="PAUSE"}
+  });
+
+  // ---- picker
+  function buildPicker(){
+    var g=$("pickGrid"), frag=document.createDocumentFragment();
+    var list=CATALOG.slice().sort(function(a,b){return a.n.localeCompare(b.n)});
+    list.forEach(function(m){
+      var a=document.createElement("a");
+      a.href="?g="+encodeURIComponent(m.s);
+      a.setAttribute("data-slug",m.s);
+      var t=document.createElement("strong"); t.textContent=m.n;
+      var s=document.createElement("small"); s.textContent=(ENGINE_LABELS[m.e]||m.e)+" · best "+getBest(m.s);
+      a.append(t,s);
+      a.onclick=function(ev){ev.preventDefault();$("picker").classList.remove("show");start(m.s)};
+      frag.append(a);
+    });
+    g.innerHTML=""; g.append(frag);
+    $("pickCount").textContent=CATALOG.length+" GAMES";
+  }
+  function markPicker(){
+    document.querySelectorAll("#pickGrid a").forEach(function(a){
+      a.classList.toggle("on",a.getAttribute("data-slug")===cur.s);
+    });
+  }
+  function openPicker(){buildPicker();$("picker").classList.add("show")}
+
+  var q=new URLSearchParams(location.search);
+  start(q.get("g")||CATALOG[0].s);
+})();
+</script>
+</body>
+</html>

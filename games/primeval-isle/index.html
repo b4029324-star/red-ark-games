@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Primeval Isle — Survival &amp; Taming</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6f4e'/%3E%3Cpath d='M9 22c0-7 5-12 14-12 0 8-5 13-14 12z' fill='%23bfe08a'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles/main.css" />
+<script src="../pause-bridge.js"></script>
+</head>
+<body>
+<div id="game">
+  <canvas id="canvas"></canvas>
+  <div id="fatal" class="hidden"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div id="vitals-card">
+      <div class="vital" data-vital="health"><span class="vlabel">❤ Health</span><div class="vbar"><i></i></div><span class="vnum"></span></div>
+      <div class="vital" data-vital="stamina"><span class="vlabel">⚡ Stamina</span><div class="vbar"><i></i></div><span class="vnum"></span></div>
+      <div class="vital" data-vital="hunger"><span class="vlabel">🍖 Hunger</span><div class="vbar"><i></i></div><span class="vnum"></span></div>
+      <div class="vital" data-vital="thirst"><span class="vlabel">💧 Thirst</span><div class="vbar"><i></i></div><span class="vnum"></span></div>
+    </div>
+
+    <div id="status-row">
+      <div id="clock">☀ Day 1 · 08:00</div>
+      <div id="levelbox">Lv <b>1</b> · XP <span class="xpwrap"><i></i></span></div>
+    </div>
+
+    <div id="minimap-wrap">
+      <canvas id="minimap" width="190" height="190"></canvas>
+      <div id="minimap-hint">M — map</div>
+    </div>
+
+    <div id="hotbar"></div>
+    <div id="prompt"></div>
+    <div id="ammo-hint"></div>
+    <div id="taming-panel" class="hidden"></div>
+    <div id="toasts"></div>
+    <div id="crosshair"></div>
+    <div id="ride-panel" class="hidden"></div>
+  </div>
+
+  <!-- Inventory / engrams -->
+  <div id="panel" class="hidden">
+    <div class="panel-head">
+      <h2>Inventory</h2>
+      <div class="panel-tabs">
+        <button class="tab active" data-tab="inv">Items</button>
+        <button class="tab" data-tab="craft">Engrams</button>
+      </div>
+      <button id="panel-close" class="xbtn">✕</button>
+    </div>
+    <div class="panel-body">
+      <div id="inv-view">
+        <div id="inv-grid"></div>
+        <p class="hint">Click an item to put it in the selected hotbar slot. Click food to eat it.</p>
+      </div>
+      <div id="craft-view" class="hidden">
+        <div id="engram-points"></div>
+        <div id="craft-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Build menu -->
+  <div id="build-menu" class="hidden">
+    <h3>Building <small>1-3 select · click to place · Esc cancel</small></h3>
+    <div id="build-list"></div>
+  </div>
+
+  <div id="death-screen" class="hidden">
+    <h1>You Died</h1>
+    <p id="death-reason"></p>
+    <button id="respawn-btn">Respawn on the beach</button>
+  </div>
+
+  <div id="start-screen">
+    <div class="start-inner">
+      <h1>PRIMEVAL ISLE</h1>
+      <p class="tagline">Survive. Gather. Build. Tame.</p>
+      <div class="start-cols">
+        <div>
+          <h3>Controls</h3>
+          <ul class="keys">
+            <li><kbd>WASD</kbd> move · <kbd>Shift</kbd> sprint</li>
+            <li><kbd>Mouse</kbd> look around · <kbd>Click</kbd> capture mouse</li>
+            <li><kbd>LMB</kbd> attack / harvest / shoot</li>
+            <li><kbd>RMB</kbd> drag + <kbd>Wheel</kbd> orbit only while riding</li>
+            <li><kbd>E</kbd> interact · gather · feed · mount</li>
+            <li><kbd>1-8</kbd> hotbar · <kbd>X</kbd> swap ammo</li>
+            <li><kbd>I</kbd> inventory &amp; engrams</li>
+            <li><kbd>B</kbd> build · <kbd>M</kbd> full map</li>
+            <li><kbd>T</kbd> command nearest dino</li>
+            <li><kbd>F</kbd> save game</li>
+          </ul>
+        </div>
+        <div>
+          <h3>First steps</h3>
+          <ol class="steps">
+            <li>Punch a tree for wood and thatch.</li>
+            <li>Open Engrams (<kbd>I</kbd>) and craft a pickaxe.</li>
+            <li>Drink from the sea, pick berries for food.</li>
+            <li>Build a campfire before nightfall.</li>
+            <li>Knock out a Parasaur and feed it mejoberries.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="start-buttons">
+        <button id="new-game">New Game</button>
+        <button id="continue-game" class="secondary" disabled>Continue</button>
+      </div>
+      <p class="disclaimer">An original prototype inspired by survival-taming games. Not affiliated with ARK: Survival Evolved.</p>
+    </div>
+  </div>
+</div>
+  <script>
+    // Surface module/runtime errors instead of failing silently on the canvas.
+    window.addEventListener('error', function (e) {
+      var f = document.getElementById('fatal');
+      if (!f) return;
+      var where = e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '';
+      f.textContent = 'Error: ' + (e.message || e.error) + where;
+      f.classList.remove('hidden');
+    });
+  </script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

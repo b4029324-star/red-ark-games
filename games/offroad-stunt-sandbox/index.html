@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+  <link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lemon Off-Road — Wheelie &amp; Stunt Sandbox</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="../pause-bridge.js"></script>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+
+  <div id="hud">
+    <div class="hud-tl panel">
+      <div id="vName">CR 450F</div>
+      <div id="vClass">Motocross · 4-Stroke</div>
+      <div class="camrow"><span id="camMode">CHASE CAM</span><button id="camBtn" class="mini">C</button></div>
+    </div>
+
+    <div class="hud-tr panel">
+      <div class="lbl">SCORE</div>
+      <div id="score">0</div>
+      <div id="best" class="sub">BEST COMBO x1.0</div>
+    </div>
+
+    <div id="combo" class="combo"><span id="comboMult">x1.0</span><i id="comboBar"></i></div>
+
+    <div class="hud-bl panel">
+      <div class="speedrow"><span id="speed">0</span><em>KM/H</em></div>
+      <div class="rpmbar"><i id="rpmFill"></i></div>
+      <div class="surfrow"><span id="surface">PACKED DIRT</span><span id="gearInd">N</span></div>
+    </div>
+
+    <div class="hud-bc">
+      <div id="airBadge" class="badge hidden">AIR <b>0.00</b>s</div>
+      <div class="balwrap">
+        <div class="bal-label">BALANCE</div>
+        <div class="balmeter">
+          <div class="bal-zone"></div>
+          <div id="balNeedle"></div>
+        </div>
+        <div id="wheelieBadge" class="badge hidden">WHEELIE <b>0.0</b>s</div>
+        <div id="scrape" class="scrape hidden">⚠ SCRAPING TAIL — EASE OFF</div>
+      </div>
+    </div>
+
+    <div id="feed"></div>
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <div id="menu" class="overlay">
+    <div class="menu-inner">
+      <h1>LEMON<span>OFF-ROAD</span></h1>
+      <p class="tag">Wheelie &amp; stunt sandbox · 3D physics playground</p>
+      <div class="menu-btns">
+        <button id="playBtn" class="btn big">RIDE ▸</button>
+        <button id="garageBtn" class="btn">GARAGE &amp; RIDER</button>
+      </div>
+      <div class="controls">
+        <div><b>W / S</b> throttle · brake</div>
+        <div><b>A / D</b> steer</div>
+        <div><b>↑ / ↓</b> lean back / forward (wheelie)</div>
+        <div><b>SPACE</b> hop · <b>SHIFT</b> compress</div>
+        <div><b>1–5</b> tricks in the air</div>
+        <div><b>C</b> camera · <b>R</b> reset · <b>ESC</b> garage · <b>T</b> tilt steering</div>
+      </div>
+      <div class="hintline">Tip: hold ↑ to lift the front wheel, then feather W to hold the balance point. Too far back and you loop out.<br>On a phone, turn the phone like a handlebar to steer — press <b>TILT</b> to switch that on or off.</div>
+    </div>
+  </div>
+
+  <div id="cust" class="cust hidden"></div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="menu-inner small">
+      <h2>PAUSED</h2>
+      <div class="menu-btns">
+        <button id="resumeBtn" class="btn big">RESUME</button>
+        <button id="garageBtn2" class="btn">GARAGE &amp; RIDER</button>
+        <button id="restartBtn" class="btn ghost">RESET SCORE</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="touch" class="touch hidden">
+    <div class="tleft">
+      <button class="tbtn" data-k="left">◀</button>
+      <button class="tbtn" data-k="right">▶</button>
+    </div>
+    <div class="tright">
+      <button class="tbtn wide" data-k="lean">▲</button>
+      <button class="tbtn" data-k="throttle">GAS</button>
+      <button class="tbtn" data-k="brake">BRK</button>
+    </div>
+    <div class="tcenter">
+      <button class="tbtn small" data-k="trick">TRICK</button>
+      <button class="tbtn small" data-k="cam">CAM</button>
+      <button class="tbtn small" data-k="tilt">TILT</button>
+      <button class="tbtn small" data-k="reset">RESET</button>
+    </div>
+  </div>
+
+  <div id="loader" class="overlay"><div class="load-inner"><div class="spin"></div><p>Warming up the paddock…</p></div></div>
+</div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

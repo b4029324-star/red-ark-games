@@ -1,0 +1,167 @@
+[
+  {
+    "id": "ascend-frozen-anomaly",
+    "name": "Ascend",
+    "sub": "The Frozen Anomaly",
+    "genre": "Survival",
+    "controls": "WASD to move, mouse to look, E to interact",
+    "description": "A frozen mountain, a breaking timeline. Climb, hunt, tame, and survive the anomaly.",
+    "mark": "ASC",
+    "cover": "covers/ascend-frozen-anomaly.svg",
+    "url": "play.html?game=ascend-frozen-anomaly"
+  },
+  {
+    "id": "offroad-stunt-sandbox",
+    "name": "Lemon Off-Road",
+    "sub": "Wheelie & Stunt Sandbox",
+    "genre": "Racing",
+    "controls": "WASD or arrow keys to drive, space to jump",
+    "description": "Five vehicles, hand-built physics, and a playground of ramps. Ride, trick, and combo.",
+    "mark": "OFF",
+    "cover": "covers/offroad-stunt-sandbox.svg",
+    "url": "play.html?game=offroad-stunt-sandbox"
+  },
+  {
+    "id": "gali-sandbox",
+    "name": "Gali Sandbox",
+    "sub": "Breakable City",
+    "genre": "Sandbox",
+    "controls": "WASD and mouse; click to grab, F to punch",
+    "description": "Eight maps, breakable streets, and a growing zombie horde. Punch, grab, rip, repeat.",
+    "mark": "GS",
+    "cover": "covers/gali-sandbox.svg",
+    "url": "play.html?game=gali-sandbox"
+  },
+  {
+    "id": "dusty-drive",
+    "name": "Dusty Drive",
+    "sub": "Desert Wreck Run",
+    "genre": "Racing",
+    "controls": "WASD or arrow keys to drive, space to brake",
+    "description": "Weld a car together in a dead desert and drive until something breaks.",
+    "mark": "DD",
+    "cover": "covers/dusty-drive.svg",
+    "url": "play.html?game=dusty-drive"
+  },
+  {
+    "id": "funhouse-night",
+    "name": "The Laughing House",
+    "sub": "Five Keys, One Gate",
+    "genre": "Horror",
+    "controls": "WASD and mouse, E to use, shift to run",
+    "description": "Five keys, one gate, and something grinning in the dark. Escape the funhouse.",
+    "mark": "LH",
+    "cover": "covers/funhouse-night.svg",
+    "url": "play.html?game=funhouse-night"
+  },
+  {
+    "id": "burger-rush",
+    "name": "Burger Rush",
+    "sub": "Lunch Rush",
+    "genre": "Arcade",
+    "controls": "Click or tap the ingredients in the order shown",
+    "description": "Build every burger exactly as ordered before the lunch crowd overwhelms the grill.",
+    "mark": "BR",
+    "cover": "covers/burger-rush.svg",
+    "url": "play.html?game=burger-rush"
+  },
+  {
+    "id": "hogjog",
+    "name": "Hog Jog",
+    "sub": "Endless Run",
+    "genre": "Arcade",
+    "controls": "Space or tap to jump",
+    "description": "Percy the pig is out for a run. Tap to jump, keep going, and beat your best.",
+    "mark": "HJ",
+    "cover": "covers/hogjog.svg",
+    "url": "play.html?game=hogjog"
+  },
+  {
+    "id": "back-alley-brawl",
+    "name": "Back Alley Brawl",
+    "sub": "Fight Night",
+    "genre": "Fighting",
+    "controls": "Arrow keys to move, Z to punch, X to kick",
+    "description": "Step into the alley and fight your way to victory.",
+    "mark": "BAB",
+    "cover": "covers/back-alley-brawl.svg",
+    "url": "play.html?game=back-alley-brawl"
+  },
+  {
+    "id": "dead-signal",
+    "name": "Dead Signal",
+    "sub": "3D Zombie Shooter",
+    "genre": "Horror",
+    "controls": "WASD and mouse to aim and shoot, R to reload",
+    "description": "A 3D zombie shooter. Survive the story, hold the horde, or open the sandbox.",
+    "mark": "DS",
+    "cover": "covers/dead-signal.svg",
+    "url": "play.html?game=dead-signal"
+  },
+  {
+    "id": "red-frontier",
+    "name": "Red Frontier",
+    "sub": "Western Action",
+    "genre": "Action",
+    "controls": "WASD to move, mouse to aim, click to fire",
+    "description": "A western action ride. Saddle up and settle the score with the Merrick Gang.",
+    "mark": "RF",
+    "cover": "covers/red-frontier.svg",
+    "url": "play.html?game=red-frontier"
+  },
+  {
+    "id": "skyline-slam",
+    "name": "Skyline Slam",
+    "sub": "Rooftop Brawler",
+    "genre": "Fighting",
+    "controls": "Arrow keys to move, Z and X to attack",
+    "description": "A rooftop physics brawler. One roof, two fighters, no safety rail.",
+    "mark": "SS",
+    "cover": "covers/skyline-slam.svg",
+    "url": "play.html?game=skyline-slam"
+  },
+  {
+    "id": "neon-vice",
+    "name": "Neon Vice",
+    "sub": "Neon Open City",
+    "genre": "Racing",
+    "controls": "WASD or arrow keys to drive, space to brake",
+    "description": "Sunset Boulevard after dark. Drive, deal, and outrun the heat in a neon open city.",
+    "mark": "NV",
+    "cover": "covers/neon-vice.svg",
+    "url": "play.html?game=neon-vice"
+  },
+  {
+    "id": "primal-valley",
+    "name": "Primal Valley",
+    "sub": "Prehistoric Survival",
+    "genre": "Survival",
+    "controls": "WASD and mouse; E to gather, C to craft",
+    "description": "Prehistoric survival. Hunt, craft, build, and keep the raiders off your pack.",
+    "mark": "PV",
+    "cover": "covers/primal-valley.svg",
+    "url": "play.html?game=primal-valley"
+  },
+  {
+    "id": "primeval-isle",
+    "name": "Primeval Isle",
+    "sub": "Island Survival & Taming",
+    "genre": "Survival",
+    "controls": "WASD and mouse; E to gather, C to craft",
+    "description": "Wash up on a dinosaur island. Gather, craft, build, and tame the creatures around you.",
+    "mark": "PI",
+    "cover": "covers/primeval-isle.svg",
+    "url": "play.html?game=primeval-isle"
+  },
+  {
+    "id": "brick-storm",
+    "name": "Brick Storm",
+    "sub": "Arcade Brick-Breaker",
+    "genre": "Arcade",
+    "controls": "Mouse or arrow keys to move the paddle",
+    "description": "A fast arcade brick-breaker. Five hand-built levels, power-ups, and one paddle between you and the floor.",
+    "mark": "BS",
+    "cover": "covers/brick-storm.svg",
+    "url": "play.html?game=brick-storm"
+  }
+]

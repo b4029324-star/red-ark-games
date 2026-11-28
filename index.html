@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home - Google Classroom</title>
+<meta name="description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f9d58'/%3E%3Crect x='13' y='17' width='38' height='26' rx='3' fill='%23fff'/%3E%3Ccircle cx='25' cy='28' r='5' fill='%230f9d58'/%3E%3Ccircle cx='40' cy='25' r='2' fill='%230f9d58'/%3E%3Ccircle cx='45' cy='25' r='2' fill='%230f9d58'/%3E%3Ccircle cx='40' cy='31' r='2' fill='%230f9d58'/%3E%3Ccircle cx='45' cy='31' r='2' fill='%230f9d58'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Google Classroom">
+<meta property="og:title" content="Home - Google Classroom">
+<meta property="og:description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Home - Google Classroom">
+<meta name="twitter:description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<script src="cloak.js"></script>
+<style>
+:root{--bg:#090a0d;--panel:#14161b;--panel2:#1c2028;--red:#e32636;--text:#f4f4f5;--muted:#a5a7ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#241015 0,#090a0d 42%);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{padding:22px clamp(18px,5vw,64px);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292c33;background:#090a0ddd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:900;letter-spacing:2px;font-size:clamp(19px,3vw,27px)}.brand span{color:var(--red)}
+button,a{font:inherit}.admin-open,.primary{background:var(--red);color:white;border:0;border-radius:9px;padding:11px 16px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}.admin-open:hover,.primary:hover{filter:brightness(1.12)}
+main{width:min(1120px,92%);margin:42px auto 70px}.hero{padding:30px 0 25px}.eyebrow{color:#ff6571;font-size:12px;font-weight:900;letter-spacing:3px}.hero h1{font-size:clamp(38px,7vw,66px);line-height:.98;margin:12px 0}.hero p{color:var(--muted);max-width:600px;line-height:1.6}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:34px 0 17px}.section-head h2{margin:0;font-size:24px}.section-head small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.game{position:relative;background:linear-gradient(145deg,#1b1e25,#111318);border:1px solid #30343d;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;min-height:230px;transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease}.game:hover{border-color:#ff5a3c66;transform:translateY(-2px);box-shadow:0 16px 34px -18px #000}.game:focus-within{border-color:#ff5a3c99}.game-art{position:relative;height:112px;background:linear-gradient(135deg,#4a1019,#17191f 65%);display:grid;place-items:center;font-size:38px;font-weight:900;color:#ff6571}.game-art::after{content:"\25B6 PLAY";position:absolute;right:10px;bottom:9px;padding:5px 9px;border:1px solid #ffffff2e;border-radius:999px;background:#0b0c10cc;color:#fff;font-size:10.5px;font-weight:900;letter-spacing:.08em}.game-hit{position:absolute;inset:0;z-index:1;border-radius:15px;text-decoration:none}.game{content-visibility:auto;contain-intrinsic-size:auto 230px}.game-hit:focus-visible{outline:2px solid var(--red);outline-offset:3px}.game-body{position:relative}.game-body{padding:17px;display:flex;flex:1;flex-direction:column}.game h3{margin:0 0 8px;font-size:20px}.game p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.5;flex:1}.play{position:relative;z-index:2;align-self:flex-start;background:#f2f2f2;color:#101114;padding:10px 15px;border-radius:8px;text-decoration:none;font-weight:900}.play:hover{background:#fff}
+.ad-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.ad{border:1px dashed #555b67;border-radius:12px;padding:15px;background:#111318}.ad strong{display:block;margin-bottom:6px}.ad p{color:var(--muted);margin:0 0 10px;font-size:14px}.ad a{color:#ff7781;font-weight:bold}
+footer{border-top:1px solid #292c33;padding:25px;text-align:center;color:var(--muted);font-size:13px}footer a{color:#ddd;margin:0 8px;text-decoration:none}
+.overlay{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:18px;z-index:10}.overlay.show{display:grid}.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#15181f;border:1px solid #3b404b;border-radius:16px;padding:22px;box-shadow:0 20px 80px #0009}.modal h2{margin:0 0 8px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;color:#d4d5d9;font-weight:bold}.field input,.field textarea{width:100%;background:#0b0d11;color:white;border:1px solid #414651;border-radius:8px;padding:11px;font:inherit}.field textarea{min-height:70px;resize:vertical}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.secondary,.danger{border:1px solid #454b56;color:white;background:#252a33;border-radius:8px;padding:10px 14px;cursor:pointer}.danger{border-color:#8c3038;color:#ff9ca4}.admin-tabs{display:flex;gap:8px;margin:18px 0}.admin-tabs button{flex:1}.admin-list{display:grid;gap:8px}.admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0d1015;padding:11px;border-radius:8px}.admin-row span{overflow-wrap:anywhere}.warning{background:#2a2114;border:1px solid #765523;color:#f6d49a;padding:11px;border-radius:8px;font-size:12px;line-height:1.5;margin-top:12px}
+@media(max-width:560px){header{padding:16px}.section-head{align-items:start;flex-direction:column}.hero{padding-top:18px}}
+
+/* ---- visual game cards, live search, genre pills, tab cloak ---- */
+.cloak{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cloak-label{font-size:10.5px;font-weight:900;letter-spacing:.14em;color:#8f939c}
+.cloak select{background:#15181f;border:1px solid #3a3f4a;color:#e7e8ea;border-radius:8px;padding:9px 10px;font:inherit;font-size:13px}
+.cloak .secondary{padding:9px 12px;font-size:12px;font-weight:800;letter-spacing:.04em}
+.cloak-note{font-size:11.5px;color:#9ea2aa;max-width:240px;line-height:1.35}
+.lib-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 18px}
+.search-wrap{position:relative;flex:1 1 240px;min-width:190px}
+.search-wrap input{width:100%;background:#0b0d11;border:1px solid #414651;color:#fff;border-radius:10px;padding:12px 14px 12px 40px;font:inherit}
+.search-wrap input:focus{outline:2px solid #e3263655;border-color:#8d3742}
+.search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#8b8f99;pointer-events:none}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:#15181f;border:1px solid #3a3f4a;color:#c9ccd3;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:800;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.pill:hover{border-color:#8d3742;color:#fff}
+.pill.active{background:var(--red);border-color:var(--red);color:#fff}
+.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.game.visual{background:linear-gradient(160deg,#171a21,#0e1014);border-radius:16px;min-height:0;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.game.visual:hover{transform:translateY(-4px);border-color:#e3263666;box-shadow:0 24px 46px -26px #000}
+.cover{position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#4a1019,#15171d 70%)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.game.visual:hover .cover img{transform:scale(1.045)}
+.cover .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:900;letter-spacing:3px;color:#ff6571;background:radial-gradient(circle at 72% 18%,#5a1420,#15171d 72%)}
+.cover .play-hover{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(0deg,#08090bd9,#08090b2e);opacity:0;transition:opacity .18s ease}
+.game.visual:hover .play-hover,.game.visual:focus-within .play-hover{opacity:1}
+.cover .play-hover b{background:var(--red);color:#fff;padding:10px 22px;border-radius:999px;font-size:12.5px;font-weight:900;letter-spacing:.14em;box-shadow:0 14px 30px -14px #000}
+.game.visual .game-body{padding:14px 16px 17px;gap:9px}
+.game.visual h3{margin:0;font-size:18px;line-height:1.25}
+.badge{align-self:flex-start;font-size:10.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid;background:#ffffff0a}
+.controls{color:#9ea2aa;font-size:12px;margin:0;line-height:1.45}
+.game.visual p.desc{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted);flex:1}
+.empty{grid-column:1/-1;border:1px dashed #454b56;border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
+.field select{width:100%;background:#0b0d11;color:white;border:1px solid #414651;border-radius:8px;padding:11px;font:inherit}
+@media(max-width:640px){header{flex-wrap:wrap;gap:10px}.cloak{order:3;width:100%;justify-content:space-between}}
+</style>
+</head>
+<body>
+<header><div class="brand">RED <span>ARK</span> GAMES</div><div class="cloak">
+<label class="cloak-label" for="cloakPreset">TAB CLOAK</label>
+<select id="cloakPreset" aria-label="Disguise the tab title">
+<option value="classroom">Google Classroom</option>
+<option value="docs">Google Docs</option>
+<option value="drive">Google Drive</option>
+<option value="off">Off</option>
+</select>
+<button class="secondary" id="cloakBlank" type="button" title="Continue in a clean tab with no address bar">OPEN IN ABOUT:BLANK</button>
+<span class="cloak-note" id="cloakNote" role="status" aria-live="polite" hidden></span>
+</div><button class="admin-open" id="adminButton">ADMIN</button></header>
+<main>
+<section class="hero"><div class="eyebrow">YOUR NEXT MATCH STARTS HERE</div><h1>PLAY YOUR<br><span style="color:var(--red)">NEXT GAME.</span></h1><p>Fifteen full games made here, plus seven official games from other studios that run in this tab. New arrivals Ascend, Lemon Off-Road, Gali Sandbox, Dusty Drive, The Laughing House, Burger Rush, Hog Jog and Brick Storm join the RED ARK lineup, alongside <a href="#official" style="color:#ff8a93">Minecraft Classic, Slither.io and five more</a> — no downloads, no new tabs.</p></section>
+<section><div class="section-head"><h2>GAME LIBRARY</h2><small id="gameCount">15 GAMES</small></div>
+<div class="lib-tools"><div class="search-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+<input id="search" type="search" placeholder="Search games, genres, controls&hellip;" aria-label="Search games" autocomplete="off"></div>
+<div class="pills" id="pills" role="group" aria-label="Filter games by genre"></div></div>
+<div class="grid" id="games"></div></section>
+<section id="official" style="margin-top:34px"><div class="section-head"><h2>OFFICIAL GAMES</h2><small>7 GAMES &middot; PLAYABLE RIGHT HERE</small></div><p class="muted" style="margin:0 0 14px;max-width:820px">Games from other studios that have a free official browser version, opened live from the studio's own site inside this tab &mdash; nothing is copied, hosted or re-uploaded here. Minecraft Classic, Slither.io, Diep.io, Shell Shockers, Surviv.io, Skribbl.io and Venge.io. Each one loads only when you press play, so the page stays light on a low-memory machine.</p><div class="grid"><article class="game"><div class="game-art" style="background:linear-gradient(135deg,#7fc86b33,#17191f 65%);color:#7fc86b">MI</div>
+<div class="game-body"><h3>Minecraft Classic</h3><p>The original sandbox block game, free from Mojang. <span class="muted">Mojang Studios &middot; official site</span></p><a class="play" href="official.html?g=minecraft">PLAY IN TAB</a></div>
+<a class="game-hit" href="official.html?g=minecraft" tabindex="-1" aria-label="Play Minecraft Classic"></a></article><article class="game"><div class="game-art" style="background:linear-gradient(135deg,#4fd1c533,#17191f 65%);color:#4fd1c5">SL</div>
+<div class="game-body"><h3>Slither.io</h3><p>The snake battle royale that started the .io wave. <span class="muted">Lowtech Studios &middot; official site</span></p><a class="play" href="official.html?g=slither">PLAY IN TAB</a></div>
+<a class="game-hit" href="official.html?g=slither" tabindex="-1" aria-label="Play Slither.io"></a></article><article class="game"><div class="game-art" style="background:linear-gradient(135deg,#7aa2ff33,#17191f 65%);color:#7aa2ff">DI</div>
+<div class="game-body"><h3>Diep.io</h3><p>Tank shooter: level up, pick a class, take the leaderboard. <span class="muted">Matheus Valadares &middot; official site</span></p><a class="play" href="official.html?g=diep">PLAY IN TAB</a></div>
+<a class="game-hit" href="official.html?g=diep" tabindex="-1" aria-label="Play Diep.io"></a></article><article class="game"><div class="game-art" style="background:linear-gradient(135deg,#ffd16633,#17191f 65%);color:#ffd166">SH</div>
+<div class="game-body"><h3>Shell Shockers</h3><p>Eggs with guns. Free FPS from Blue Wizard Digital. <span class="muted">Blue Wizard Digital &middot; official site</span></p><a class="play" href="official.html?g=shellshock">PLAY IN TAB</a></div>
+<a class="game-hit" href="official.html?g=shellshock" tabindex="-1" aria-label="Play Shell Shockers"></a></article><article class="game"><div class="game-art" style="background:linear-gradient(135deg,#9ae66e33,#17191f 65%);color:#9ae66e">SU</div>
+<div class="game-body"><h3>Surviv.io</h3><p>Top-down battle royale, 2D, in the browser. <span class="muted">Justin Kim and Nick Clark &middot; official site</span></p><a class="play" href="official.html?g=surviv">PLAY IN TAB</a></div>
+<a class="game-hit" href="official.html?g=surviv" tabindex="-1" aria-label="Play Surviv.io"></a></article><article class="game"><div class="game-art" style="background:linear-gradient(135deg,#c084fc33,#17191f 65%);color:#c084fc">SK</div>
+<div class="game-body"><h3>Skribbl.io</h3><p>Draw and guess with friends in a private room. <span class="muted">thedabe &middot; official site</span></p><a class="play" href="official.html?g=skribbl">PLAY IN TAB</a></div>
+<a class="game-hit" href="official.html?g=skribbl" tabindex="-1" aria-label="Play Skribbl.io"></a></article><article class="game"><div class="game-art" style="background:linear-gradient(135deg,#ff7a7a33,#17191f 65%);color:#ff7a7a">VE</div>
+<div class="game-body"><h3>Venge.io</h3><p>Fast browser FPS with classes and loadouts. <span class="muted">Bside Games &middot; official site</span></p><a class="play" href="official.html?g=venge">PLAY IN TAB</a></div>
+<a class="game-hit" href="official.html?g=venge" tabindex="-1" aria-label="Play Venge.io"></a></article></div><p class="muted" style="margin:18px 0 0">Big console and PC titles such as Fortnite, GTA, Red Dead Redemption, Half-Life, Watch Dogs and Gang Beasts have no browser build, so they cannot run in this tab and are not listed here. Looking for the small games our studio made? <a href="games.html#arcade" style="color:#ff8a93">Arcade 100</a>.</p></section>
+<section id="adsSection"><div class="section-head"><h2>FEATURED</h2><small>SPONSORED / ANNOUNCEMENTS</small></div><div class="ad-grid" id="ads"></div></section>
+</main>
+<footer><div>© RED ARK GAMES</div><p><a href="about.html">About</a><a href="catalogue.html">Catalogue</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="glossary.html">Glossary</a><a href="contact.html">Contact</a></p></footer>
+
+<div class="overlay" id="loginOverlay"><div class="modal">
+<h2>Admin access</h2><p class="muted" id="loginHint">Sign in with your studio account to publish games and ads for every visitor.</p>
+<div class="field"><label for="adminEmail">EMAIL</label><input id="adminEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>
+<div class="field"><label for="adminPassword">PASSWORD</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Your password"></div>
+<p id="loginError" class="muted" style="color:#ff7b84"></p>
+<div class="actions"><button class="primary" id="loginButton">UNLOCK ADMIN</button><button class="secondary" data-close="loginOverlay">CANCEL</button></div>
+</div></div>
+
+<div class="overlay" id="adminOverlay"><div class="modal">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Admin panel</h2><button class="secondary" id="logoutButton">LOCK</button></div>
+<p class="muted" id="adminStatus">Checking connection&hellip;</p>
+<div class="admin-tabs"><button class="primary" id="gamesTab">GAMES</button><button class="secondary" id="adsTab">ADS</button></div>
+<div id="gamesAdmin">
+<h3>Add a game</h3>
+<div class="field"><label>GAME NAME</label><input id="newGameName" placeholder="Example: My New Game"></div>
+<div class="field"><label>GAME LINK</label><input id="newGameUrl" placeholder="https://example.com/game or ./mygame.html"></div>
+<div class="field"><label>COVER IMAGE URL (OPTIONAL)</label><input id="newGameCover" placeholder="https://example.com/cover.jpg or ./covers/mygame.svg"></div>
+<div class="field"><label>GENRE</label><select id="newGameGenre"><option value="">No genre</option><option>Racing</option><option>Sandbox</option><option>Horror</option><option>Arcade</option><option>Action</option><option>Survival</option><option>Fighting</option><option>Shooter</option><option>Puzzle</option><option>Party</option></select></div>
+<div class="field"><label>CONTROLS (OPTIONAL)</label><input id="newGameControls" placeholder="WASD to move, mouse to aim, space to jump"></div>
+<div class="field"><label>SHORT DESCRIPTION (OPTIONAL)</label><textarea id="newGameDesc" placeholder="What is this game about?"></textarea></div>
+<div class="actions"><button class="primary" id="addGame">ADD GAME</button></div>
+<h3 style="margin-top:24px">Manage games</h3><div class="admin-list" id="manageGames"></div>
+</div>
+<div id="adsAdmin" hidden>
+<h3>Add a featured ad</h3>
+<div class="field"><label>AD TITLE</label><input id="newAdTitle" placeholder="Announcement or sponsor"></div>
+<div class="field"><label>AD MESSAGE</label><textarea id="newAdText" placeholder="Write a short message"></textarea></div>
+<div class="field"><label>LINK (OPTIONAL)</label><input id="newAdUrl" placeholder="https://example.com"></div>
+<div class="actions"><button class="primary" id="addAd">ADD AD</button></div>
+<h3 style="margin-top:24px">Manage ads</h3><div class="admin-list" id="manageAds"></div>
+</div>
+<div class="warning">Games and ads you add here are stored in your Supabase database and appear for every visitor on every device. Only your signed-in account can write: the database refuses changes from anonymous visitors (Row Level Security). If <code>cloud-config.js</code> is empty, the panel falls back to saving in this browser only.</div>
+</div></div>
+<script src="cloud-config.js"></script>
+<script src="redark-cloud.js"></script>
+<script src="library.js"></script>
+<script>
+(() => {
+const LOCAL_PASSWORD = "39"; // offline fallback only; see cloud-config.js
+const STORE_GAMES = "redArkGames_customGames_v1";
+const STORE_ADS = "redArkGames_customAds_v1";
+const cloud = window.RedArkCloud || null;
+const cloudOn = !!(cloud && cloud.configured());
+// Copy of games.json, used when fetch() is blocked (opening the file from disk).
+const starter = [
+{
+"id": "ascend-frozen-anomaly",
+"name": "Ascend",
+"sub": "The Frozen Anomaly",
+"genre": "Survival",
+"controls": "WASD to move, mouse to look, E to interact",
+"description": "A frozen mountain, a breaking timeline. Climb, hunt, tame, and survive the anomaly.",
+"mark": "ASC",
+"cover": "covers/ascend-frozen-anomaly.svg",
+"url": "play.html?game=ascend-frozen-anomaly"
+},
+{
+"id": "offroad-stunt-sandbox",
+"name": "Lemon Off-Road",
+"sub": "Wheelie & Stunt Sandbox",
+"genre": "Racing",
+"controls": "WASD or arrow keys to drive, space to jump",
+"description": "Five vehicles, hand-built physics, and a playground of ramps. Ride, trick, and combo.",
+"mark": "OFF",
+"cover": "covers/offroad-stunt-sandbox.svg",
+"url": "play.html?game=offroad-stunt-sandbox"
+},
+{
+"id": "gali-sandbox",
+"name": "Gali Sandbox",
+"sub": "Breakable City",
+"genre": "Sandbox",
+"controls": "WASD and mouse; click to grab, F to punch",
+"description": "Eight maps, breakable streets, and a growing zombie horde. Punch, grab, rip, repeat.",
+"mark": "GS",
+"cover": "covers/gali-sandbox.svg",
+"url": "play.html?game=gali-sandbox"
+},
+{
+"id": "dusty-drive",
+"name": "Dusty Drive",
+"sub": "Desert Wreck Run",
+"genre": "Racing",
+"controls": "WASD or arrow keys to drive, space to brake",
+"description": "Weld a car together in a dead desert and drive until something breaks.",
+"mark": "DD",
+"cover": "covers/dusty-drive.svg",
+"url": "play.html?game=dusty-drive"
+},
+{
+"id": "funhouse-night",
+"name": "The Laughing House",
+"sub": "Five Keys, One Gate",
+"genre": "Horror",
+"controls": "WASD and mouse, E to use, shift to run",
+"description": "Five keys, one gate, and something grinning in the dark. Escape the funhouse.",
+"mark": "LH",
+"cover": "covers/funhouse-night.svg",
+"url": "play.html?game=funhouse-night"
+},
+{
+"id": "burger-rush",
+"name": "Burger Rush",
+"sub": "Lunch Rush",
+"genre": "Arcade",
+"controls": "Click or tap the ingredients in the order shown",
+"description": "Build every burger exactly as ordered before the lunch crowd overwhelms the grill.",
+"mark": "BR",
+"cover": "covers/burger-rush.svg",
+"url": "play.html?game=burger-rush"
+},
+{
+"id": "hogjog",
+"name": "Hog Jog",
+"sub": "Endless Run",
+"genre": "Arcade",
+"controls": "Space or tap to jump",
+"description": "Percy the pig is out for a run. Tap to jump, keep going, and beat your best.",
+"mark": "HJ",
+"cover": "covers/hogjog.svg",
+"url": "play.html?game=hogjog"
+},
+{
+"id": "back-alley-brawl",
+"name": "Back Alley Brawl",
+"sub": "Fight Night",
+"genre": "Fighting",
+"controls": "Arrow keys to move, Z to punch, X to kick",
+"description": "Step into the alley and fight your way to victory.",
+"mark": "BAB",
+"cover": "covers/back-alley-brawl.svg",
+"url": "play.html?game=back-alley-brawl"
+},
+{
+"id": "dead-signal",
+"name": "Dead Signal",
+"sub": "3D Zombie Shooter",
+"genre": "Horror",
+"controls": "WASD and mouse to aim and shoot, R to reload",
+"description": "A 3D zombie shooter. Survive the story, hold the horde, or open the sandbox.",
+"mark": "DS",
+"cover": "covers/dead-signal.svg",
+"url": "play.html?game=dead-signal"
+},
+{
+"id": "red-frontier",
+"name": "Red Frontier",
+"sub": "Western Action",
+"genre": "Action",
+"controls": "WASD to move, mouse to aim, click to fire",
+"description": "A western action ride. Saddle up and settle the score with the Merrick Gang.",
+"mark": "RF",
+"cover": "covers/red-frontier.svg",
+"url": "play.html?game=red-frontier"
+},
+{
+"id": "skyline-slam",
+"name": "Skyline Slam",
+"sub": "Rooftop Brawler",
+"genre": "Fighting",
+"controls": "Arrow keys to move, Z and X to attack",
+"description": "A rooftop physics brawler. One roof, two fighters, no safety rail.",
+"mark": "SS",
+"cover": "covers/skyline-slam.svg",
+"url": "play.html?game=skyline-slam"
+},
+{
+"id": "neon-vice",
+"name": "Neon Vice",
+"sub": "Neon Open City",
+"genre": "Racing",
+"controls": "WASD or arrow keys to drive, space to brake",
+"description": "Sunset Boulevard after dark. Drive, deal, and outrun the heat in a neon open city.",
+"mark": "NV",
+"cover": "covers/neon-vice.svg",
+"url": "play.html?game=neon-vice"
+},
+{
+"id": "primal-valley",
+"name": "Primal Valley",
+"sub": "Prehistoric Survival",
+"genre": "Survival",
+"controls": "WASD and mouse; E to gather, C to craft",
+"description": "Prehistoric survival. Hunt, craft, build, and keep the raiders off your pack.",
+"mark": "PV",
+"cover": "covers/primal-valley.svg",
+"url": "play.html?game=primal-valley"
+},
+{
+"id": "primeval-isle",
+"name": "Primeval Isle",
+"sub": "Island Survival & Taming",
+"genre": "Survival",
+"controls": "WASD and mouse; E to gather, C to craft",
+"description": "Wash up on a dinosaur island. Gather, craft, build, and tame the creatures around you.",
+"mark": "PI",
+"cover": "covers/primeval-isle.svg",
+"url": "play.html?game=primeval-isle"
+},
+{
+"id": "brick-storm",
+"name": "Brick Storm",
+"sub": "Arcade Brick-Breaker",
+"genre": "Arcade",
+"controls": "Mouse or arrow keys to move the paddle",
+"description": "A fast arcade brick-breaker. Five hand-built levels, power-ups, and one paddle between you and the floor.",
+"mark": "BS",
+"cover": "covers/brick-storm.svg",
+"url": "play.html?game=brick-storm"
+}
+];
+const read = (key, fallback) => { try { const v=JSON.parse(localStorage.getItem(key)); return Array.isArray(v)?v:fallback; } catch { return fallback; } };
+let customGames = read(STORE_GAMES, []);
+let customAds = read(STORE_ADS, []);
+let adminUnlocked = false;
+const $ = id => document.getElementById(id);
+function setStatus(msg, bad){ const el=$("adminStatus"); if(!el) return; el.textContent=msg; el.style.color=bad?"#ff7b84":""; }
+function cloudGame(g){ return {id:g.id,name:g.name,rawUrl:g.url,url:"play.html?game="+encodeURIComponent(g.id),description:g.description||"",mark:g.mark||"RA",genre:g.genre||"",controls:g.controls||"",cover:g.cover||"",cloud:true}; }
+function cloudAd(a){ return {id:a.id,title:a.title,message:a.message||"",url:a.url||"",cloud:true}; }
+async function refreshFromCloud(){
+  if(!cloudOn) { setStatus("Local mode: cloud-config.js is empty, so these games and ads are saved in this browser only."); return false; }
+  try{
+    const [games,ads]=await Promise.all([cloud.listGames(),cloud.listAds()]);
+    customGames=games.map(cloudGame); customAds=ads.map(cloudAd); renderAll();
+    const who=cloud.user(); setStatus("Cloud connected"+(who?" as "+who.email:"")+" \u00b7 "+games.length+" game(s) and "+ads.length+" ad(s) live for every visitor.");
+    return true;
+  }catch(err){ setStatus("Could not read the database: "+err.message,true); return false; }
+}
+const safeUrl = value => {
+  try { const u=new URL(value, location.href); return ["http:","https:","file:"].includes(u.protocol) ? u.href : null; }
+  catch { return null; }
+};
+const LIB = window.RedArkLibrary || null;
+let BASE = starter;
+let filterGenre = "All";
+let query = "";
+const allGames = () => LIB ? LIB.merge(BASE, customGames) : [...BASE, ...customGames];
+const genreColor = name => LIB ? LIB.genreColor(name) : "#e32636";
+// Every card plays inside play.html, which looks built-in, Admin-added and
+// cloud games up by id, so a game added in the Admin panel is playable.
+function cardHref(g){
+  return "play.html?game="+encodeURIComponent(g.id);
+}
+function matchesFilter(g){
+  if(filterGenre!=="All" && (g.genre||"")!==filterGenre) return false;
+  if(!query) return true;
+  const hay=[g.name,g.genre,g.controls,g.description].join(" ").toLowerCase();
+  return query.split(/\s+/).filter(Boolean).every(w=>hay.indexOf(w)>=0);
+}
+function renderPills(){
+  const box=$("pills"); if(!box) return;
+  const list=["All"].concat(LIB?LIB.genres(allGames()):[]);
+  if(list.indexOf(filterGenre)===-1) filterGenre="All";
+  box.innerHTML="";
+  list.forEach(name=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className="pill"+(name===filterGenre?" active":""); b.textContent=name;
+    b.setAttribute("aria-pressed", name===filterGenre?"true":"false");
+    b.onclick=()=>{ filterGenre=name; renderGames(); };
+    box.append(b);
+  });
+}
+function buildCard(g){
+  const card=document.createElement("article"); card.className="game visual";
+  const cover=document.createElement("div"); cover.className="cover";
+  const fallback=()=>{ const f=document.createElement("div"); f.className="fallback"; f.textContent=g.mark||(LIB?LIB.initials(g.name):"RA"); return f; };
+  const src=safeUrl(g.cover||"");
+  if(src){
+    const img=document.createElement("img");
+    img.src=src; img.alt=g.name+" cover"; img.loading="lazy"; img.decoding="async"; img.width=640; img.height=360;
+    img.onerror=()=>{ img.remove(); if(!cover.querySelector(".fallback")) cover.prepend(fallback()); };
+    cover.append(img);
+  } else cover.append(fallback());
+  const hover=document.createElement("div"); hover.className="play-hover";
+  const hb=document.createElement("b"); hb.textContent="PLAY"; hover.append(hb); cover.append(hover);
+
+  const body=document.createElement("div"); body.className="game-body";
+  const h=document.createElement("h3"); h.textContent=g.name; body.append(h);
+  if(g.genre){
+    const badge=document.createElement("span"); badge.className="badge"; badge.textContent=g.genre;
+    const c=genreColor(g.genre); badge.style.color=c; badge.style.borderColor=c+"66"; badge.style.background=c+"1f";
+    body.append(badge);
+  }
+  if(g.controls){ const c=document.createElement("p"); c.className="controls"; c.textContent=g.controls; body.append(c); }
+  const desc=document.createElement("p"); desc.className="desc"; desc.textContent=g.description||"Ready to play."; body.append(desc);
+  card.append(cover,body);
+
+  const href=cardHref(g);
+  if(href){
+    const hit=document.createElement("a");
+    hit.className="game-hit"; hit.href=href; hit.tabIndex=-1; hit.setAttribute("aria-label","Play "+g.name);
+    if(/^https?:/i.test(href)){ hit.target="_blank"; hit.rel="noopener"; }
+    card.append(hit);
+  }
+  return card;
+}
+function renderGames(){
+  const all=allGames();
+  renderPills();
+  const shown=all.filter(matchesFilter);
+  const filtered=filterGenre!=="All"||!!query;
+  $("gameCount").textContent=filtered?`${shown.length} OF ${all.length} GAMES`:`${all.length} GAME${all.length===1?"":"S"}`;
+  const grid=$("games"); grid.innerHTML="";
+  if(!shown.length){
+    const empty=document.createElement("p"); empty.className="empty";
+    empty.textContent="No games match that search or genre. Try another word, or press All.";
+    grid.append(empty); return;
+  }
+  shown.forEach(g=>grid.append(buildCard(g)));
+}
+
+function renderAds(){
+  $("ads").innerHTML="";
+  if(!customAds.length){const empty=document.createElement("div");empty.className="ad";empty.innerHTML="<strong>RED ARK GAMES</strong><p>Featured announcements and ads will show here.</p>";$("ads").append(empty);return;}
+  customAds.forEach(ad=>{
+    const box=document.createElement("div");box.className="ad";
+    const title=document.createElement("strong");title.textContent=ad.title;
+    const msg=document.createElement("p");msg.textContent=ad.message||"";
+    box.append(title,msg);
+    if(ad.url){const a=document.createElement("a");a.href=ad.url;a.target="_blank";a.rel="noopener";a.textContent="Learn more";box.append(a);}
+    $("ads").append(box);
+  });
+}
+function renderAdminLists(){
+  ensureCancel();
+  $("manageGames").innerHTML="";
+  customGames.forEach(g=>{const row=document.createElement("div");row.className="admin-row";const name=document.createElement("span");name.textContent=g.name+(g.cloud?"":" (local)");const e=document.createElement("button");e.type="button";e.textContent="EDIT";e.onclick=()=>startEditGame(g);const b=document.createElement("button");b.className="danger";b.textContent="REMOVE";b.onclick=()=>removeGame(g);row.append(name,e,b);$("manageGames").append(row);});
+  if(!customGames.length)$("manageGames").textContent="No custom games added yet.";
+  $("manageAds").innerHTML="";
+  customAds.forEach(ad=>{const row=document.createElement("div");row.className="admin-row";const name=document.createElement("span");name.textContent=ad.title+(ad.cloud?"":" (local)");const e=document.createElement("button");e.type="button";e.textContent="EDIT";e.onclick=()=>startEditAd(ad);const b=document.createElement("button");b.className="danger";b.textContent="REMOVE";b.onclick=()=>removeAd(ad);row.append(name,e,b);$("manageAds").append(row);});
+  if(!customAds.length)$("manageAds").textContent="No ads added yet.";
+}
+let editing=null;
+function ensureCancel(){
+  [["addGame","game"],["addAd","ad"]].forEach(pair=>{
+    const btn=$(pair[0]); if(!btn||document.getElementById("cancel-"+pair[1]))return;
+    const c=document.createElement("button");c.type="button";c.id="cancel-"+pair[1];c.textContent="CANCEL";c.hidden=true;
+    c.onclick=()=>resetForm(pair[1]);
+    btn.after(c);
+  });
+}
+function resetForm(kind){
+  editing=null;
+  if(kind==="game"){$("newGameName").value="";$("newGameUrl").value="";$("newGameDesc").value="";$("newGameCover").value="";$("newGameGenre").value="";$("newGameControls").value="";$("addGame").textContent="ADD GAME";}
+  else {$("newAdTitle").value="";$("newAdText").value="";$("newAdUrl").value="";$("addAd").textContent="ADD AD";}
+  const c=document.getElementById("cancel-"+kind); if(c)c.hidden=true;
+}
+function beginEdit(kind,item){
+  editing={kind:kind,id:item.id,cloud:!!item.cloud};
+  $("addGame").textContent="ADD GAME";$("addAd").textContent="ADD AD";
+  if(kind==="game"){
+    $("newGameName").value=item.name;$("newGameUrl").value=item.rawUrl||item.url;$("newGameDesc").value=item.description||"";
+    $("newGameCover").value=item.cover||"";$("newGameGenre").value=item.genre||"";$("newGameControls").value=item.controls||"";
+    $("addGame").textContent="SAVE CHANGES";$("newGameName").focus();
+  } else {
+    $("newAdTitle").value=item.title;$("newAdText").value=item.message||"";$("newAdUrl").value=item.url||"";
+    $("addAd").textContent="SAVE CHANGES";$("newAdTitle").focus();
+  }
+  const c=document.getElementById("cancel-"+kind); if(c)c.hidden=false;
+}
+function startEditGame(g){beginEdit("game",g);}
+function startEditAd(ad){beginEdit("ad",ad);}
+async function removeGame(g){
+  if(g.cloud){ try{ await cloud.deleteGame(g.id); }catch(err){ alert("Could not delete "+g.name+": "+err.message); return; } }
+  else { customGames=customGames.filter(x=>x.id!==g.id); localStorage.setItem(STORE_GAMES,JSON.stringify(customGames)); }
+  if(g.cloud) await refreshFromCloud(); else renderAll();
+}
+async function removeAd(ad){
+  if(ad.cloud){ try{ await cloud.deleteAd(ad.id); }catch(err){ alert("Could not delete "+ad.title+": "+err.message); return; } }
+  else { customAds=customAds.filter(x=>x.id!==ad.id); localStorage.setItem(STORE_ADS,JSON.stringify(customAds)); }
+  if(ad.cloud) await refreshFromCloud(); else renderAll();
+}
+function renderAll(){renderGames();renderAds();renderAdminLists();}
+$("search").addEventListener("input",e=>{ query=e.target.value.trim().toLowerCase(); renderGames(); });
+$("search").addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.target.value=""; query=""; renderGames(); } });
+$("adminButton").onclick=async()=>{
+  $("adminPassword").value=""; $("loginError").textContent="";
+  const who=cloudOn?cloud.user():null; $("adminEmail").value=who?who.email:"";
+  $("loginHint").textContent = cloudOn
+    ? "Sign in with the studio account that owns this site. Visitors never see this panel and cannot change the database."
+    : "Cloud is not configured yet, so this panel saves to this browser only. Paste your Supabase URL and anon key into cloud-config.js to publish for everyone.";
+  $("loginOverlay").classList.add("show");
+  if(cloudOn) { if(await cloud.restore()){ $("adminEmail").value=(cloud.user()||{}).email||""; } $("adminEmail").focus(); }
+  else $("adminPassword").focus();
+};
+$("loginButton").onclick=async()=>{
+  const email=$("adminEmail").value.trim(), pass=$("adminPassword").value;
+  const btn=$("loginButton"); btn.disabled=true; $("loginError").textContent="";
+  try{
+    if(cloudOn){
+      if(!email||!pass){ $("loginError").textContent="Enter your email and password."; return; }
+      await cloud.signIn(email,pass);
+      await refreshFromCloud();
+    } else if(pass!==LOCAL_PASSWORD){
+      $("loginError").textContent="Incorrect password. Try again."; $("adminPassword").select(); return;
+    }
+    adminUnlocked=true; $("loginOverlay").classList.remove("show"); $("adminOverlay").classList.add("show"); renderAdminLists();
+  }catch(err){
+    $("loginError").textContent=(cloudOn?"Sign-in failed: ":"")+err.message;
+    if(!cloudOn) $("adminPassword").select();
+  }finally{ btn.disabled=false; }
+};
+$("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginButton").click();});
+$("adminEmail").addEventListener("keydown",e=>{if(e.key==="Enter")$("adminPassword").focus();});
+$("logoutButton").onclick=async()=>{adminUnlocked=false;$("adminOverlay").classList.remove("show");$("adminPassword").value="";if(cloudOn){await cloud.signOut();setStatus("Signed out. Visitors can still read the live games and ads.");}};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$($(b).dataset.close).classList.remove("show"));
+$("gamesTab").onclick=()=>{$("gamesAdmin").hidden=false;$("adsAdmin").hidden=true;$("gamesTab").className="primary";$("adsTab").className="secondary";};
+$("adsTab").onclick=()=>{$("gamesAdmin").hidden=true;$("adsAdmin").hidden=false;$("gamesTab").className="secondary";$("adsTab").className="primary";};
+$("addGame").onclick=async()=>{
+ const name=$("newGameName").value.trim(),raw=$("newGameUrl").value.trim(),description=$("newGameDesc").value.trim();
+ const genre=$("newGameGenre").value,controls=$("newGameControls").value.trim();
+ if(!name||!raw){alert("Enter a game name and link.");return;}
+ const url=safeUrl(raw);if(!url){alert("Enter a valid http, https, or relative game link.");return;}
+ let cover="";const coverRaw=$("newGameCover").value.trim();
+ if(coverRaw){cover=safeUrl(coverRaw)||"";if(!cover){alert("Enter a valid cover image URL: http, https, or relative.");return;}}
+ const mark=name.replace(/[^A-Za-z0-9 ]/g,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"RA";
+ const fields={name,url,description,mark,genre,controls,cover};
+ if(editing&&editing.kind==="game"){
+   if(editing.cloud){
+     if(!cloud.user()){alert("Sign in first, then save the game.");return;}
+     try{ await cloud.updateGame(editing.id,fields); }
+     catch(err){ alert("Could not save the game: "+err.message); return; }
+     await refreshFromCloud();
+   } else {
+     customGames=customGames.map(x=>x.id===editing.id?{...x,...fields}:x);
+     localStorage.setItem(STORE_GAMES,JSON.stringify(customGames));renderAll();
+   }
+   resetForm("game");return;
+ }
+ if(cloudOn){
+   if(!cloud.user()){alert("Sign in first, then add the game.");return;}
+   try{ await cloud.addGame(fields); }
+   catch(err){ alert("Could not save the game: "+err.message); return; }
+   await refreshFromCloud();
+ } else {
+   customGames.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),...fields});
+   localStorage.setItem(STORE_GAMES,JSON.stringify(customGames));renderAll();
+ }
+ resetForm("game");
+};
+$("addAd").onclick=async()=>{
+ const title=$("newAdTitle").value.trim(),message=$("newAdText").value.trim(),raw=$("newAdUrl").value.trim();
+ if(!title){alert("Enter an ad title.");return;}
+ let url="";if(raw){url=safeUrl(raw);if(!url){alert("Enter a valid ad link.");return;}}
+ if(editing&&editing.kind==="ad"){
+   if(editing.cloud){
+     if(!cloud.user()){alert("Sign in first, then save the ad.");return;}
+     try{ await cloud.updateAd(editing.id,{title,message,url}); }
+     catch(err){ alert("Could not save the ad: "+err.message); return; }
+     await refreshFromCloud();
+   } else {
+     customAds=customAds.map(x=>x.id===editing.id?{id:x.id,title,message,url}:x);
+     localStorage.setItem(STORE_ADS,JSON.stringify(customAds));renderAll();
+   }
+   resetForm("ad");return;
+ }
+ if(cloudOn){
+   if(!cloud.user()){alert("Sign in first, then add the ad.");return;}
+   try{ await cloud.addAd({title,message,url}); }
+   catch(err){ alert("Could not save the ad: "+err.message); return; }
+   await refreshFromCloud();
+ } else {
+   customAds.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title,message,url});
+   localStorage.setItem(STORE_ADS,JSON.stringify(customAds));renderAll();
+ }
+ $("newAdTitle").value="";$("newAdText").value="";$("newAdUrl").value="";
+};
+const cloak=window.RedArkCloak;
+if(cloak){
+  const sel=$("cloakPreset");
+  sel.value=cloak.current();
+  sel.onchange=()=>cloak.set(sel.value);
+  cloak.onChange(preset=>{ sel.value=preset; });
+  $("cloakBlank").onclick=()=>{ cloak.openBlank(); };
+}
+
+renderAll();
+if(LIB){ LIB.load().then(list=>{ if(list&&list.length){ BASE=list; renderAll(); } }); }
+if(cloudOn){ refreshFromCloud().then(()=>{ if(adminUnlocked) renderAdminLists(); }); }
+else setStatus("Local mode: cloud-config.js is empty, so games and ads are saved in this browser only.");
+})();
+</script>
+</body>
+</html>

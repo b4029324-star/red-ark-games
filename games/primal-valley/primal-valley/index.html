@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Primal Valley — Prehistoric Survival</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111c14'/%3E%3Cpath d='M16 4l3 14-3 10-3-10z' fill='%23d9a557'/%3E%3Cpath d='M9 21l7-4 7 4' stroke='%236f8f4e' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+<script src="../../pause-bridge.js"></script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv3"></canvas>
+  <canvas id="cv"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="vitals">
+      <div class="bar-row">
+        <span class="bar-label">HP</span>
+        <div class="bar"><i id="hpFill" class="hp"></i></div>
+        <span class="bar-num" id="hpNum">100</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">FOOD</span>
+        <div class="bar"><i id="hungerFill" class="hunger"></i></div>
+        <span class="bar-num" id="hungerNum">100</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">STAM</span>
+        <div class="bar"><i id="stamFill" class="stam"></i></div>
+        <span class="bar-num" id="stamNum">100</span>
+      </div>
+      <div id="objective">Survive the valley.</div>
+    </div>
+
+    <div id="topbar">
+      <div id="clock"><b id="dayNum">Day 1</b><span id="phase">Day</span></div>
+      <div id="weatherChip">Clear</div>
+    </div>
+
+    <div id="statusIcons"></div>
+
+    <div id="companionPanel" class="hidden">
+      <div class="panel-title">PACK</div>
+      <div id="companionList"></div>
+    </div>
+
+    <div id="raidwarn" class="hidden">RAIDERS APPROACH</div>
+
+    <div id="resbar"></div>
+
+    <div id="weapons">
+      <div class="wslot" data-w="club"><b>1</b><span>Club</span></div>
+      <div class="wslot locked" data-w="spear"><b>2</b><span>Spear</span></div>
+      <div class="wslot locked" data-w="bow"><b>3</b><span>Bow</span></div>
+    </div>
+
+    <div id="prompt" class="hidden"></div>
+    <div id="hintline">Q craft · V build · B bait · F pack attack · E gather · R eat · H help</div>
+    <div id="toasts"></div>
+  </div>
+
+  <div id="touch">
+    <div id="touchHint">left thumb steers · tap the field to strike</div>
+    <div id="stickBase"><div id="stickKnob"></div></div>
+    <div id="touchBtns">
+      <button data-k="KeyQ">Craft</button>
+      <button data-k="KeyV">Build</button>
+      <button data-k="KeyR">Eat</button>
+      <button data-k="KeyE" class="primary">Gather</button>
+      <button id="btnBait">Bait</button>
+      <button id="btnPack">Pack</button>
+      <button id="btnWeapon">Weapon</button>
+    </div>
+  </div>
+
+  <div id="startScreen" class="overlay">
+    <div class="title-wrap">
+      <div class="eyebrow">A prehistoric survival tale</div>
+      <h1>PRIMAL<span>VALLEY</span></h1>
+      <p class="lede">
+        Ten thousand years before history, one valley is all that stands between your tribe and the dark.
+        Hunt, gather, craft, raise a village — and master the beasts that hunt you.
+      </p>
+      <div class="controls">
+        <div><kbd>WASD</kbd> move</div>
+        <div><kbd>Mouse</kbd> aim · <kbd>LMB</kbd> attack</div>
+        <div><kbd>Shift</kbd> sprint</div>
+        <div><kbd>E</kbd> gather / harvest / revive</div>
+        <div><kbd>Q</kbd> craft · <kbd>V</kbd> build</div>
+        <div><kbd>B</kbd> drop bait (tame beasts)</div>
+        <div><kbd>F</kbd> pack attack · <kbd>R</kbd> eat</div>
+        <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> weapons · <kbd>H</kbd> help</div>
+        <div class="touchonly">On a phone: left thumb steers · tap the field to strike · round buttons for actions</div>
+      </div>
+      <button id="startBtn" class="bigbtn">Enter the Valley</button>
+      <p class="small">Tip: craft bait first — a wolf at your side changes everything.</p>
+    </div>
+  </div>
+
+  <div id="menu" class="overlay hidden">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="menuTitle">Crafting</h2>
+        <button id="menuClose" class="xbtn">✕</button>
+      </div>
+      <div id="menuGrid" class="menu-grid"></div>
+      <div class="panel-foot" id="menuFoot">Click an item to craft it. Materials come from the valley.</div>
+    </div>
+  </div>
+
+  <div id="death" class="overlay hidden">
+    <div class="deathbox">
+      <h2>The valley takes you</h2>
+      <p>Your pack drags you back to the fire…</p>
+      <div class="count" id="deathCount">4</div>
+    </div>
+  </div>
+
+  <div id="helpPanel" class="overlay hidden">
+    <div class="panel help-panel">
+      <div class="panel-head">
+        <h2>Survival Guide</h2>
+        <button id="helpClose" class="xbtn">✕</button>
+      </div>
+      <div class="help-body">
+        <h3>The basics</h3>
+        <ul>
+          <li><b>Food</b> drains constantly. Hunt deer and boar, or gather berries. Press <kbd>R</kbd> to eat.</li>
+          <li><b>Gather</b> wood, stone and fiber with <kbd>E</kbd> near trees, boulders and bushes. They regrow.</li>
+          <li><b>Craft</b> with <kbd>Q</kbd>: spear, bow and arrows, bait, torch, poultice, meals.</li>
+          <li><b>Build</b> with <kbd>V</kbd>: campfire (light), hut (+health), totem (+companion slot), palisade, drying rack.</li>
+        </ul>
+        <h3>Beast mastery</h3>
+        <ul>
+          <li>Craft <b>bait</b> (meat + berries), then press <kbd>B</kbd> to drop it.</li>
+          <li>Wolves, cave lions and sabretooths will come to eat. <b>Stay close but do not attack</b> — a ring fills as they feed.</li>
+          <li>Tamed beasts follow you, hunt prey, defend the camp and fight raiders. <kbd>F</kbd> sends the pack at your cursor.</li>
+          <li>If a companion falls, stand over them and press <kbd>E</kbd> with meat to revive.</li>
+          <li>Each <b>totem</b> you build raises your pack limit by one.</li>
+        </ul>
+        <h3>Weather &amp; night</h3>
+        <ul>
+          <li>Predators grow bolder at night, and rival clans raid after dark. Keep a campfire burning.</li>
+          <li>Rain and storms make nights freezing — stay near fire or carry a torch.</li>
+          <li>Fog hides both you and the beasts.</li>
+        </ul>
+        <p class="small">Tip: attack to also chop trees and boulders. The minimap shows camps, your pack and your village. The valley is drawn in 3D — your cursor aims, so click what you want to hit, gather or build on.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/player.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/render2.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+<script src="js/touch.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="js3d/world3d.js"></script>
+<script src="js3d/buildings3d.js"></script>
+<script src="js3d/actors3d.js"></script>
+<script src="js3d/scene3d.js"></script>
+<script src="js3d/boot.js"></script>
+</body>
+</html>

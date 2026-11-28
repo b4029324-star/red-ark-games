@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0d14">
+<meta name="description" content="The full RED ARK GAMES catalogue: the fifteen full games and the 100-game Arcade 100 collection our studio made, and a separate reference list of 200 games made by other studios.">
+<script>
+/* Short-RAM devices skip the web fonts (and their connections) and fall back to
+   the local stack in the stylesheet; everything else loads them as before. */
+(function () {
+  var ram = navigator.deviceMemory, net = navigator.connection;
+  var light = (typeof ram === "number" && ram <= 2) || (net && net.saveData) ||
+              window.matchMedia("(prefers-reduced-data: reduce)").matches;
+  if (light) { document.documentElement.setAttribute("data-lowram", ""); return; }
+  document.write('<link rel="preconnect" href="https://fonts.googleapis.com">' +
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap">');
+})();
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap"></noscript>
+<style>
+.arc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:18px 0 26px}
+.arc-grid a{display:block;background:#14161b;border:1px solid #2b2f38;border-radius:8px;padding:9px 11px;color:#eceae6;text-decoration:none;font-size:14px;line-height:1.3}
+.arc-grid a:hover{border-color:#e32636}
+.arc-grid a span{display:block;color:#8d8a94;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+:root{--bg:#0f0d14;--panel:#191622;--line:#2d2839;--ink:#efe8dc;--muted:#a199ae;--accent:#ffb02e;--hot:#ff4d5e;--display:"Bungee",Impact,"Arial Black",sans-serif;--body:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 18px/1.6 var(--body);padding:24px 16px 32px}
+main{max-width:960px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:26px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.2}
+h1{font-size:clamp(24px,5vw,38px);margin:8px 0 0}
+h2{font-size:clamp(20px,3.6vw,28px);margin:34px 0 10px}
+h3{font-size:16px;color:var(--accent);margin:24px 0 6px}
+p,li,td,th{color:#d1cbd7}
+a{color:var(--accent)}
+.eyebrow{color:var(--hot);font:400 11px var(--display);letter-spacing:2px;text-transform:uppercase}
+.back{display:inline-block;background:var(--accent);color:#1b1306;text-decoration:none;padding:10px 16px;border-radius:4px;font:400 13px var(--display)}
+.back:hover{filter:brightness(1.1)}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.jump a{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:9px 14px;text-decoration:none;font:400 12px var(--display);color:var(--accent)}
+.jump a:hover{background:#241f31;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0}
+tbody tr{content-visibility:auto;contain-intrinsic-size:auto 40px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}
+th{color:var(--accent);font-family:var(--display);font-size:12px;font-weight:400;letter-spacing:.4px;position:sticky;top:0;background:var(--bg)}
+td.num{color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;width:46px}
+td.game{color:var(--ink);font-weight:700}
+tr:hover td{background:#151220}
+.note{border-left:3px solid var(--accent);background:#1d1926;padding:12px 16px;margin:16px 0;border-radius:0 4px 4px 0}
+.count{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.count div{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:10px 16px;min-width:130px}
+.count b{display:block;font:400 22px var(--display);color:var(--accent)}
+.count span{font-size:14px;color:var(--muted)}
+.site-footer{max-width:960px;margin:30px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:var(--panel);display:flex;justify-content:center;align-items:center;gap:8px 16px;flex-wrap:wrap;color:var(--muted);font:600 13px/1.3 var(--body)}
+.site-footer a{color:var(--accent);text-decoration:none}.site-footer a:hover{text-decoration:underline;color:var(--ink)}
+@media(max-width:600px){body{font-size:16px;padding:18px 12px 26px}th,td{font-size:14px;padding:7px 6px}td.num{width:34px;font-size:12px}}
+</style>
+<title>Home - Google Classroom</title>
+<meta name="description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Google Classroom">
+<meta property="og:title" content="Home - Google Classroom">
+<meta property="og:description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<script src="cloak.js"></script></head><body><main>
+<header><div><div class="eyebrow">RED ARK GAMES</div><h1>THE CATALOGUE</h1></div><a class="back" href="index.html">BACK TO GAME</a></header>
+
+<p>This page is the complete list in two parts. <strong>Part one</strong> is every game made by RED ARK GAMES — fifteen full games in the table, all playable here, plus the <strong>Arcade 100</strong> collection of one hundred more original games listed at the end of this part. <strong>Part two</strong> is a separate reference section of two hundred games not made by RED ARK GAMES. Seven of those have a free official browser version that opens in this site's player; the rest are PC and console titles with no browser version. None of them is hosted, sold, or endorsed by this site.</p>
+<div class="count">
+<div><b>115</b><span>made by RED ARK GAMES</span></div>
+<div><b>200</b><span>made by other studios, listed only</span></div>
+<div><b>315</b><span>entries in total</span></div>
+</div>
+<div class="jump"><a href="#built">PART ONE: MADE BY RED ARK GAMES</a><a href="#arcade">ARCADE 100</a><a href="#others">PART TWO: 200 GAMES NOT MADE BY RED ARK GAMES</a><a href="#why">WHY LIST THEM?</a></div>
+
+<h2 id="built">Part one: made by RED ARK GAMES</h2>
+<p>Every game in this section was made by RED ARK GAMES, our own studio, and runs in your browser. Pick any row to open it in the player. The same fifteen appear on the hub; the order below is alphabetical so it is easy to check something off.</p>
+<table>
+<thead><tr><th>GAME</th><th>STYLE</th><th>WHAT YOU DO</th><th>PLAY</th></tr></thead>
+<tbody>
+<tr><td class="game">Ascend</td><td>Survival / climbing</td><td>Climb a frozen mountain in a breaking timeline. Hunt, tame, and survive the anomaly.</td><td><a href="play.html?game=ascend-frozen-anomaly">Play</a></td></tr>
+<tr><td class="game">Back Alley Brawl</td><td>Arena brawler</td><td>Fight your way up an underground boxing circuit, defend the belt, and decide how dirty you are willing to fight.</td><td><a href="play.html?game=back-alley-brawl">Play</a></td></tr>
+<tr><td class="game">Brick Storm</td><td>Arcade / brick-breaker</td><td>A fast arcade brick-breaker. Five hand-built levels, power-ups, and one paddle between you and the floor.</td><td><a href="play.html?game=brick-storm">Play</a></td></tr>
+<tr><td class="game">Burger Rush</td><td>Time management</td><td>Build every burger exactly as ordered before the lunch crowd buries the grill.</td><td><a href="play.html?game=burger-rush">Play</a></td></tr>
+<tr><td class="game">Dead Signal</td><td>3D zombie shooter</td><td>Survive the story, hold the horde, or open the sandbox in a first-person shooter.</td><td><a href="play.html?game=dead-signal">Play</a></td></tr>
+<tr><td class="game">Dusty Drive</td><td>Vehicle survival</td><td>Weld a car together in a dead desert, then drive until something breaks.</td><td><a href="play.html?game=dusty-drive">Play</a></td></tr>
+<tr><td class="game">Gali Sandbox</td><td>Brawler sandbox</td><td>Eight maps of breakable streets and a growing zombie horde. Punch, grab, rip, repeat.</td><td><a href="play.html?game=gali-sandbox">Play</a></td></tr>
+<tr><td class="game">Hog Jog</td><td>One-button runner</td><td>Percy the pig is out for a run. Tap to jump, keep going, beat your best distance.</td><td><a href="play.html?game=hogjog">Play</a></td></tr>
+<tr><td class="game">Lemon Off-Road</td><td>Physics sandbox</td><td>Ride five hand-built vehicles over ramps and tricks, chaining combos in a stunt playground.</td><td><a href="play.html?game=offroad-stunt-sandbox">Play</a></td></tr>
+<tr><td class="game">Neon Vice</td><td>Open-city action</td><td>Sunset Boulevard after dark. Drive, deal, and outrun the heat in a neon open city.</td><td><a href="play.html?game=neon-vice">Play</a></td></tr>
+<tr><td class="game">Primal Valley</td><td>Prehistoric survival</td><td>Hunt, craft, and build, and keep the raiders off your pack.</td><td><a href="play.html?game=primal-valley">Play</a></td></tr>
+<tr><td class="game">Primeval Isle</td><td>Survival / taming</td><td>Wash up on a dinosaur island. Gather, craft, build, and tame the creatures around you.</td><td><a href="play.html?game=primeval-isle">Play</a></td></tr>
+<tr><td class="game">Red Frontier</td><td>Western action</td><td>Saddle up in a western action ride and settle the score with the Merrick Gang.</td><td><a href="play.html?game=red-frontier">Play</a></td></tr>
+<tr><td class="game">Skyline Slam</td><td>Physics fighting</td><td>One rooftop, two fighters, no safety rail. Use momentum and the drop to win.</td><td><a href="play.html?game=skyline-slam">Play</a></td></tr>
+<tr><td class="game">The Laughing House</td><td>Horror escape</td><td>Find five keys, open one gate, and get out of a funhouse where something is grinning in the dark.</td><td><a href="play.html?game=funhouse-night">Play</a></td></tr>
+</tbody>
+</table>
+<div class="note"><strong>Nothing missing?</strong> If a game appears on the hub but not here, the hub has a custom card saved in that browser only. Those local cards are not part of the catalogue.</div>
+
+<h2 id="arcade">Arcade 100: one hundred more games, all made here</h2>
+<p>Beyond the fifteen full games above, RED ARK GAMES made <strong>Arcade 100</strong> &mdash; one hundred small games that share a single player at <a href="games/arcade/">games/arcade/</a>. Each is a few kilobytes of canvas code: brick breakers, snake, flappy flyers, runners, space shooters, paddle duels, falling blocks, 2048, minesweeper, memory pairs, sequence pads, whack-a-mole, mazes, tower stacking, dodging, catching and lights-out. Nothing is downloaded, nothing opens in another tab, and the only thing stored is your best score for each game, in this browser. Pick any title to play it.</p>
+<div class="arc-grid"><a href="games/arcade/?g=wall-breaker">Wall Breaker<span>Brick breaker</span></a><a href="games/arcade/?g=neon-bricks">Neon Bricks<span>Brick breaker</span></a><a href="games/arcade/?g=ice-blocks">Ice Blocks<span>Brick breaker</span></a><a href="games/arcade/?g=sunset-smash">Sunset Smash<span>Brick breaker</span></a><a href="games/arcade/?g=pixel-wall">Pixel Wall<span>Brick breaker</span></a><a href="games/arcade/?g=comet-bricks">Comet Bricks<span>Brick breaker</span></a><a href="games/arcade/?g=neon-serpent">Neon Serpent<span>Snake</span></a><a href="games/arcade/?g=garden-worm">Garden Worm<span>Snake</span></a><a href="games/arcade/?g=grid-snake">Grid Snake<span>Snake</span></a><a href="games/arcade/?g=tail-chase">Tail Chase<span>Snake</span></a><a href="games/arcade/?g=byte-snake">Byte Snake<span>Snake</span></a><a href="games/arcade/?g=sky-flap">Sky Flap<span>Flap</span></a><a href="games/arcade/?g=cave-glide">Cave Glide<span>Flap</span></a><a href="games/arcade/?g=jet-hop">Jet Hop<span>Flap</span></a><a href="games/arcade/?g=feather-fall">Feather Fall<span>Flap</span></a><a href="games/arcade/?g=pipe-dash">Pipe Dash<span>Flap</span></a><a href="games/arcade/?g=wing-it">Wing It<span>Flap</span></a><a href="games/arcade/?g=rooftop-run">Rooftop Run<span>Runner</span></a><a href="games/arcade/?g=desert-dash">Desert Dash<span>Runner</span></a><a href="games/arcade/?g=lava-leap">Lava Leap<span>Runner</span></a><a href="games/arcade/?g=metro-sprint">Metro Sprint<span>Runner</span></a><a href="games/arcade/?g=cliff-runner">Cliff Runner<span>Runner</span></a><a href="games/arcade/?g=night-run">Night Run<span>Runner</span></a><a href="games/arcade/?g=star-patrol">Star Patrol<span>Shooter</span></a><a href="games/arcade/?g=void-gunner">Void Gunner<span>Shooter</span></a><a href="games/arcade/?g=asteroid-ace">Asteroid Ace<span>Shooter</span></a><a href="games/arcade/?g=deep-space">Deep Space<span>Shooter</span></a><a href="games/arcade/?g=laser-line">Laser Line<span>Shooter</span></a><a href="games/arcade/?g=orbital">Orbital<span>Shooter</span></a><a href="games/arcade/?g=rock-drift">Rock Drift<span>Asteroids</span></a><a href="games/arcade/?g=belt-blaster">Belt Blaster<span>Asteroids</span></a><a href="games/arcade/?g=meteor-run">Meteor Run<span>Asteroids</span></a><a href="games/arcade/?g=space-junk">Space Junk<span>Asteroids</span></a><a href="games/arcade/?g=comet-hunter">Comet Hunter<span>Asteroids</span></a><a href="games/arcade/?g=debris-field">Debris Field<span>Asteroids</span></a><a href="games/arcade/?g=paddle-duel">Paddle Duel<span>Paddle duel</span></a><a href="games/arcade/?g=wall-ball">Wall Ball<span>Paddle duel</span></a><a href="games/arcade/?g=court-clash">Court Clash<span>Paddle duel</span></a><a href="games/arcade/?g=bounce-rally">Bounce Rally<span>Paddle duel</span></a><a href="games/arcade/?g=net-runner">Net Runner<span>Paddle duel</span></a><a href="games/arcade/?g=falling-blocks">Falling Blocks<span>Falling blocks</span></a><a href="games/arcade/?g=block-rain">Block Rain<span>Falling blocks</span></a><a href="games/arcade/?g=quad-blocks">Quad Blocks<span>Falling blocks</span></a><a href="games/arcade/?g=line-clear">Line Clear<span>Falling blocks</span></a><a href="games/arcade/?g=gravity-blocks">Gravity Blocks<span>Falling blocks</span></a><a href="games/arcade/?g=block-well">Block Well<span>Falling blocks</span></a><a href="games/arcade/?g=number-merge">Number Merge<span>Merge tiles</span></a><a href="games/arcade/?g=double-up">Double Up<span>Merge tiles</span></a><a href="games/arcade/?g=tile-fusion">Tile Fusion<span>Merge tiles</span></a><a href="games/arcade/?g=power-of-two">Power of Two<span>Merge tiles</span></a><a href="games/arcade/?g=merge-grid">Merge Grid<span>Merge tiles</span></a><a href="games/arcade/?g=combine">Combine<span>Merge tiles</span></a><a href="games/arcade/?g=mine-grid">Mine Grid<span>Mine grid</span></a><a href="games/arcade/?g=field-sweep">Field Sweep<span>Mine grid</span></a><a href="games/arcade/?g=bomb-map">Bomb Map<span>Mine grid</span></a><a href="games/arcade/?g=safe-path">Safe Path<span>Mine grid</span></a><a href="games/arcade/?g=minefield">Minefield<span>Mine grid</span></a><a href="games/arcade/?g=flag-finder">Flag Finder<span>Mine grid</span></a><a href="games/arcade/?g=memory-pairs">Memory Pairs<span>Memory pairs</span></a><a href="games/arcade/?g=match-cards">Match Cards<span>Memory pairs</span></a><a href="games/arcade/?g=twin-flip">Twin Flip<span>Memory pairs</span></a><a href="games/arcade/?g=pair-hunt">Pair Hunt<span>Memory pairs</span></a><a href="games/arcade/?g=card-match">Card Match<span>Memory pairs</span></a><a href="games/arcade/?g=recall">Recall<span>Memory pairs</span></a><a href="games/arcade/?g=sequence-pads">Sequence Pads<span>Sequence pads</span></a><a href="games/arcade/?g=echo-pads">Echo Pads<span>Sequence pads</span></a><a href="games/arcade/?g=repeat-me">Repeat Me<span>Sequence pads</span></a><a href="games/arcade/?g=color-echo">Color Echo<span>Sequence pads</span></a><a href="games/arcade/?g=pad-memory">Pad Memory<span>Sequence pads</span></a><a href="games/arcade/?g=mole-tap">Mole Tap<span>Tap the mole</span></a><a href="games/arcade/?g=whack-grid">Whack Grid<span>Tap the mole</span></a><a href="games/arcade/?g=pop-pests">Pop Pests<span>Tap the mole</span></a><a href="games/arcade/?g=bug-bash">Bug Bash<span>Tap the mole</span></a><a href="games/arcade/?g=quick-tap">Quick Tap<span>Tap the mole</span></a><a href="games/arcade/?g=maze-runner">Maze Runner<span>Maze</span></a><a href="games/arcade/?g=labyrinth">Labyrinth<span>Maze</span></a><a href="games/arcade/?g=key-maze">Key Maze<span>Maze</span></a><a href="games/arcade/?g=wall-walker">Wall Walker<span>Maze</span></a><a href="games/arcade/?g=lost-halls">Lost Halls<span>Maze</span></a><a href="games/arcade/?g=maze-dash">Maze Dash<span>Maze</span></a><a href="games/arcade/?g=tower-stack">Tower Stack<span>Tower stack</span></a><a href="games/arcade/?g=sky-stacker">Sky Stacker<span>Tower stack</span></a><a href="games/arcade/?g=block-tower">Block Tower<span>Tower stack</span></a><a href="games/arcade/?g=stack-up">Stack Up<span>Tower stack</span></a><a href="games/arcade/?g=tower-build">Tower Build<span>Tower stack</span></a><a href="games/arcade/?g=dodge-rain">Dodge Rain<span>Dodge rain</span></a><a href="games/arcade/?g=meteor-dodge">Meteor Dodge<span>Dodge rain</span></a><a href="games/arcade/?g=falling-sky">Falling Sky<span>Dodge rain</span></a><a href="games/arcade/?g=hazard-hop">Hazard Hop<span>Dodge rain</span></a><a href="games/arcade/?g=drop-zone">Drop Zone<span>Dodge rain</span></a><a href="games/arcade/?g=catch-basket">Catch Basket<span>Catch basket</span></a><a href="games/arcade/?g=fruit-fall">Fruit Fall<span>Catch basket</span></a><a href="games/arcade/?g=egg-catch">Egg Catch<span>Catch basket</span></a><a href="games/arcade/?g=basket-rush">Basket Rush<span>Catch basket</span></a><a href="games/arcade/?g=harvest">Harvest<span>Catch basket</span></a><a href="games/arcade/?g=lights-out">Lights Out<span>Lights out</span></a><a href="games/arcade/?g=switch-grid">Switch Grid<span>Lights out</span></a><a href="games/arcade/?g=dark-room">Dark Room<span>Lights out</span></a><a href="games/arcade/?g=lamp-logic">Lamp Logic<span>Lights out</span></a><a href="games/arcade/?g=blackout">Blackout<span>Lights out</span></a></div>
+<p>The same one hundred titles appear as cards on the <a href="games.html#arcade">hub</a>. They are listed here in catalogue order, which is the order they were built, not a ranking.</p>
+
+<h2 id="others">Part two: 200 games not made by RED ARK GAMES</h2>
+<p>A separate section, kept deliberately apart from part one. These are games by other studios, none of them made by RED ARK GAMES, listed for reference and comparison — the classics that shaped the genres this arcade works in, alongside modern hits and a handful of browser games. <strong>Six are playable on this site</strong> — the ones marked Play live: each loads from its own official site, unmodified, without leaving RED ARK GAMES. The other one hundred and ninety-four are PC and console titles with no browser build at all. No studio named above sponsors, endorses, or is connected to RED ARK GAMES. Names, studios, and genres are given for identification; every trademark belongs to its owner.</p>
+<table>
+<thead><tr><th>#</th><th>GAME</th><th>STUDIO</th><th>GENRE</th></tr></thead>
+<tbody>
+<tr id="g-1"><td class="num">1</td><td class="game">Pong</td><td>Atari</td><td>Sports</td></tr>
+<tr id="g-2"><td class="num">2</td><td class="game">Space Invaders</td><td>Taito</td><td>Shooter</td></tr>
+<tr id="g-3"><td class="num">3</td><td class="game">Pac-Man</td><td>Namco</td><td>Maze</td></tr>
+<tr id="g-4"><td class="num">4</td><td class="game">Tetris <a href="https://play.tetris.com/" target="_blank" rel="noopener" style="color:#8b8b96;font-size:12px;letter-spacing:1px;font-weight:700;text-decoration:none;white-space:nowrap">SITE &#8599;</a></td><td>Alexey Pajitnov</td><td>Puzzle</td></tr>
+<tr id="g-5"><td class="num">5</td><td class="game">Donkey Kong</td><td>Nintendo</td><td>Platform</td></tr>
+<tr id="g-6"><td class="num">6</td><td class="game">Super Mario Bros.</td><td>Nintendo</td><td>Platform</td></tr>
+<tr id="g-7"><td class="num">7</td><td class="game">The Legend of Zelda</td><td>Nintendo</td><td>Action-adventure</td></tr>
+<tr id="g-8"><td class="num">8</td><td class="game">Metroid</td><td>Nintendo</td><td>Action-adventure</td></tr>
+<tr id="g-9"><td class="num">9</td><td class="game">Sonic the Hedgehog</td><td>Sega</td><td>Platform</td></tr>
+<tr id="g-10"><td class="num">10</td><td class="game">Street Fighter II</td><td>Capcom</td><td>Fighting</td></tr>
+<tr id="g-11"><td class="num">11</td><td class="game">Mortal Kombat</td><td>Midway</td><td>Fighting</td></tr>
+<tr id="g-12"><td class="num">12</td><td class="game">Tekken</td><td>Namco</td><td>Fighting</td></tr>
+<tr id="g-13"><td class="num">13</td><td class="game">Super Smash Bros.</td><td>HAL Laboratory</td><td>Fighting</td></tr>
+<tr id="g-14"><td class="num">14</td><td class="game">Doom</td><td>id Software</td><td>First-person shooter</td></tr>
+<tr id="g-15"><td class="num">15</td><td class="game">Quake</td><td>id Software</td><td>First-person shooter</td></tr>
+<tr id="g-16"><td class="num">16</td><td class="game">Half-Life</td><td>Valve</td><td>First-person shooter</td></tr>
+<tr id="g-17"><td class="num">17</td><td class="game">Half-Life 2</td><td>Valve</td><td>First-person shooter</td></tr>
+<tr id="g-18"><td class="num">18</td><td class="game">Counter-Strike</td><td>Valve</td><td>First-person shooter</td></tr>
+<tr id="g-19"><td class="num">19</td><td class="game">Team Fortress 2</td><td>Valve</td><td>First-person shooter</td></tr>
+<tr id="g-20"><td class="num">20</td><td class="game">Portal</td><td>Valve</td><td>Puzzle</td></tr>
+<tr id="g-21"><td class="num">21</td><td class="game">Portal 2</td><td>Valve</td><td>Puzzle</td></tr>
+<tr id="g-22"><td class="num">22</td><td class="game">Halo: Combat Evolved</td><td>Bungie</td><td>First-person shooter</td></tr>
+<tr id="g-23"><td class="num">23</td><td class="game">Call of Duty 4: Modern Warfare</td><td>Infinity Ward</td><td>First-person shooter</td></tr>
+<tr id="g-24"><td class="num">24</td><td class="game">Battlefield 1942</td><td>EA DICE</td><td>First-person shooter</td></tr>
+<tr id="g-25"><td class="num">25</td><td class="game">Overwatch</td><td>Blizzard Entertainment</td><td>Hero shooter</td></tr>
+<tr id="g-26"><td class="num">26</td><td class="game">Apex Legends</td><td>Respawn Entertainment</td><td>Battle royale</td></tr>
+<tr id="g-27"><td class="num">27</td><td class="game">Fortnite</td><td>Epic Games</td><td>Battle royale</td></tr>
+<tr id="g-28"><td class="num">28</td><td class="game">PUBG: Battlegrounds</td><td>PUBG Corporation</td><td>Battle royale</td></tr>
+<tr id="g-29"><td class="num">29</td><td class="game">Minecraft <a href="official.html?g=minecraft" style="color:#ffb02e;font-size:12px;letter-spacing:1px;font-weight:700;text-decoration:none;white-space:nowrap">PLAY &#9654;</a></td><td>Mojang Studios</td><td>Sandbox</td></tr>
+<tr id="g-30"><td class="num">30</td><td class="game">Terraria</td><td>Re-Logic</td><td>Sandbox</td></tr>
+<tr id="g-31"><td class="num">31</td><td class="game">Roblox</td><td>Roblox Corporation</td><td>Platform</td></tr>
+<tr id="g-32"><td class="num">32</td><td class="game">Garry's Mod</td><td>Facepunch Studios</td><td>Sandbox</td></tr>
+<tr id="g-33"><td class="num">33</td><td class="game">The Sims</td><td>Maxis</td><td>Life simulation</td></tr>
+<tr id="g-34"><td class="num">34</td><td class="game">SimCity</td><td>Maxis</td><td>City builder</td></tr>
+<tr id="g-35"><td class="num">35</td><td class="game">Cities: Skylines</td><td>Colossal Order</td><td>City builder</td></tr>
+<tr id="g-36"><td class="num">36</td><td class="game">RollerCoaster Tycoon</td><td>Chris Sawyer</td><td>Management</td></tr>
+<tr id="g-37"><td class="num">37</td><td class="game">Theme Hospital</td><td>Bullfrog Productions</td><td>Management</td></tr>
+<tr id="g-38"><td class="num">38</td><td class="game">Age of Empires II</td><td>Ensemble Studios</td><td>Real-time strategy</td></tr>
+<tr id="g-39"><td class="num">39</td><td class="game">StarCraft</td><td>Blizzard Entertainment</td><td>Real-time strategy</td></tr>
+<tr id="g-40"><td class="num">40</td><td class="game">Warcraft III</td><td>Blizzard Entertainment</td><td>Real-time strategy</td></tr>
+<tr id="g-41"><td class="num">41</td><td class="game">Command &amp; Conquer</td><td>Westwood Studios</td><td>Real-time strategy</td></tr>
+<tr id="g-42"><td class="num">42</td><td class="game">Civilization VI</td><td>Firaxis Games</td><td>4X strategy</td></tr>
+<tr id="g-43"><td class="num">43</td><td class="game">Total War: Shogun 2</td><td>Creative Assembly</td><td>Strategy</td></tr>
+<tr id="g-44"><td class="num">44</td><td class="game">XCOM: Enemy Unknown</td><td>Firaxis Games</td><td>Tactics</td></tr>
+<tr id="g-45"><td class="num">45</td><td class="game">Fire Emblem: Three Houses</td><td>Intelligent Systems</td><td>Tactics</td></tr>
+<tr id="g-46"><td class="num">46</td><td class="game">Final Fantasy VII</td><td>Square</td><td>Role-playing</td></tr>
+<tr id="g-47"><td class="num">47</td><td class="game">Chrono Trigger</td><td>Square</td><td>Role-playing</td></tr>
+<tr id="g-48"><td class="num">48</td><td class="game">Persona 5</td><td>Atlus</td><td>Role-playing</td></tr>
+<tr id="g-49"><td class="num">49</td><td class="game">Pok&eacute;mon Red and Blue</td><td>Game Freak</td><td>Role-playing</td></tr>
+<tr id="g-50"><td class="num">50</td><td class="game">The Elder Scrolls V: Skyrim</td><td>Bethesda Game Studios</td><td>Role-playing</td></tr>
+<tr id="g-51"><td class="num">51</td><td class="game">Fallout: New Vegas</td><td>Obsidian Entertainment</td><td>Role-playing</td></tr>
+<tr id="g-52"><td class="num">52</td><td class="game">The Witcher 3: Wild Hunt</td><td>CD Projekt Red</td><td>Role-playing</td></tr>
+<tr id="g-53"><td class="num">53</td><td class="game">Dark Souls</td><td>FromSoftware</td><td>Action role-playing</td></tr>
+<tr id="g-54"><td class="num">54</td><td class="game">Elden Ring</td><td>FromSoftware</td><td>Action role-playing</td></tr>
+<tr id="g-55"><td class="num">55</td><td class="game">Bloodborne</td><td>FromSoftware</td><td>Action role-playing</td></tr>
+<tr id="g-56"><td class="num">56</td><td class="game">Monster Hunter: World</td><td>Capcom</td><td>Action role-playing</td></tr>
+<tr id="g-57"><td class="num">57</td><td class="game">Diablo II</td><td>Blizzard North</td><td>Action role-playing</td></tr>
+<tr id="g-58"><td class="num">58</td><td class="game">Path of Exile</td><td>Grinding Gear Games</td><td>Action role-playing</td></tr>
+<tr id="g-59"><td class="num">59</td><td class="game">World of Warcraft</td><td>Blizzard Entertainment</td><td>MMO</td></tr>
+<tr id="g-60"><td class="num">60</td><td class="game">Final Fantasy XIV</td><td>Square Enix</td><td>MMO</td></tr>
+<tr id="g-61"><td class="num">61</td><td class="game">RuneScape</td><td>Jagex</td><td>MMO</td></tr>
+<tr id="g-62"><td class="num">62</td><td class="game">EVE Online</td><td>CCP Games</td><td>MMO</td></tr>
+<tr id="g-63"><td class="num">63</td><td class="game">League of Legends</td><td>Riot Games</td><td>MOBA</td></tr>
+<tr id="g-64"><td class="num">64</td><td class="game">Dota 2</td><td>Valve</td><td>MOBA</td></tr>
+<tr id="g-65"><td class="num">65</td><td class="game">Slither.io <a href="official.html?g=slither" style="color:#ffb02e;font-size:12px;letter-spacing:1px;font-weight:700;text-decoration:none;white-space:nowrap">PLAY &#9654;</a></td><td>Lowtech Studios</td><td>Browser arcade</td></tr>
+<tr id="g-66"><td class="num">66</td><td class="game">Agar.io</td><td>Matheus Valadares</td><td>Browser arcade</td></tr>
+<tr id="g-67"><td class="num">67</td><td class="game">Diep.io <a href="official.html?g=diep" style="color:#ffb02e;font-size:12px;letter-spacing:1px;font-weight:700;text-decoration:none;white-space:nowrap">PLAY &#9654;</a></td><td>Matheus Valadares</td><td>Browser arcade</td></tr>
+<tr id="g-68"><td class="num">68</td><td class="game">Krunker</td><td>Yendis Entertainment</td><td>Browser shooter</td></tr>
+<tr id="g-69"><td class="num">69</td><td class="game">Shell Shockers <a href="official.html?g=shellshock" style="color:#ffb02e;font-size:12px;letter-spacing:1px;font-weight:700;text-decoration:none;white-space:nowrap">PLAY &#9654;</a></td><td>Blue Wizard Digital</td><td>Browser shooter</td></tr>
+<tr id="g-70"><td class="num">70</td><td class="game">Surviv.io <a href="official.html?g=surviv" style="color:#ffb02e;font-size:12px;letter-spacing:1px;font-weight:700;text-decoration:none;white-space:nowrap">PLAY &#9654;</a></td><td>Justin Kim and Nick Clark</td><td>Browser battle royale</td></tr>
+<tr id="g-71"><td class="num">71</td><td class="game">Skribbl.io <a href="official.html?g=skribbl" style="color:#ffb02e;font-size:12px;letter-spacing:1px;font-weight:700;text-decoration:none;white-space:nowrap">PLAY &#9654;</a></td><td>thedabe</td><td>Party</td></tr>
+<tr id="g-72"><td class="num">72</td><td class="game">2048</td><td>Gabriele Cirulli</td><td>Puzzle</td></tr>
+<tr id="g-73"><td class="num">73</td><td class="game">Wordle</td><td>Josh Wardle</td><td>Word puzzle</td></tr>
+<tr id="g-74"><td class="num">74</td><td class="game">GeoGuessr</td><td>GeoGuessr</td><td>Geography</td></tr>
+<tr id="g-75"><td class="num">75</td><td class="game">Rocket League</td><td>Psyonix</td><td>Sports</td></tr>
+<tr id="g-76"><td class="num">76</td><td class="game">FIFA 23</td><td>EA Sports</td><td>Sports</td></tr>
+<tr id="g-77"><td class="num">77</td><td class="game">NBA 2K</td><td>Visual Concepts</td><td>Sports</td></tr>
+<tr id="g-78"><td class="num">78</td><td class="game">Madden NFL</td><td>EA Tiburon</td><td>Sports</td></tr>
+<tr id="g-79"><td class="num">79</td><td class="game">Tony Hawk's Pro Skater 2</td><td>Neversoft</td><td>Sports</td></tr>
+<tr id="g-80"><td class="num">80</td><td class="game">Gran Turismo</td><td>Polyphony Digital</td><td>Racing</td></tr>
+<tr id="g-81"><td class="num">81</td><td class="game">Forza Horizon 5</td><td>Playground Games</td><td>Racing</td></tr>
+<tr id="g-82"><td class="num">82</td><td class="game">Mario Kart 8</td><td>Nintendo</td><td>Racing</td></tr>
+<tr id="g-83"><td class="num">83</td><td class="game">Need for Speed: Most Wanted</td><td>EA Black Box</td><td>Racing</td></tr>
+<tr id="g-84"><td class="num">84</td><td class="game">Burnout 3: Takedown</td><td>Criterion Games</td><td>Racing</td></tr>
+<tr id="g-85"><td class="num">85</td><td class="game">Trackmania</td><td>Nadeo</td><td>Racing</td></tr>
+<tr id="g-86"><td class="num">86</td><td class="game">Grand Theft Auto V</td><td>Rockstar North</td><td>Action</td></tr>
+<tr id="g-87"><td class="num">87</td><td class="game">Red Dead Redemption 2</td><td>Rockstar Studios</td><td>Action</td></tr>
+<tr id="g-88"><td class="num">88</td><td class="game">Mafia</td><td>Illusion Softworks</td><td>Action</td></tr>
+<tr id="g-89"><td class="num">89</td><td class="game">Saints Row: The Third</td><td>Volition</td><td>Action</td></tr>
+<tr id="g-90"><td class="num">90</td><td class="game">Watch Dogs</td><td>Ubisoft Montreal</td><td>Action</td></tr>
+<tr id="g-91"><td class="num">91</td><td class="game">Assassin's Creed II</td><td>Ubisoft Montreal</td><td>Action-adventure</td></tr>
+<tr id="g-92"><td class="num">92</td><td class="game">Far Cry 3</td><td>Ubisoft Montreal</td><td>First-person shooter</td></tr>
+<tr id="g-93"><td class="num">93</td><td class="game">Tom Clancy's Rainbow Six Siege</td><td>Ubisoft Montreal</td><td>Tactical shooter</td></tr>
+<tr id="g-94"><td class="num">94</td><td class="game">Dishonored</td><td>Arkane Studios</td><td>Stealth</td></tr>
+<tr id="g-95"><td class="num">95</td><td class="game">Metal Gear Solid</td><td>Konami</td><td>Stealth</td></tr>
+<tr id="g-96"><td class="num">96</td><td class="game">Hitman</td><td>IO Interactive</td><td>Stealth</td></tr>
+<tr id="g-97"><td class="num">97</td><td class="game">Resident Evil 4</td><td>Capcom</td><td>Survival horror</td></tr>
+<tr id="g-98"><td class="num">98</td><td class="game">Silent Hill 2</td><td>Team Silent</td><td>Survival horror</td></tr>
+<tr id="g-99"><td class="num">99</td><td class="game">Five Nights at Freddy's</td><td>Scott Cawthon</td><td>Horror</td></tr>
+<tr id="g-100"><td class="num">100</td><td class="game">Among Us</td><td>InnerSloth</td><td>Social deduction</td></tr>
+<tr id="g-101"><td class="num">101</td><td class="game">Spacewar!</td><td>Steve Russell</td><td>Space combat</td></tr>
+<tr id="g-102"><td class="num">102</td><td class="game">Zork</td><td>Infocom</td><td>Text adventure</td></tr>
+<tr id="g-103"><td class="num">103</td><td class="game">Mystery House</td><td>On-Line Systems</td><td>Adventure</td></tr>
+<tr id="g-104"><td class="num">104</td><td class="game">King's Quest</td><td>Sierra On-Line</td><td>Adventure</td></tr>
+<tr id="g-105"><td class="num">105</td><td class="game">The Secret of Monkey Island</td><td>LucasArts</td><td>Adventure</td></tr>
+<tr id="g-106"><td class="num">106</td><td class="game">Day of the Tentacle</td><td>LucasArts</td><td>Adventure</td></tr>
+<tr id="g-107"><td class="num">107</td><td class="game">Grim Fandango</td><td>LucasArts</td><td>Adventure</td></tr>
+<tr id="g-108"><td class="num">108</td><td class="game">Myst</td><td>Cyan</td><td>Puzzle adventure</td></tr>
+<tr id="g-109"><td class="num">109</td><td class="game">Riven</td><td>Cyan</td><td>Puzzle adventure</td></tr>
+<tr id="g-110"><td class="num">110</td><td class="game">The 7th Guest</td><td>Trilobyte</td><td>Puzzle</td></tr>
+<tr id="g-111"><td class="num">111</td><td class="game">Alone in the Dark</td><td>Infogrames</td><td>Survival horror</td></tr>
+<tr id="g-112"><td class="num">112</td><td class="game">Resident Evil</td><td>Capcom</td><td>Survival horror</td></tr>
+<tr id="g-113"><td class="num">113</td><td class="game">Silent Hill</td><td>Konami</td><td>Survival horror</td></tr>
+<tr id="g-114"><td class="num">114</td><td class="game">Amnesia: The Dark Descent</td><td>Frictional Games</td><td>Horror</td></tr>
+<tr id="g-115"><td class="num">115</td><td class="game">Outlast</td><td>Red Barrels</td><td>Horror</td></tr>
+<tr id="g-116"><td class="num">116</td><td class="game">Slender: The Eight Pages</td><td>Parsec Productions</td><td>Horror</td></tr>
+<tr id="g-117"><td class="num">117</td><td class="game">Dead Space</td><td>EA Redwood Shores</td><td>Horror</td></tr>
+<tr id="g-118"><td class="num">118</td><td class="game">Left 4 Dead 2</td><td>Valve</td><td>Co-op shooter</td></tr>
+<tr id="g-119"><td class="num">119</td><td class="game">Killing Floor</td><td>Tripwire Interactive</td><td>Co-op shooter</td></tr>
+<tr id="g-120"><td class="num">120</td><td class="game">Payday 2</td><td>Overkill Software</td><td>Co-op shooter</td></tr>
+<tr id="g-121"><td class="num">121</td><td class="game">Deep Rock Galactic</td><td>Ghost Ship Games</td><td>Co-op shooter</td></tr>
+<tr id="g-122"><td class="num">122</td><td class="game">Warframe</td><td>Digital Extremes</td><td>Looter shooter</td></tr>
+<tr id="g-123"><td class="num">123</td><td class="game">Destiny 2</td><td>Bungie</td><td>Looter shooter</td></tr>
+<tr id="g-124"><td class="num">124</td><td class="game">Borderlands 2</td><td>Gearbox Software</td><td>Looter shooter</td></tr>
+<tr id="g-125"><td class="num">125</td><td class="game">Mass Effect 2</td><td>BioWare</td><td>Role-playing</td></tr>
+<tr id="g-126"><td class="num">126</td><td class="game">Dragon Age: Origins</td><td>BioWare</td><td>Role-playing</td></tr>
+<tr id="g-127"><td class="num">127</td><td class="game">Baldur's Gate 3</td><td>Larian Studios</td><td>Role-playing</td></tr>
+<tr id="g-128"><td class="num">128</td><td class="game">Divinity: Original Sin 2</td><td>Larian Studios</td><td>Role-playing</td></tr>
+<tr id="g-129"><td class="num">129</td><td class="game">Pillars of Eternity</td><td>Obsidian Entertainment</td><td>Role-playing</td></tr>
+<tr id="g-130"><td class="num">130</td><td class="game">Disco Elysium</td><td>ZA/UM</td><td>Role-playing</td></tr>
+<tr id="g-131"><td class="num">131</td><td class="game">Undertale</td><td>Toby Fox</td><td>Role-playing</td></tr>
+<tr id="g-132"><td class="num">132</td><td class="game">Stardew Valley</td><td>ConcernedApe</td><td>Farming sim</td></tr>
+<tr id="g-133"><td class="num">133</td><td class="game">Harvest Moon</td><td>Victor Interactive</td><td>Farming sim</td></tr>
+<tr id="g-134"><td class="num">134</td><td class="game">Animal Crossing</td><td>Nintendo</td><td>Life simulation</td></tr>
+<tr id="g-135"><td class="num">135</td><td class="game">Factorio</td><td>Wube Software</td><td>Automation</td></tr>
+<tr id="g-136"><td class="num">136</td><td class="game">Satisfactory</td><td>Coffee Stain Studios</td><td>Automation</td></tr>
+<tr id="g-137"><td class="num">137</td><td class="game">RimWorld</td><td>Ludeon Studios</td><td>Colony sim</td></tr>
+<tr id="g-138"><td class="num">138</td><td class="game">Dwarf Fortress</td><td>Bay 12 Games</td><td>Colony sim</td></tr>
+<tr id="g-139"><td class="num">139</td><td class="game">Oxygen Not Included</td><td>Klei Entertainment</td><td>Colony sim</td></tr>
+<tr id="g-140"><td class="num">140</td><td class="game">Frostpunk</td><td>11 bit studios</td><td>City builder</td></tr>
+<tr id="g-141"><td class="num">141</td><td class="game">Banished</td><td>Shining Rock Software</td><td>City builder</td></tr>
+<tr id="g-142"><td class="num">142</td><td class="game">Tropico 6</td><td>Limbic Entertainment</td><td>City builder</td></tr>
+<tr id="g-143"><td class="num">143</td><td class="game">Anno 1800</td><td>Ubisoft Blue Byte</td><td>City builder</td></tr>
+<tr id="g-144"><td class="num">144</td><td class="game">Transport Tycoon</td><td>Chris Sawyer</td><td>Management</td></tr>
+<tr id="g-145"><td class="num">145</td><td class="game">OpenTTD</td><td>OpenTTD team</td><td>Management</td></tr>
+<tr id="g-146"><td class="num">146</td><td class="game">Railroad Tycoon</td><td>MicroProse</td><td>Management</td></tr>
+<tr id="g-147"><td class="num">147</td><td class="game">SimTower</td><td>OPeNBooK</td><td>Management</td></tr>
+<tr id="g-148"><td class="num">148</td><td class="game">Theme Park</td><td>Bullfrog Productions</td><td>Management</td></tr>
+<tr id="g-149"><td class="num">149</td><td class="game">Dungeon Keeper</td><td>Bullfrog Productions</td><td>Strategy</td></tr>
+<tr id="g-150"><td class="num">150</td><td class="game">Populous</td><td>Bullfrog Productions</td><td>God game</td></tr>
+<tr id="g-151"><td class="num">151</td><td class="game">Black & White</td><td>Lionhead Studios</td><td>God game</td></tr>
+<tr id="g-152"><td class="num">152</td><td class="game">Spore</td><td>Maxis</td><td>Life simulation</td></tr>
+<tr id="g-153"><td class="num">153</td><td class="game">Caesar III</td><td>Impressions Games</td><td>City builder</td></tr>
+<tr id="g-154"><td class="num">154</td><td class="game">Pharaoh</td><td>Impressions Games</td><td>City builder</td></tr>
+<tr id="g-155"><td class="num">155</td><td class="game">Stronghold</td><td>Firefly Studios</td><td>Strategy</td></tr>
+<tr id="g-156"><td class="num">156</td><td class="game">Age of Mythology</td><td>Ensemble Studios</td><td>Real-time strategy</td></tr>
+<tr id="g-157"><td class="num">157</td><td class="game">Rise of Nations</td><td>Big Huge Games</td><td>Real-time strategy</td></tr>
+<tr id="g-158"><td class="num">158</td><td class="game">Company of Heroes</td><td>Relic Entertainment</td><td>Real-time strategy</td></tr>
+<tr id="g-159"><td class="num">159</td><td class="game">Homeworld</td><td>Relic Entertainment</td><td>Real-time strategy</td></tr>
+<tr id="g-160"><td class="num">160</td><td class="game">Supreme Commander</td><td>Gas Powered Games</td><td>Real-time strategy</td></tr>
+<tr id="g-161"><td class="num">161</td><td class="game">Command & Conquer: Red Alert 2</td><td>Westwood Studios</td><td>Real-time strategy</td></tr>
+<tr id="g-162"><td class="num">162</td><td class="game">Halo 3</td><td>Bungie</td><td>First-person shooter</td></tr>
+<tr id="g-163"><td class="num">163</td><td class="game">Halo: Reach</td><td>Bungie</td><td>First-person shooter</td></tr>
+<tr id="g-164"><td class="num">164</td><td class="game">Gears of War</td><td>Epic Games</td><td>Third-person shooter</td></tr>
+<tr id="g-165"><td class="num">165</td><td class="game">Titanfall 2</td><td>Respawn Entertainment</td><td>First-person shooter</td></tr>
+<tr id="g-166"><td class="num">166</td><td class="game">Doom Eternal</td><td>id Software</td><td>First-person shooter</td></tr>
+<tr id="g-167"><td class="num">167</td><td class="game">Wolfenstein 3D</td><td>id Software</td><td>First-person shooter</td></tr>
+<tr id="g-168"><td class="num">168</td><td class="game">Duke Nukem 3D</td><td>3D Realms</td><td>First-person shooter</td></tr>
+<tr id="g-169"><td class="num">169</td><td class="game">Serious Sam</td><td>Croteam</td><td>First-person shooter</td></tr>
+<tr id="g-170"><td class="num">170</td><td class="game">Painkiller</td><td>People Can Fly</td><td>First-person shooter</td></tr>
+<tr id="g-171"><td class="num">171</td><td class="game">Unreal Tournament</td><td>Epic Games</td><td>Arena shooter</td></tr>
+<tr id="g-172"><td class="num">172</td><td class="game">Battlefield 3</td><td>EA DICE</td><td>First-person shooter</td></tr>
+<tr id="g-173"><td class="num">173</td><td class="game">Medal of Honor: Allied Assault</td><td>2015, Inc.</td><td>First-person shooter</td></tr>
+<tr id="g-174"><td class="num">174</td><td class="game">Tom Clancy's Splinter Cell</td><td>Ubisoft Montreal</td><td>Stealth</td></tr>
+<tr id="g-175"><td class="num">175</td><td class="game">Thief: The Dark Project</td><td>Looking Glass Studios</td><td>Stealth</td></tr>
+<tr id="g-176"><td class="num">176</td><td class="game">Deus Ex</td><td>Ion Storm</td><td>Role-playing</td></tr>
+<tr id="g-177"><td class="num">177</td><td class="game">System Shock 2</td><td>Irrational Games</td><td>Horror</td></tr>
+<tr id="g-178"><td class="num">178</td><td class="game">BioShock</td><td>Irrational Games</td><td>First-person shooter</td></tr>
+<tr id="g-179"><td class="num">179</td><td class="game">Prey</td><td>Arkane Studios</td><td>First-person shooter</td></tr>
+<tr id="g-180"><td class="num">180</td><td class="game">Control</td><td>Remedy Entertainment</td><td>Action</td></tr>
+<tr id="g-181"><td class="num">181</td><td class="game">Alan Wake</td><td>Remedy Entertainment</td><td>Action</td></tr>
+<tr id="g-182"><td class="num">182</td><td class="game">Max Payne</td><td>Remedy Entertainment</td><td>Action</td></tr>
+<tr id="g-183"><td class="num">183</td><td class="game">Devil May Cry 3</td><td>Capcom</td><td>Action</td></tr>
+<tr id="g-184"><td class="num">184</td><td class="game">Bayonetta</td><td>PlatinumGames</td><td>Action</td></tr>
+<tr id="g-185"><td class="num">185</td><td class="game">Nier: Automata</td><td>PlatinumGames</td><td>Action role-playing</td></tr>
+<tr id="g-186"><td class="num">186</td><td class="game">Sekiro: Shadows Die Twice</td><td>FromSoftware</td><td>Action</td></tr>
+<tr id="g-187"><td class="num">187</td><td class="game">Nioh</td><td>Team Ninja</td><td>Action role-playing</td></tr>
+<tr id="g-188"><td class="num">188</td><td class="game">God of War</td><td>Santa Monica Studio</td><td>Action</td></tr>
+<tr id="g-189"><td class="num">189</td><td class="game">Uncharted 2: Among Thieves</td><td>Naughty Dog</td><td>Action-adventure</td></tr>
+<tr id="g-190"><td class="num">190</td><td class="game">The Last of Us</td><td>Naughty Dog</td><td>Action-adventure</td></tr>
+<tr id="g-191"><td class="num">191</td><td class="game">Journey</td><td>thatgamecompany</td><td>Adventure</td></tr>
+<tr id="g-192"><td class="num">192</td><td class="game">Flower</td><td>thatgamecompany</td><td>Adventure</td></tr>
+<tr id="g-193"><td class="num">193</td><td class="game">Ico</td><td>Team Ico</td><td>Adventure</td></tr>
+<tr id="g-194"><td class="num">194</td><td class="game">Shadow of the Colossus</td><td>Team Ico</td><td>Adventure</td></tr>
+<tr id="g-195"><td class="num">195</td><td class="game">Okami</td><td>Clover Studio</td><td>Adventure</td></tr>
+<tr id="g-196"><td class="num">196</td><td class="game">Celeste</td><td>Maddy Makes Games</td><td>Platformer</td></tr>
+<tr id="g-197"><td class="num">197</td><td class="game">Hollow Knight</td><td>Team Cherry</td><td>Metroidvania</td></tr>
+<tr id="g-198"><td class="num">198</td><td class="game">Super Metroid</td><td>Nintendo</td><td>Metroidvania</td></tr>
+<tr id="g-199"><td class="num">199</td><td class="game">Castlevania: Symphony of the Night</td><td>Konami</td><td>Metroidvania</td></tr>
+<tr id="g-200"><td class="num">200</td><td class="game">Ori and the Blind Forest</td><td>Moon Studios</td><td>Metroidvania</td></tr>
+</tbody>
+</table>
+
+<h2 id="why">Why list games we didn't make?</h2>
+<p>Because a game library is easier to understand with comparisons. The arcade's games sit inside genres that other studios defined: <em>Back Alley Brawl</em> and <em>Skyline Slam</em> next to fighting games, <em>Hog Jog</em> next to the endless runners, <em>Neon Vice</em> next to open-city action, <em>Dead Signal</em> next to survival horror. The list above is a map of that territory, not a claim to it.</p>
+<p>Three things this list is <strong>not</strong>:</p>
+<ul>
+<li>It is not a download list, a store, or a link farm. Nothing here is hosted or distributed by this site.</li>
+<li>It is not an endorsement, partnership, or affiliation. No studio named above sponsors, employs, or is connected to RED ARK GAMES.</li>
+<li>It is not exhaustive or ranked. It is two hundred well-known examples, not a best-of, and the order is alphabetical within the genre mix rather than by merit.</li>
+</ul>
+<p>If you want to play one of them, go to its official store or site. If you want to play something here, part one is the list that works.</p>
+
+<h2>Where to go next</h2>
+<p>The <a href="about.html">About page</a> explains the arcade, the player, and saving. The <a href="glossary.html">glossary</a> defines every technical and legal term used on the site and indexes the in-house games. The <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a> cover the rules and the data.</p>
+</main>
+<footer class="site-footer">
+<span>&copy; 2026 RED ARK GAMES</span>
+<a href="about.html">About</a>
+<a href="catalogue.html">Catalogue</a>
+<a href="terms.html">Terms</a>
+<a href="privacy.html">Privacy</a>
+<a href="glossary.html">Glossary</a>
+<a href="contact.html">Contact</a>
+</footer>
+</body></html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Gali Sandbox — Physics Playground</title>
+<meta name="description" content="A first-person physics sandbox in an Indian street: grab, swing and throw props, people and dogs.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23e8c33a'/><path d='M8 4.2c2.3 0 3.9 1.7 3.9 3.9S10.3 12 8 12 4.1 10.3 4.1 8.1 5.7 4.2 8 4.2z' fill='%23fff6c9'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+<script src="../pause-bridge.js"></script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="grade"></div>
+
+  <div id="menubar" class="hidden">
+    <button id="mb-toggle" class="mb-brand" type="button" aria-expanded="true">GALI<span>SANDBOX</span><b class="mb-caret">▾</b></button>
+    <div class="mb-scroll">
+      <div class="mb-group">
+        <span class="mb-label">MAP</span>
+        <button class="mb-btn map" data-map="gali">Gali Bazaar</button>
+        <button class="mb-btn map" data-map="night">Night Bazaar</button>
+        <button class="mb-btn map" data-map="yard">Concrete Yard</button>
+        <button class="mb-btn map" data-map="roof">Rooftop</button>
+        <button class="mb-btn map" data-map="ghat">Dusk Ghat</button>
+        <button class="mb-btn map" data-map="shed">Warehouse</button>
+        <button class="mb-btn map" data-map="pass">Underpass</button>
+        <button class="mb-btn map" data-map="gaon">Village</button>
+      </div>
+      <div class="mb-group">
+        <span class="mb-label">SPAWN</span>
+        <button class="mb-btn" data-kind="pot">Pot</button>
+        <button class="mb-btn" data-kind="cart">Fruit cart</button>
+        <button class="mb-btn" data-kind="chair">Chair</button>
+        <button class="mb-btn" data-kind="pillar">Pillar</button>
+        <button class="mb-btn" data-kind="crate">Crate</button>
+        <button class="mb-btn" data-kind="barrel">Barrel</button>
+        <button class="mb-btn" data-kind="ball">Ball</button>
+        <button class="mb-btn" data-kind="plank">Plank</button>
+        <button class="mb-btn" data-kind="cone">Cone</button>
+        <button class="mb-btn" data-kind="brick">Brick</button>
+        <button class="mb-btn" data-kind="bottle">Bottle</button>
+        <button class="mb-btn heal" data-kind="bandage">Band-aid</button>
+      </div>
+      <div class="mb-group">
+        <span class="mb-label">WEAPONS</span>
+        <button class="mb-btn" data-kind="pipe">Pipe</button>
+        <button class="mb-btn" data-kind="bat">Cricket bat</button>
+        <button class="mb-btn" data-kind="machete">Machete</button>
+        <button class="mb-btn" data-kind="pistol">Pistol</button>
+      </div>
+      <div class="mb-group">
+        <span class="mb-label">PEOPLE</span>
+        <button class="mb-btn" data-kind="person">Person</button>
+        <button class="mb-btn" data-kind="civilian">3 People</button>
+        <button class="mb-btn" data-kind="dummy">Test dummy</button>
+      </div>
+      <div class="mb-group">
+        <span class="mb-label">ZOMBIES</span>
+        <button class="mb-btn zombie" data-kind="zombie">Zombie</button>
+        <button class="mb-btn zombie" data-kind="zombiepack">Horde of 4</button>
+      </div>
+      <div class="mb-group">
+        <span class="mb-label">ANIMALS</span>
+        <button class="mb-btn dog" data-kind="dog">Dog</button>
+        <button class="mb-btn dog" data-kind="dogpack">3 Dogs</button>
+        <button class="mb-btn cat" data-kind="cat">Cat</button>
+        <button class="mb-btn cat" data-kind="catpack">3 Cats</button>
+      </div>
+      <button id="mb-clear" type="button">CLEAR</button>
+      <button id="mb-settings" type="button" aria-expanded="false">SETTINGS</button>
+    </div>
+  </div>
+
+  <div id="settings" class="hidden">
+    <div class="set-title">SETTINGS</div>
+    <label class="set-row"><input type="checkbox" id="set-fightback"><span>NPCs fight back</span></label>
+    <p class="set-note">People you hit turn on you and throw punches.</p>
+    <label class="set-row"><input type="checkbox" id="set-infect"><span>Zombies infect people</span></label>
+    <p class="set-note">Bitten people get back up as zombies, so the horde grows.</p>
+    <label class="set-row"><input type="checkbox" id="set-detail"><span>Detailed graphics</span></label>
+    <p class="set-note">Soft shadows, sky reflections and higher resolution. Turn off on a slow device.</p>
+    <button id="set-close" type="button">DONE</button>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div id="crosshair"></div>
+    <div id="hud-bottom">
+      <div id="hud-left">
+        <div class="stat-label">HEALTH</div>
+        <div id="health-track"><div id="health-fill"></div></div>
+        <div class="stat-label stamina-label">STAMINA</div>
+        <div id="hp-track"><div id="hp-fill"></div></div>
+        <div id="held-label">Empty-handed</div>
+        <div id="bag"><span class="bag-title">BAG <b id="bag-n">0</b></span><div id="bag-items"><span class="bag-empty">nothing yet</span></div></div>
+      </div>
+      <div id="hud-right">
+        <div class="stat-label">STATS</div>
+        <div id="stats-line"><b id="stat-ko">0</b> KOs · <b id="stat-broken">0</b> broken · <b id="stat-zombies">0</b> zombies · <b id="stat-dogs">0</b> dogs · <b id="stat-cats">0</b> cats · <b id="stat-infected">0</b> turned · <b id="stat-ripped">0</b> ripped</div>
+      </div>
+    </div>
+    <div id="banner"></div>
+    <div id="hint">CLICK punch · hold RIGHT CLICK grab · release to throw · X rip limb (it lands in your hand) · H bag · F slam · V backflip · T talk · R help up · B band-aid · G drop · Q/E camera</div>
+  </div>
+
+  <div id="start" class="overlay">
+    <div class="panel">
+      <div class="kicker">PHYSICS PLAYGROUND · INDIAN STREET</div>
+      <h1>GALI<br>SANDBOX</h1>
+      <p class="tagline">Eight maps. Zombies, dogs, cats and a street full of things to break. Pick a map up top.</p>
+      <div class="keys">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>walk</span></div>
+        <div><kbd>SHIFT</kbd><span>sprint</span></div>
+        <div><kbd>SPACE</kbd><span>jump</span></div>
+        <div><kbd>V</kbd><span>backflip</span></div>
+        <div><kbd>CLICK</kbd><span>punch / swing</span></div>
+        <div><kbd>R-CLICK</kbd><span>grab &amp; hold, arm follows the load</span></div>
+        <div><kbd>X</kbd><span>rip off an arm, leg or head — the piece lands in your hand</span></div>
+        <div><kbd>H</kbd><span>stow the piece in the bag / take the next one out</span></div>
+        <div><kbd>F</kbd><span>slam held person</span></div>
+        <div><kbd>T</kbd><span>talk to the nearest</span></div>
+        <div><kbd>R</kbd><span>help a fallen person up</span></div>
+        <div><kbd>B</kbd><span>band-aid the nearest hurt person</span></div>
+        <div><kbd>G</kbd><span>drop</span></div>
+        <div><kbd>Q</kbd><kbd>E</kbd><span>orbit camera</span></div>
+      </div>
+      <button id="play-btn" type="button">ENTER THE STREET</button>
+      <p class="fine">Tear a limb off and it lands in your hand, spine and all if it is the head — H stows it in the bag and takes the next one out, and you can throw any of them. Spawn props, weapons, people, zombies, dogs and cats from the bar at the top, and pick a map there too. Click a person to send every dog after them. SETTINGS up top toggles NPCs fighting back and zombies infecting people.</p>
+    </div>
+  </div>
+
+  <div id="touch" class="hidden">
+    <div id="stick-zone"><div id="stick-base"><div id="stick-knob"></div></div></div>
+    <div id="buttons">
+      <button id="btn-punch" class="tbtn" type="button">PUNCH</button>
+      <button id="btn-grab" class="tbtn" type="button">GRAB</button>
+      <button id="btn-slam" class="tbtn small" type="button">SLAM</button>
+      <button id="btn-jump" class="tbtn small" type="button">JUMP</button>
+      <button id="btn-flip" class="tbtn small" type="button">FLIP</button>
+      <button id="btn-rip" class="tbtn small" type="button">RIP</button>
+      <button id="btn-bag" class="tbtn small" type="button">BAG</button>
+      <button id="btn-talk" class="tbtn small" type="button">TALK</button>
+      <button id="btn-help" class="tbtn small" type="button">HELP</button>
+    </div>
+  </div>
+
+  <div id="errlog" aria-hidden="true"></div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/ragdoll.js"></script>
+<script src="js/world.js"></script>
+<script src="js/props.js"></script>
+<script src="js/dogs.js"></script>
+<script src="js/gore.js"></script>
+<script src="js/dismember.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/cats.js"></script>
+<script src="js/talk.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/fighters.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

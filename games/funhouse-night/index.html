@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050506" />
+  <title>THE LAUGHING HOUSE — A Funhouse Horror</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050506'/%3E%3Ccircle cx='16' cy='15' r='10' fill='%23d8cfbd'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%238e1015'/%3E%3Ccircle cx='20' cy='12' r='2' fill='%238e1015'/%3E%3Cpath d='M9 18 Q16 26 23 18' stroke='%23c81f22' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+
+    <div id="grain"></div>
+    <div id="vignette"></div>
+    <div id="blood-vignette"></div>
+    <div id="flash"></div>
+
+    <div id="hud" class="hidden">
+      <div id="objective-panel">
+        <div class="eyebrow">CARNIVAL OF THE LOST</div>
+        <div id="objective">FIND THE 5 RUSTY KEYS</div>
+        <div id="objective-sub">The exit gate is chained.</div>
+        <div id="keys-row"></div>
+      </div>
+
+      <div id="room-label">THE LAUGHING HOUSE</div>
+
+      <div id="status">
+        <div class="bar-row">
+          <span class="bar-label">STAMINA</span>
+          <div class="bar"><div id="stamina-fill"></div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">BATTERY</span>
+          <div class="bar battery"><div id="battery-fill"></div></div>
+          <span id="battery-text">100%</span>
+        </div>
+        <div id="flash-state">FLASHLIGHT ON <span>F</span></div>
+      </div>
+
+      <div id="crosshair"><span></span></div>
+      <div id="interact-prompt" class="hidden"><b>E</b> <span></span></div>
+      <div id="message"></div>
+      <div id="subtitle"></div>
+
+      <div id="clown-warning">
+        <div class="warning-icon">!</div>
+        <div>HE IS CLOSE</div>
+      </div>
+
+      <div id="hint">WASD move &nbsp;·&nbsp; SHIFT sprint &nbsp;·&nbsp; F flashlight &nbsp;·&nbsp; E interact &nbsp;·&nbsp; ESC pause</div>
+    </div>
+
+    <div id="start-screen" class="screen">
+      <div class="curtain left"></div>
+      <div class="curtain right"></div>
+      <div class="start-inner">
+        <div class="kicker">A NIGHT AT THE END OF THE MIDWAY</div>
+        <h1 class="title" data-text="THE LAUGHING HOUSE">THE LAUGHING HOUSE</h1>
+        <div class="rule"></div>
+        <p class="tagline">Five keys. One gate. Something in here has been waiting.</p>
+        <button id="start-button" class="big-button">ENTER THE FUNHOUSE</button>
+        <div class="controls">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+          <div><kbd>SHIFT</kbd><span>Sprint</span></div>
+          <div><kbd>F</kbd><span>Flashlight</span></div>
+          <div><kbd>E</kbd><span>Interact</span></div>
+        </div>
+        <p class="headphones">HEADPHONES RECOMMENDED · CLICK LOCKS YOUR MOUSE</p>
+      </div>
+      <div class="start-footer">It hears the light. It hears your breath. Do not run in circles.</div>
+    </div>
+
+    <div id="pause-screen" class="screen hidden">
+      <div class="pause-inner">
+        <div class="kicker">THE HOUSE IS STILL WAITING</div>
+        <h2>PAUSED</h2>
+        <button id="resume-button" class="big-button">KEEP GOING</button>
+        <p class="small">Press ESC to release the mouse.</p>
+      </div>
+    </div>
+
+    <div id="scare-screen" class="hidden">
+      <canvas id="scare-canvas" width="1024" height="1024"></canvas>
+      <div id="scare-red"></div>
+      <div id="scare-static"></div>
+      <div id="scare-text">DON'T SCREAM</div>
+    </div>
+
+    <div id="end-screen" class="screen hidden">
+      <div class="end-inner">
+        <div id="end-kicker" class="kicker">THE LAUGHING HOUSE CLAIMS ANOTHER</div>
+        <h2 id="end-title">YOU DIED</h2>
+        <p id="end-copy">The music stops. The lights go out. Nobody comes looking.</p>
+        <div id="end-stats"></div>
+        <button id="restart-button" class="big-button">TRY AGAIN</button>
+      </div>
+    </div>
+
+    <div id="touch-controls" class="hidden">
+      <div class="touch-pad">
+        <button class="touch-btn" data-move="w" aria-label="Forward">▲</button>
+        <button class="touch-btn" data-move="a" aria-label="Left">◀</button>
+        <button class="touch-btn" data-move="s" aria-label="Back">▼</button>
+        <button class="touch-btn" data-move="d" aria-label="Right">▶</button>
+      </div>
+      <div class="touch-actions">
+        <button class="touch-btn wide" data-act="sprint" aria-label="Sprint">RUN</button>
+        <button class="touch-btn" data-act="flash" aria-label="Flashlight">F</button>
+        <button class="touch-btn" data-act="interact" aria-label="Interact">E</button>
+      </div>
+    </div>
+
+    <div id="gate-flash"></div>
+    <div id="loading">BUILDING THE FUNHOUSE…</div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

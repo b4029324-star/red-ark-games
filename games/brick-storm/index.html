@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0d14">
+<script src="../pause-bridge.js"></script>
+<title>Brick Storm — RED ARK GAMES</title>
+<meta name="description" content="Brick Storm: a fast arcade brick-breaker. Five hand-built levels, power-ups, and one paddle between you and the floor.">
+<style>
+  :root{
+    --bg:#0f0d14; --panel:#191622; --line:#2d2839; --ink:#efe8dc;
+    --muted:#a199ae; --accent:#ffb02e; --hot:#ff4d5e; --cool:#5ad1ff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:radial-gradient(120% 90% at 50% -10%,#1d1830 0%,var(--bg) 60%);
+    color:var(--ink);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:10px;
+    overscroll-behavior:none;-webkit-user-select:none;user-select:none;
+  }
+  .wrap{width:min(920px,100%);display:flex;flex-direction:column;gap:8px}
+  .hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hud .tag{font-weight:900;letter-spacing:.14em;font-size:11px;color:var(--accent)}
+  .hud .stat{display:flex;align-items:baseline;gap:5px;font-variant-numeric:tabular-nums}
+  .hud .stat b{font-size:19px;font-weight:800}
+  .hud .stat span{font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .hud .spacer{flex:1}
+  .hud button{
+    background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+    padding:7px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer
+  }
+  .hud button:hover{border-color:var(--accent)}
+  .hud button[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+  .stage{
+    position:relative;background:linear-gradient(180deg,#141020,#0b0910);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:0 22px 48px -30px #000;
+  }
+  canvas{display:block;width:100%;height:auto;touch-action:none;cursor:none}
+  .overlay{
+    position:absolute;inset:0;display:grid;place-items:center;padding:18px;
+    background:rgba(9,7,13,.82);backdrop-filter:blur(3px);text-align:center
+  }
+  .overlay[hidden]{display:none}
+  .card{max-width:380px}
+  .card h1{margin:0 0 4px;font-size:clamp(22px,5vw,30px);letter-spacing:.02em}
+  .card h1 em{color:var(--hot);font-style:normal}
+  .card p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .card .big{font-size:34px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+  .card button{
+    background:var(--accent);color:#1a1206;border:0;border-radius:9px;padding:12px 22px;
+    font:inherit;font-weight:900;letter-spacing:.04em;cursor:pointer
+  }
+  .card button:hover{filter:brightness(1.08)}
+  .card .keys{margin-top:12px;font-size:12px;color:#8d85a0}
+  .hint{margin:0;text-align:center;font-size:12px;color:#8d85a0}
+  @media (max-width:520px){ .hud .stat b{font-size:16px} .hint{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <span class="tag">BRICK STORM</span>
+    <span class="stat"><span>score</span><b id="score">0</b></span>
+    <span class="stat"><span>best</span><b id="best">0</b></span>
+    <span class="stat"><span>level</span><b id="level">1</b></span>
+    <span class="stat"><span>balls</span><b id="lives">3</b></span>
+    <span class="spacer"></span>
+    <button id="sound" type="button" aria-pressed="false">SOUND OFF</button>
+    <button id="pause" type="button">PAUSE</button>
+  </div>
+  <div class="stage">
+    <canvas id="c" width="880" height="620"></canvas>
+    <div class="overlay" id="overlay">
+      <div class="card" id="card">
+        <h1>BRICK <em>STORM</em></h1>
+        <p id="overText">Clear every brick. Keep the ball off the floor. Five levels, three balls, no mercy.</p>
+        <div class="big" id="overScore" hidden>0</div>
+        <button id="startBtn" type="button">START</button>
+        <div class="keys" id="overKeys">Drag or move to steer &middot; Space launches &middot; P pauses</div>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Drag with a finger or mouse, arrow keys on a keyboard. Space launches the ball, P pauses.</p>
+</div>
+</body>
+</html>
+<script>
+(function () {
+  'use strict';
+
+  var W = 880, H = 620;                       // logical play field
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d', { alpha: false });
+
+  // Short-RAM devices get a 1x backing store; the rest get crisp 2x at most.
+  var ram = navigator.deviceMemory;
+  var lowRam = (typeof ram === 'number' && ram <= 2) ||
+               !!(navigator.connection && navigator.connection.saveData);
+  var dpr = Math.min(window.devicePixelRatio || 1, lowRam ? 1 : 2);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.scale(dpr, dpr);
+
+  var el = {
+    score: document.getElementById('score'),
+    best: document.getElementById('best'),
+    level: document.getElementById('level'),
+    lives: document.getElementById('lives'),
+    overlay: document.getElementById('overlay'),
+    overText: document.getElementById('overText'),
+    overScore: document.getElementById('overScore'),
+    overKeys: document.getElementById('overKeys'),
+    startBtn: document.getElementById('startBtn'),
+    pauseBtn: document.getElementById('pause'),
+    soundBtn: document.getElementById('sound')
+  };
+
+  var KEY_BEST = 'brickstorm-best', KEY_MUTE = 'brickstorm-muted';
+  var state = 'menu';                          // menu | playing | paused | clear | over | won
+  var score = 0, best = 0, level = 1, lives = 3, combo = 1;
+  var muted = false;
+  var bricks = [], balls = [], drops = [], parts = [];
+  var shake = 0, last = 0, rafId = 0;
+  var levelPatterns = [
+    ['.111111111.', '.111111111.', '..1111111..', '...11111...', '....111....'],
+    ['33333333333', '.222222222.', '..1111111..', '.222222222.', '33333333333'],
+    ['1.1.1.1.1.1', '.2.2.2.2.2.', '1.1.1.1.1.1', '.3.3.3.3.3.', '1.1.1.1.1.1'],
+    ['22222222222', '1.1111111.1', '1.3333333.1', '1.1111111.1', '22222222222', '..1111111..'],
+    ['3.3.3.3.3.3', '2222222222.', '1.111111111', '.222222222.', '3.3.3.3.3.3', '1.1.1.1.1.1']
+  ];
+
+  var paddle = { x: W / 2, y: H - 46, w: 132, h: 14, baseW: 132, wide: 0 };
+  var TARGET_GAP = 6, TARGET_TOP = 62, TARGET_H = 24;
+  var COLS = 11;
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  /* ---------- sound ---------- */
+  var actx = null;
+  function audio() {
+    if (muted) return null;
+    if (!actx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      actx = new AC();
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function blip(freq, dur, type, vol) {
+    var a = audio();
+    if (!a) return;
+    var osc = a.createOscillator(), gain = a.createGain();
+    osc.type = type || 'square';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol || 0.05, a.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+    osc.connect(gain).connect(a.destination);
+    osc.start();
+    osc.stop(a.currentTime + dur);
+  }
+
+  /* ---------- board ---------- */
+  function buildLevel(n) {
+    var pattern = levelPatterns[(n - 1) % levelPatterns.length];
+    var bw = (W - 48 - (COLS - 1) * TARGET_GAP) / COLS;
+    bricks = [];
+    pattern.forEach(function (row, r) {
+      var pad = Math.floor((COLS - row.length) / 2);
+      for (var c = 0; c < row.length; c++) {
+        var ch = row.charAt(c);
+        if (ch === '.') continue;
+        bricks.push({
+          x: 24 + (pad + c) * (bw + TARGET_GAP),
+          y: TARGET_TOP + r * (TARGET_H + 8),
+          w: bw, h: TARGET_H,
+          hp: parseInt(ch, 10), max: parseInt(ch, 10)
+        });
+      }
+    });
+  }
+
+  function serve() {
+    balls = [{ x: paddle.x, y: paddle.y - 16, vx: 0, vy: 0, r: 8, stuck: true }];
+    drops = [];
+    combo = 1;
+  }
+
+  function speed() { return 470 + level * 26; }
+
+  function launch() {
+    balls.forEach(function (b) {
+      if (!b.stuck) return;
+      var ang = rand(0.32, 0.8) * (Math.random() < 0.5 ? -1 : 1);
+      b.stuck = false;
+      b.vx = Math.sin(ang) * speed();
+      b.vy = -Math.cos(ang) * speed();
+      blip(660, 0.08, 'square', 0.045);
+    });
+  }
+
+  /* ---------- hud and overlays ---------- */
+  var shown = { score: -1, best: -1, level: -1, lives: -1 };
+  function hud() {
+    if (shown.score !== score) { el.score.textContent = score; shown.score = score; }
+    if (shown.best !== best) { el.best.textContent = best; shown.best = best; }
+    if (shown.level !== level) { el.level.textContent = level; shown.level = level; }
+    if (shown.lives !== lives) { el.lives.textContent = lives; shown.lives = lives; }
+  }
+
+  var primary = null;
+  function overlay(html, action) {
+    var card = el.overlay.querySelector('.card');
+    card.innerHTML = html;
+    primary = action;
+    el.overlay.hidden = false;
+    var btn = card.querySelector('button');
+    if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function hideOverlay() { el.overlay.hidden = true; primary = null; }
+
+  el.overlay.addEventListener('click', function (e) {
+    if (e.target.tagName === 'BUTTON' && primary) primary();
+    else if (state === 'paused') resume();
+  });
+
+  function menu() {
+    state = 'menu';
+    overlay('<h1>BRICK <em>STORM</em></h1>' +
+      '<p>Clear every brick, keep the ball off the floor. Five levels, three balls, one paddle.</p>' +
+      '<button type="button">START</button>' +
+      '<div class="keys">Drag or move to steer &middot; Space launches &middot; P pauses</div>', startRun);
+  }
+
+  function startRun() {
+    score = 0; level = 1; lives = 3; combo = 1;
+    paddle.baseW = 132; paddle.wide = 0; paddle.x = W / 2;
+    parts = [];
+    buildLevel(level);
+    serve();
+    hideOverlay();
+    state = 'playing';
+    last = 0;
+    hud();
+  }
+
+  function nextLevel() {
+    level += 1;
+    if (level > levelPatterns.length) { win(); return; }
+    paddle.wide = 0;
+    buildLevel(level);
+    serve();
+    hideOverlay();
+    state = 'playing';
+    hud();
+  }
+
+  function pause() {
+    if (state !== 'playing') return;
+    state = 'paused';
+    overlay('<h1>PAUSED</h1><p>Nothing is moving. Your score is safe.</p>' +
+      '<button type="button">RESUME</button><div class="keys">P or Space also resumes</div>', resume);
+    el.pauseBtn.textContent = 'RESUME';
+  }
+
+  function resume() {
+    if (state !== 'paused') return;
+    hideOverlay();
+    state = 'playing';
+    el.pauseBtn.textContent = 'PAUSE';
+    last = 0;
+  }
+
+  function levelClear() {
+    state = 'clear';
+    blip(880, 0.16, 'triangle', 0.06);
+    overlay('<h1>LEVEL ' + level + ' CLEAR</h1><p>' + (level === levelPatterns.length
+      ? 'That was the last board. One more push.' : 'The next board is denser.') + '</p>' +
+      '<div class="big">' + score + '</div>' +
+      '<button type="button">' + (level === levelPatterns.length ? 'FINISH' : 'NEXT LEVEL') + '</button>', nextLevel);
+  }
+
+  function gameOver() {
+    state = 'over';
+    if (score > best) { best = score; try { localStorage.setItem(KEY_BEST, String(best)); } catch (e) {} }
+    hud();
+    blip(140, 0.4, 'sawtooth', 0.07);
+    overlay('<h1>GAME OVER</h1><p>Best ' + best + '</p><div class="big">' + score + '</div>' +
+      '<button type="button">PLAY AGAIN</button><div class="keys">Space starts a new run</div>', startRun);
+  }
+
+  function win() {
+    state = 'won';
+    if (score > best) { best = score; try { localStorage.setItem(KEY_BEST, String(best)); } catch (e) {} }
+    hud();
+    overlay('<h1>YOU BEAT <em>THE STORM</em></h1><p>All five boards down.</p>' +
+      '<div class="big">' + score + '</div><button type="button">PLAY AGAIN</button>', startRun);
+  }
+
+  function loseLife() {
+    lives -= 1;
+    hud();
+    if (lives <= 0) { gameOver(); return; }
+    paddle.wide = 0;
+    serve();
+    blip(220, 0.18, 'sawtooth', 0.05);
+  }
+
+  /* ---------- physics ---------- */
+  var keys = { left: false, right: false };
+  var PART_MAX = lowRam ? 40 : 120;
+
+  function spark(x, y, color, n) {
+    for (var i = 0; i < n; i++) {
+      if (parts.length >= PART_MAX) break;
+      parts.push({ x: x, y: y, vx: rand(-160, 160), vy: rand(-190, 40), life: rand(0.3, 0.6), c: color });
+    }
+  }
+
+  function dropAt(x, y) {
+    if (Math.random() > 0.14) return;
+    var kinds = ['W', 'M', 'S'];
+    drops.push({ x: x, y: y, kind: kinds[(Math.random() * kinds.length) | 0] });
+  }
+
+  function apply(kind) {
+    if (kind === 'W') { paddle.wide = 12; blip(520, 0.12, 'triangle', 0.05); }
+    if (kind === 'M') {
+      var src = balls[0];
+      if (src) {
+        for (var k = -1; k <= 1; k += 2) {
+          var a = Math.atan2(src.vy, src.vx) + k * 0.55, s = Math.hypot(src.vx, src.vy);
+          balls.push({ x: src.x, y: src.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 8, stuck: false });
+        }
+      }
+      blip(700, 0.12, 'triangle', 0.05);
+    }
+    if (kind === 'S') {
+      balls.forEach(function (b) { b.vx *= 0.78; b.vy *= 0.78; });
+      blip(360, 0.14, 'sine', 0.05);
+    }
+  }
+
+  function hitBrick(b, br) {
+    br.hp -= 1;
+    combo = Math.min(combo + 1, 8);
+    score += 10 * br.max * combo;
+    spark(b.x, b.y, br.hp === 2 ? '#ffb02e' : br.hp === 1 ? '#ff4d5e' : '#5ad1ff', lowRam ? 4 : 7);
+    blip(420 + br.hp * 120, 0.05, 'square', 0.035);
+    if (br.hp <= 0) dropAt(br.x + br.w / 2, br.y + br.h / 2);
+  }
+
+  function moveBall(b, dt) {
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+
+    if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx); }
+    if (b.x + b.r > W) { b.x = W - b.r; b.vx = -Math.abs(b.vx); }
+    if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); }
+
+    // paddle
+    if (b.vy > 0 && b.y + b.r >= paddle.y && b.y - b.r <= paddle.y + paddle.h &&
+        Math.abs(b.x - paddle.x) <= paddle.w / 2 + b.r) {
+      var t = clamp((b.x - paddle.x) / (paddle.w / 2), -1, 1);
+      var ang = t * 1.02;
+      var mag = Math.hypot(b.vx, b.vy);
+      b.vx = Math.sin(ang) * mag;
+      b.vy = -Math.abs(Math.cos(ang) * mag);
+      // Never leave the ball on a straight vertical line: it would bounce
+      // between paddle and ceiling forever.
+      var minVx = mag * 0.3;
+      if (Math.abs(b.vx) < minVx) {
+        b.vx = (b.vx < 0 ? -1 : 1) * minVx * (t === 0 ? (Math.random() < 0.5 ? -1 : 1) : 1);
+        b.vy = -Math.sqrt(Math.max(0, mag * mag - b.vx * b.vx));
+      }
+      b.y = paddle.y - b.r;
+      combo = 1;
+      blip(300, 0.05, 'square', 0.03);
+    }
+
+    // bricks
+    for (var i = bricks.length - 1; i >= 0; i--) {
+      var br = bricks[i];
+      if (b.x + b.r <= br.x || b.x - b.r >= br.x + br.w ||
+          b.y + b.r <= br.y || b.y - b.r >= br.y + br.h) continue;
+      var ox = Math.min(b.x + b.r, br.x + br.w) - Math.max(b.x - b.r, br.x);
+      var oy = Math.min(b.y + b.r, br.y + br.h) - Math.max(b.y - b.r, br.y);
+      if (ox < oy) { b.vx = -b.vx; b.x += b.x < br.x + br.w / 2 ? -ox : ox; }
+      else { b.vy = -b.vy; b.y += b.y < br.y + br.h / 2 ? -oy : oy; }
+      hitBrick(b, br);
+      if (br.hp <= 0) bricks.splice(i, 1);
+      break;
+    }
+  }
+
+  function update(dt) {
+    if (keys.left) paddle.x -= 660 * dt;
+    if (keys.right) paddle.x += 660 * dt;
+    paddle.w = paddle.baseW * (paddle.wide > 0 ? 1.55 : 1);
+    paddle.x = clamp(paddle.x, paddle.w / 2, W - paddle.w / 2);
+    if (paddle.wide > 0) paddle.wide = Math.max(0, paddle.wide - dt);
+
+    for (var i = balls.length - 1; i >= 0; i--) {
+      var b = balls[i];
+      if (b.stuck) { b.x = paddle.x; b.y = paddle.y - b.r - 6; continue; }
+      var steps = Math.max(1, Math.ceil(Math.hypot(b.vx, b.vy) * dt / (b.r * 1.1)));
+      for (var s = 0; s < steps; s++) moveBall(b, dt / steps);
+      if (b.y - b.r > H) balls.splice(i, 1);
+    }
+
+    for (var j = drops.length - 1; j >= 0; j--) {
+      var d = drops[j];
+      d.y += 215 * dt;
+      if (d.y > H + 24) { drops.splice(j, 1); continue; }
+      if (d.y + 12 > paddle.y && d.y - 12 < paddle.y + paddle.h &&
+          Math.abs(d.x - paddle.x) < paddle.w / 2 + 14) {
+        apply(d.kind);
+        drops.splice(j, 1);
+      }
+    }
+
+    for (var p = parts.length - 1; p >= 0; p--) {
+      var pt = parts[p];
+      pt.life -= dt;
+      if (pt.life <= 0) { parts.splice(p, 1); continue; }
+      pt.vy += 900 * dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+    }
+
+    if (shake > 0) shake = Math.max(0, shake - dt * 3.2);
+
+    hud();
+    if (balls.length === 0) { loseLife(); return; }
+    if (bricks.length === 0) { levelClear(); }
+  }
+
+  /* ---------- drawing ---------- */
+  var dirty = true;
+  function rrect(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function draw() {
+    if (state !== 'playing' && !dirty) return;
+    dirty = false;
+    ctx.save();
+    if (shake > 0) ctx.translate(rand(-shake * 5, shake * 5), rand(-shake * 5, shake * 5));
+
+    ctx.fillStyle = '#0b0910';
+    ctx.fillRect(-20, -20, W + 40, H + 40);
+    ctx.strokeStyle = 'rgba(255,255,255,.045)';
+    ctx.lineWidth = 1;
+    for (var gx = 0; gx <= W; gx += 44) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+    }
+    for (var gy = 0; gy <= H; gy += 44) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
+
+    for (var i = 0; i < bricks.length; i++) {
+      var br = bricks[i];
+      var col = br.max === 3 ? '#5ad1ff' : br.max === 2 ? '#ffb02e' : '#ff4d5e';
+      ctx.globalAlpha = br.hp < br.max ? 0.55 : 1;
+      ctx.fillStyle = col;
+      rrect(br.x, br.y, br.w, br.h, 5);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(255,255,255,.22)';
+      ctx.fillRect(br.x + 4, br.y + 3, br.w - 8, 3);
+      ctx.strokeStyle = 'rgba(0,0,0,.35)';
+      ctx.stroke();
+    }
+
+    for (var d = 0; d < drops.length; d++) {
+      var dp = drops[d];
+      ctx.fillStyle = dp.kind === 'W' ? '#ffb02e' : dp.kind === 'M' ? '#5ad1ff' : '#b48cff';
+      rrect(dp.x - 13, dp.y - 13, 26, 26, 7);
+      ctx.fill();
+      ctx.fillStyle = '#120d18';
+      ctx.font = '700 15px ui-sans-serif,system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(dp.kind, dp.x, dp.y + 1);
+    }
+
+    var pw = paddle.w, px = paddle.x - pw / 2;
+    var grad = ctx.createLinearGradient(0, paddle.y, 0, paddle.y + paddle.h);
+    grad.addColorStop(0, '#ffe6b0');
+    grad.addColorStop(1, '#ff9a1f');
+    ctx.fillStyle = grad;
+    rrect(px, paddle.y, pw, paddle.h, 7);
+    ctx.fill();
+
+    for (var b = 0; b < balls.length; b++) {
+      var ball = balls[b];
+      ctx.fillStyle = 'rgba(255,176,46,.25)';
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r + 5, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#fff6e2';
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, 6.2832); ctx.fill();
+    }
+
+    for (var p = 0; p < parts.length; p++) {
+      var pt = parts[p];
+      ctx.globalAlpha = Math.max(0, pt.life * 1.8);
+      ctx.fillStyle = pt.c;
+      ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  /* ---------- input ---------- */
+  function pointerX(e) {
+    var r = canvas.getBoundingClientRect();
+    return clamp((e.clientX - r.left) / r.width * W, 0, W);
+  }
+  canvas.addEventListener('pointermove', function (e) {
+    if (state === 'playing') paddle.x = pointerX(e);
+  });
+  canvas.addEventListener('pointerdown', function (e) {
+    if (state !== 'playing') return;
+    paddle.x = pointerX(e);
+    launch();
+    e.preventDefault();
+  });
+
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keys.left = true; e.preventDefault(); }
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') { keys.right = true; e.preventDefault(); }
+    else if (k === ' ' || k === 'Spacebar') {
+      if (e.target && e.target.tagName === 'BUTTON') return;   // let the button click
+      e.preventDefault();
+      if (state === 'playing') launch();
+      else if (state === 'paused') resume();
+      else if (primary) primary();
+    } else if (k === 'p' || k === 'P' || k === 'Escape') {
+      if (state === 'paused') resume(); else pause();
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = false;
+    if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
+  });
+
+  el.pauseBtn.addEventListener('click', function () {
+    if (state === 'paused') resume(); else pause();
+  });
+  el.soundBtn.addEventListener('click', function () {
+    muted = !muted;
+    el.soundBtn.textContent = 'SOUND ' + (muted ? 'OFF' : 'ON');
+    el.soundBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    try { localStorage.setItem(KEY_MUTE, muted ? '1' : '0'); } catch (e) {}
+    if (!muted) blip(600, 0.08, 'triangle', 0.05);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && state === 'playing') pause();
+  });
+
+  /* ---------- boot ---------- */
+  try { best = parseInt(localStorage.getItem(KEY_BEST), 10) || 0; } catch (e) { best = 0; }
+  try { muted = localStorage.getItem(KEY_MUTE) === '1'; } catch (e) { muted = false; }
+  el.soundBtn.textContent = 'SOUND ' + (muted ? 'OFF' : 'ON');
+  el.soundBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+
+  function frame(ts) {
+    rafId = requestAnimationFrame(frame);
+    if (!last) last = ts;
+    var dt = Math.min((ts - last) / 1000, 1 / 30);
+    last = ts;
+    if (state === 'playing') { update(dt); dirty = true; }
+    draw();
+  }
+
+  buildLevel(1);
+  serve();
+  hud();
+  menu();
+  draw();
+  rafId = requestAnimationFrame(frame);
+})();
+</script>

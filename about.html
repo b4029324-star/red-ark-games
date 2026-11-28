@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0d14">
+<meta name="description" content="RED ARK GAMES is a free browser arcade: fifteen full games and the 100-game Arcade 100 collection, one page, no installs and no accounts. Learn how the hub, the player, saving, and controls work.">
+<script>
+/* Short-RAM devices skip the web fonts (and their connections) and fall back to
+   the local stack in the stylesheet; everything else loads them as before. */
+(function () {
+  var ram = navigator.deviceMemory, net = navigator.connection;
+  var light = (typeof ram === "number" && ram <= 2) || (net && net.saveData) ||
+              window.matchMedia("(prefers-reduced-data: reduce)").matches;
+  if (light) { document.documentElement.setAttribute("data-lowram", ""); return; }
+  document.write('<link rel="preconnect" href="https://fonts.googleapis.com">' +
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap">');
+})();
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap"></noscript>
+<style>
+:root{--bg:#0f0d14;--panel:#191622;--line:#2d2839;--ink:#efe8dc;--muted:#a199ae;--accent:#ffb02e;--hot:#ff4d5e;--display:"Bungee",Impact,"Arial Black",sans-serif;--body:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 18px/1.55 var(--body);padding:20px 16px 28px}
+main{max-width:920px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:30px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15}
+h1{font-size:clamp(24px,5vw,36px);margin:0}
+h1 span{color:var(--accent)}
+h2{font-size:clamp(23px,4vw,32px);margin:40px 0 14px}
+h3{font-size:20px;color:var(--accent);margin:24px 0 8px}
+p,li{color:#d1cbd7}
+a{color:var(--accent)}
+.eyebrow{color:var(--hot);font:400 11px var(--display);letter-spacing:2px;text-transform:uppercase}
+.lede{font-size:20px;color:var(--ink)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:20px;margin:16px 0}
+.back{display:inline-block;background:var(--accent);color:#1b1306;text-decoration:none;padding:10px 16px;border-radius:4px;font:400 13px var(--display);margin-top:18px}
+.back:hover{filter:brightness(1.1)}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--accent);font-family:var(--display);font-size:12px;font-weight:400}
+td{color:#d1cbd7}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:16px 20px;margin:20px 0}
+.toc ol{margin:8px 0 0;padding-left:22px}
+.toc li{margin:3px 0}
+.note{border-left:3px solid var(--accent);background:#1d1926;padding:12px 16px;margin:16px 0;border-radius:0 4px 4px 0}
+.faq h3{margin-top:20px}
+.faq p:first-of-type{margin-top:0}
+.site-footer{max-width:920px;margin:28px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:var(--panel);display:flex;justify-content:center;align-items:center;gap:8px 18px;flex-wrap:wrap;color:var(--muted);font:600 13px/1.3 var(--body)}
+.site-footer a{color:var(--accent);text-decoration:none}.site-footer a:hover{text-decoration:underline;color:var(--ink)}
+@media(max-width:560px){body{font-size:16px;padding:16px 12px 24px}.panel{padding:15px}table{font-size:14px}.lede{font-size:18px}}
+</style>
+<title>Home - Google Classroom</title>
+<meta name="description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Google Classroom">
+<meta property="og:title" content="Home - Google Classroom">
+<meta property="og:description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<script src="cloak.js"></script></head><body><main>
+<header><div><div class="eyebrow">RED ARK GAMES</div><h1>THE <span>ARCADE</span></h1></div><a class="back" href="index.html">BACK TO GAME</a></header>
+
+<div class="eyebrow">ABOUT THE SITE</div>
+<h2>Fifteen full games, a hundred quick ones. One page. No installs.</h2>
+<p class="lede">RED ARK GAMES is a free browser arcade. Every game on this site runs inside the page you are already on — no download, no launcher, no account, and nothing to pay for.</p>
+<p>This page is the manual for the whole arcade rather than for a single title. It explains what the site is, what each of the fifteen full games is like, what the 100-game Arcade 100 collection adds, how the player works, how controls and saving behave, what the games contain, and where to go if something breaks.</p>
+
+<div class="toc" aria-label="On this page">
+<div class="eyebrow">ON THIS PAGE</div>
+<ol>
+<li><a href="#what">What this site is</a></li>
+<li><a href="#library">The library</a></li>
+<li><a href="#official">Official games</a></li>
+<li><a href="#arcade">Arcade 100</a></li>
+<li><a href="#player">How the player works</a></li>
+<li><a href="#controls">Controls and devices</a></li>
+<li><a href="#spotlight">Spotlight: Back Alley Brawl</a></li>
+<li><a href="#saving">Progress and saving</a></li>
+<li><a href="#content">Content notes</a></li>
+<li><a href="#credits">Credits and licences</a></li>
+<li><a href="#faq">Questions</a></li>
+<li><a href="#legal">Terms, privacy, and the glossary</a></li>
+</ol>
+</div>
+
+<h2 id="what">What this site is</h2>
+<p>The site has three parts:</p>
+<ul>
+<li><strong>The hub.</strong> The front page lists every game as a card with a title, a one-line description, and a <em>Play Now</em> button. The whole card is clickable, so you can open a game without aiming for the button.</li>
+<li><strong>Arcade 100.</strong> One hundred small original games &mdash; brick breakers, snake, mazes, minesweeper, 2048, memory, and more &mdash; share a single player page at <a href="games/arcade/">games/arcade/</a>. One is loaded at a time, so the collection costs no more memory than the game you are playing.</li>
+<li><strong>The player.</strong> Games open on a single player page instead of a new tab. It shows a preview card, a <em>Play Game</em> button, <em>Pause</em>, <em>Fullscreen</em>, and <em>Exit Game</em>, and it keeps the arcade around the game while you play.</li>
+<li><strong>The pages around it.</strong> This About page, the <a href="terms.html">Terms of Service</a>, the <a href="privacy.html">Privacy Policy</a>, the <a href="glossary.html">glossary</a>, and the <a href="contact.html">contact page</a>.</li>
+</ul>
+<p>Nothing on the site requires an account. There is no sign-up form, no newsletter, no chat, and no payment flow. The games are entertainment, not a service you subscribe to.</p>
+<p>The arcade is written as a static site: HTML, CSS, and JavaScript files served from a web host. Each game is a self-contained page that runs in your browser. That is why the arcade can load instantly, and why your scores live on your device instead of on a server.</p>
+<div class="note"><strong>Best experienced in a current browser.</strong> Chrome, Edge, Firefox, and Safari all work. The 3D titles expect WebGL and hardware acceleration; the rest are lighter.</div>
+
+<h2 id="library">The library</h2>
+<p>Fifteen games, deliberately different from each other. Some are quick score attacks, some are sandboxes you can wander, and a few are longer survival or action games. Here is the full list with what each one asks of you. The <a href="catalogue.html">catalogue</a> has the same fifteen in one place, plus a separate section listing two hundred games not made by RED ARK GAMES. Seven of those have a free official browser version — Tetris, Minecraft Classic, Slither.io, Diep.io, Shell Shockers, Surviv.io and Skribbl.io — and they open inside this site in the <a href="official.html">official-games player</a>, loaded live from each studio's own site. Each card in the player states roughly how much memory that game needs while it is open &mdash; from about 11 MB for Slither.io to about 70 MB for Shell Shockers &mdash; so you can pick one that suits your device.</p>
+<table>
+<thead><tr><th>GAME</th><th>STYLE</th><th>WHAT YOU DO</th></tr></thead>
+<tbody>
+<tr><td><strong>Ascend</strong></td><td>Survival / climbing</td><td>Climb a frozen mountain in a breaking timeline. Hunt, tame, and survive the anomaly.</td></tr>
+<tr><td><strong>Lemon Off-Road</strong></td><td>Physics sandbox</td><td>Ride five hand-built vehicles over ramps and tricks, chaining combos in a stunt playground.</td></tr>
+<tr><td><strong>Gali Sandbox</strong></td><td>Brawler sandbox</td><td>Eight maps of breakable streets and a growing zombie horde. Punch, grab, rip, repeat.</td></tr>
+<tr><td><strong>Dusty Drive</strong></td><td>Vehicle survival</td><td>Weld a car together in a dead desert, then drive until something breaks.</td></tr>
+<tr><td><strong>The Laughing House</strong></td><td>Horror escape</td><td>Find five keys, open one gate, and get out of a funhouse where something is grinning in the dark.</td></tr>
+<tr><td><strong>Burger Rush</strong></td><td>Time management</td><td>Build every burger exactly as ordered before the lunch crowd buries the grill.</td></tr>
+<tr><td><strong>Hog Jog</strong></td><td>One-button runner</td><td>Percy the pig is out for a run. Tap to jump, keep going, beat your best distance.</td></tr>
+<tr><td><strong>Back Alley Brawl</strong></td><td>Arena brawler</td><td>Step into a side-view ring, fight opponents one at a time, manage stamina, and use what you find.</td></tr>
+<tr><td><strong>Dead Signal</strong></td><td>3D zombie shooter</td><td>Survive the story, hold the horde, or open the sandbox in a first-person shooter.</td></tr>
+<tr><td><strong>Red Frontier</strong></td><td>Western action</td><td>Saddle up in a western action ride and settle the score with the Merrick Gang.</td></tr>
+<tr><td><strong>Skyline Slam</strong></td><td>Physics fighting</td><td>One rooftop, two fighters, no safety rail. Use momentum and the drop to win.</td></tr>
+<tr><td><strong>Neon Vice</strong></td><td>Open-city action</td><td>Sunset Boulevard after dark. Drive, deal, and outrun the heat in a neon open city.</td></tr>
+<tr><td><strong>Primal Valley</strong></td><td>Prehistoric survival</td><td>Hunt, craft, and build, and keep raiders off your pack.</td></tr>
+<tr><td><strong>Primeval Isle</strong></td><td>Survival / taming</td><td>Wash up on a dinosaur island. Gather, craft, build, and tame the creatures around you.</td></tr>
+<tr><td><strong>Brick Storm</strong></td><td>Arcade / brick-breaker</td><td>Break every brick on five boards with three balls and one paddle. Power-ups widen the paddle, split the ball, or slow it down.</td></tr>
+</tbody>
+</table>
+<p>Games are listed in the order they appear on the hub, not in any ranking. A couple of them share a genre on purpose: <em>Gali Sandbox</em> and <em>Back Alley Brawl</em> are both fighting games, but one is a chaotic zombie sandbox and the other is a tight one-on-one ring. <em>Primal Valley</em> and <em>Primeval Isle</em> are both survival crafters with very different settings.</p>
+<h2 id="official">Official games from other studios</h2>
+<p>Not everything here was made by RED ARK GAMES. Seven games by other studios have a free official browser version, and those run <strong>inside this site</strong> from the studio's own page: Minecraft Classic (Mojang Studios), Slither.io (Lowtech Studios), Diep.io (Matheus Valadares), Shell Shockers (Blue Wizard Digital), Surviv.io (Justin Kim and Nick Clark), Skribbl.io (thedabe) and Venge.io (Bside Games). Each one loads only when you press play, and CLOSE GAME unloads it again.</p>
+<p>Nothing is copied, mirrored or re-uploaded: the frame points at the studio's own address, so what you see is their build, with their accounts, their advertising and their terms. That also means a title only appears in that list if it genuinely runs in a browser. Fortnite, GTA, Red Dead Redemption, Half-Life, Watch Dogs and Gang Beasts have no browser version, so they are listed for reference in the catalogue but cannot be played in this tab.</p>
+<h2 id="arcade">Arcade 100: one hundred small games</h2>
+<p>Alongside the fifteen full games, RED ARK GAMES built <strong>Arcade 100</strong>: one hundred original one-screen games that all run from a single page. They are grouped by engine rather than by title, which is why several of them feel like variations on a theme:</p>
+<ul>
+<li><strong>Brick breakers</strong> &mdash; clear every brick with three balls and one paddle.</li>
+<li><strong>Snake, flappy flyers, runners and dodge games</strong> &mdash; one-button score attacks with a rising speed.</li>
+<li><strong>Space shooters, paddle duels and falling blocks</strong> &mdash; the classic arcade loop, drawn with plain canvas shapes.</li>
+<li><strong>Merge tiles, minesweeper, memory pairs, sequence pads, whack-a-mole, mazes, tower stacking, catching and lights-out</strong> &mdash; puzzles and reaction games that end when you solve them or run out of time.</li>
+</ul>
+<p>Each game is a few kilobytes of JavaScript with no images, no fonts, and no network requests, so the whole collection is smaller than a single photo. The <a href="games/arcade/">hub page</a> has a game picker with all one hundred titles, and the <a href="catalogue.html#arcade">catalogue</a> lists them in one place.</p>
+<p><strong>Saving.</strong> Arcade 100 keeps one number per game &mdash; your best score &mdash; in this browser, under keys that begin <code>arcade-best:</code>. Nothing else is stored, and nothing is sent anywhere. Clearing site data resets every best score.</p>
+<p><strong>Controls.</strong> Arrow keys or WASD, Space or a click to act, and on a phone the on-screen pad and action buttons. Every game can be played with one hand and needs no keyboard at all on touch devices.</p>
+
+
+
+<h2 id="player">How the player works</h2>
+<p>Clicking a game card on the hub opens <code>play.html?game=&lt;id&gt;</code>. That page loads the game inside a frame on this same site, so the arcade stays around it and you never lose your place in the library.</p>
+<p>The player has a small set of controls, and they work the same way for every game:</p>
+<table>
+<thead><tr><th>CONTROL</th><th>WHAT IT DOES</th></tr></thead>
+<tbody>
+<tr><td><strong>Play Game</strong></td><td>Starts the selected game inside the page. Some games begin with their own title screen after this.</td></tr>
+<tr><td><strong>Pause / Resume</strong></td><td>Stops and restarts the game clock without leaving the page. Useful when you need to step away.</td></tr>
+<tr><td><strong>Fullscreen</strong></td><td>Expands the game to fill your screen. Especially helpful on a phone held sideways.</td></tr>
+<tr><td><strong>Exit Game</strong></td><td>Unloads the game and returns you to the hub.</td></tr>
+</tbody>
+</table>
+<p>A few details worth knowing:</p>
+<ul>
+<li>Opening <code>play.html</code> without a game parameter loads <strong>Back Alley Brawl</strong> by default.</li>
+<li>Each game page is independent. Leaving a game ends that session; only saved scores and settings carry over.</li>
+<li>Games that need their own server — like a multiplayer title — are not part of the in-page player, because the arcade is a static site.</li>
+<li>If a game looks stuck after loading, use Exit Game and open it again. Refreshing the player page also resets it.</li>
+</ul>
+
+<h2 id="controls">Controls and devices</h2>
+<p>Controls differ from game to game, because each one is built for its own style of play. The in-game screens and the hub cards tell you what a specific game expects, and most games show a prompt when they load.</p>
+<p>What stays consistent across the arcade:</p>
+<ul>
+<li><strong>Keyboard and mouse.</strong> Movement is usually <em>W A S D</em> or the arrow keys, with the mouse for aiming or looking around. Space, <em>J</em>, <em>E</em>, and <em>Shift</em> are common action keys.</li>
+<li><strong>Mouse look.</strong> The first-person games (<em>Dead Signal</em> and <em>Red Frontier</em>) capture the pointer when you click into the game. Press <em>Esc</em> to release it and get your cursor back.</li>
+<li><strong>Touch controls.</strong> On phones and tablets, games that support touch show on-screen buttons — a directional pad plus action buttons. They appear on devices that report a coarse pointer; the exact layout varies by game and browser.</li>
+<li><strong>Sound.</strong> Games with audio usually have a mute toggle, often <em>M</em> or a speaker button. Browsers may block sound until you interact with the page, so press Play first.</li>
+<li><strong>Fullscreen.</strong> Landscape fullscreen gives the best result on a phone. Rotating the device can reflow the game.</li>
+</ul>
+<p>If a game ignores your keyboard, click once inside the game area to give it focus. If the mouse feels trapped, press <em>Esc</em>. If text or buttons are too small, use the browser's zoom or the player's Fullscreen button.</p>
+<div class="note"><strong>Performance.</strong> 3D games need a reasonably recent browser with WebGL and hardware acceleration enabled. If a 3D game runs slowly, close other tabs, exit fullscreen, or try a different browser. The 2D games are much lighter.</div>
+
+<h2 id="spotlight">Spotlight: Back Alley Brawl</h2>
+<p><em>Back Alley Brawl</em> is the arcade's flagship brawler and the game the player page opens by default, so it is worth spelling out in detail. Everything below is how the game itself describes it.</p>
+<p><strong>Back Alley Brawl</strong> is a side-view boxing-ring brawler with a grudge. It is underground fight night, called by a referee with a short temper. Take round one and the Back Alley belt is strapped around your waist — then defend it, fight after fight, against opponents who get meaner as your streak grows. Block, dodge, slam, or fight dirty and hope the ref is looking at the crowd. Grab the chairs lying around and swing them. Run to the ropes and jump for a flying kick or a chair smash.</p>
+
+<h3>Modes, money, and the gym</h3>
+<ul>
+<li><strong>Arena 1: Back Alley</strong> — the normal circuit, with a boss every ten rounds.</li>
+<li><strong>Arena 2: Underground Iron Pit</strong> — bigger purses ($20K per fight), half-machine brawlers, and parts you can buy as armour.</li>
+<li><strong>Create your fighter</strong> — pick a look and a fighting style before your first bout; you can change fighter later.</li>
+<li><strong>Upgrade shop</strong> — spend the cash you win on upgrades between fights.</li>
+<li><strong>The gym</strong> — train your fighter's attributes.</li>
+<li><strong>Cash, wins, streak</strong> — tracked in the header and saved in your browser, so a run continues where you left it.</li>
+</ul>
+
+<h3>How to play</h3>
+<ul>
+<li>Press <strong>Start fighting</strong> to begin, or <strong>Create your fighter</strong> first.</li>
+<li>Move around the ring to line up attacks and slip incoming ones.</li>
+<li><strong>Punch</strong> with <em>J</em>. Holding a weapon (a chair, for instance) swings that instead.</li>
+<li><strong>Block</strong> by holding <em>L</em> or <em>Shift</em>. It soaks damage but empties your stamina bar.</li>
+<li><strong>Weave</strong> with <em>Q</em> or <em>Ctrl</em> while holding a direction to slip that way: <em>S</em> ducks straight down, <em>W</em> weaves forward into their chest, <em>S+W</em> leans down and back, <em>S+A</em> slips down-left, <em>S+D</em> slips down-right; with nothing held you step back.</li>
+<li><strong>Jump</strong> at the ropes with <em>Space</em> for a flying kick — or a chair smash if you are holding a chair.</li>
+<li><strong>Grab</strong> with <em>E</em> or <em>K</em> to pick up weapons, slam an opponent, or beat down a downed fighter.</li>
+<li><strong>Uppercut</strong> with <em>U</em> to launch a fighter, catch him overhead, and hold him there. Press <em>U</em>, Grab, or Punch while holding him and you backflip with him still in the air, then slam him down hard. He drops on his own after about 2.1 seconds.</li>
+<li><strong>Bloodlust</strong> fills from brutal combos, counters, and heavy hits. When the bar is full, press <em>Y</em> for <strong>Glory Mode</strong> — faster, heavier, and every strike explodes.</li>
+<li><strong>Taunt</strong> with <em>O</em> to play to the crowd; it charges fury much faster, but your guard drops and hits land harder on you.</li>
+<li>Hits of 30 or more lock into slow motion: teeth spit and the camera punches into the face. Getting hit shows on the body — head shots snap the skull back, body shots fold him over his ribs, heavy shots spin him or send him staggering, and the crowd shouts, gasps, and flashes cameras.</li>
+<li>Swings land from any side. If nothing is in front of you, the nearest fighter takes a blind elbow. Body work bruises the stomach over time.</li>
+<li>The referee is watching. Fighting dirty in front of him has consequences.</li>
+</ul>
+
+<h3>Desktop controls</h3>
+<table><thead><tr><th>ACTION</th><th>KEYS</th></tr></thead><tbody>
+<tr><td>Move</td><td>W A S D or Arrow Keys</td></tr>
+<tr><td>Punch (or swing held weapon)</td><td>J</td></tr>
+<tr><td>Jump off the ropes</td><td>Space</td></tr>
+<tr><td>Block (hold)</td><td>L or Shift</td></tr>
+<tr><td>Weave / dodge</td><td>Q or Ctrl, with a direction</td></tr>
+<tr><td>Uppercut and hold</td><td>U</td></tr>
+<tr><td>Grab / slam</td><td>E or K</td></tr>
+<tr><td>Suplex</td><td>H</td></tr>
+<tr><td>Kick</td><td>C</td></tr>
+<tr><td>Stab</td><td>N</td></tr>
+<tr><td>Special</td><td>R</td></tr>
+<tr><td>Dirty move</td><td>G</td></tr>
+<tr><td>Hose them down</td><td>P</td></tr>
+<tr><td>Slow motion</td><td>T</td></tr>
+<tr><td>Dance</td><td>B</td></tr>
+<tr><td>Bloodlust fury (Glory Mode)</td><td>Y</td></tr>
+<tr><td>Taunt</td><td>O</td></tr>
+<tr><td>Pause</td><td>Esc</td></tr>
+<tr><td>Mute</td><td>M</td></tr>
+</tbody></table>
+<p>The game also shows a compact key bar under the ring while you play, so you do not have to memorise the list.</p>
+
+<h3>Touch controls</h3>
+<p>On phones and tablets the game swaps the keyboard for an on-screen directional pad and action buttons: <strong>Punch</strong>, <strong>Jump</strong>, <strong>Block</strong>, <strong>Grab</strong>, <strong>Upper</strong>, and the rest of the moves. The pad sits on the left and the actions on the right, and the layout adapts to the screen. Landscape fullscreen is strongly recommended.</p>
+
+<h3>Comfort settings</h3>
+<p>The <strong>Gore</strong> button in the header cycles the blood and impact effects between <em>off</em>, <em>lite</em>, and <em>full</em> — useful on slower phones as well as for players who would rather not see the heavier effects. The <strong>Sound</strong> button, or <em>M</em>, mutes everything, and <em>Esc</em> pauses.</p>
+
+<h2 id="saving">Progress and saving</h2>
+<p>The arcade has no accounts and no cloud saves. Progress is kept by the games themselves, in your browser's local storage, on the device you are using.</p>
+<p>What that means in practice:</p>
+<ul>
+<li>Best scores, unlocked chapters, chosen avatars, and sound preferences survive closing the tab and restarting the browser.</li>
+<li>Clearing your browser's site data, using private or incognito mode, or switching browser or device starts you fresh.</li>
+<li>Scores saved on a phone do not appear on a laptop, and vice versa.</li>
+<li>We cannot recover a score, because we never receive it.</li>
+</ul>
+<p>The <a href="privacy.html#browser">Privacy Policy</a> lists the exact storage keys the games use and explains what each one holds.</p>
+
+
+<h2 id="content">Content notes</h2>
+<p>The arcade is built for entertainment and is not aimed at young children. A few titles are deliberately rough, and it is fairer to say so on the door than to surprise someone mid-game:</p>
+<ul>
+<li><strong>Violence.</strong> <em>Back Alley Brawl</em>, <em>Gali Sandbox</em>, <em>Dead Signal</em>, <em>Red Frontier</em>, and <em>Skyline Slam</em> are all fighting or shooting games. Impacts are stylised and exaggerated rather than realistic, but they are still the point of the game.</li>
+<li><strong>Blood and gore.</strong> <em>Back Alley Brawl</em> has blood effects and a <strong>Gore</strong> button in its header that cycles <em>off</em>, <em>lite</em>, and <em>full</em>. Turning it off removes the heaviest effects entirely.</li>
+<li><strong>Horror.</strong> <em>The Laughing House</em> is a jump-scare escape game with a grinning antagonist. <em>Dead Signal</em> is a zombie shooter with a tense, dark tone.</li>
+<li><strong>Crime themes.</strong> <em>Neon Vice</em> is built around driving, dealing, and outrunning the police in a fictional neon city. <em>Red Frontier</em> is a western revenge story.</li>
+<li><strong>Hunting.</strong> <em>Primal Valley</em>, <em>Primeval Isle</em>, and <em>Ascend</em> include hunting animals for resources, as survival games usually do.</li>
+<li><strong>Flashing and sound.</strong> Some effects flash and some games are loud. Take a break if you feel unwell, and mute with the in-game control if the sound is a problem.</li>
+</ul>
+<p>None of this is a substitute for your own judgement, or for a parent or guardian's. If you are setting up the arcade for a younger player, the Gore toggle and the volume are the two settings worth knowing about.</p>
+
+<h2 id="credits">Credits and licences</h2>
+<p>The games and the RED ARK GAMES branding are made by RED ARK GAMES. The site itself is hand-written HTML, CSS, and JavaScript.</p>
+<p>Parts of the arcade are built on open-source work, and those projects deserve the credit:</p>
+<ul>
+<li><strong>three.js</strong> — a WebGL 3D library, used by <em>Neon Vice</em>, served from unpkg. Released under the MIT licence.</li>
+<li><strong>cannon-es</strong> — a 3D physics engine, used alongside three.js in <em>Neon Vice</em>, served from unpkg. Released under the MIT licence.</li>
+<li><strong>Bungee</strong> and <strong>Barlow Condensed</strong> — the display and body typefaces, served by Google Fonts. Both are released under the SIL Open Font License.</li>
+</ul>
+<p>References to those projects do not imply that their authors endorse this site. Their licence terms apply to their code, not to the games built with it.</p>
+
+<h2 id="faq">Questions</h2>
+<div class="faq">
+<h3>Is everything free?</h3>
+<p>Yes. There is no paid tier, no download, no subscription, and no in-game purchase. The games are free to play in the browser.</p>
+<h3>Do I need an account?</h3>
+<p>No. There is no sign-up, no login, and no profile. Nothing on the site asks for your name, email address, or a password.</p>
+<h3>Where are my scores saved?</h3>
+<p>In your browser's local storage, on the device you are playing on. See <a href="#saving">Progress and saving</a> above. Clearing site data erases them, and they do not travel between devices.</p>
+<h3>Does it work on a phone?</h3>
+<p>Yes, for games with touch support. Use landscape and the Fullscreen button. The 3D titles are the most demanding; on an older phone they may run slowly or not at all.</p>
+<h3>Can I play offline?</h3>
+<p>Not reliably. The site and its games are loaded from the web each time, and the 3D game fetches its libraries from a CDN. Once a page is cached it may keep working for a while, but there is no offline mode.</p>
+<h3>Why did a game ask to capture my mouse?</h3>
+<p>The first-person games use pointer lock so the camera follows your mouse without the cursor escaping the window. Press <em>Esc</em> at any time to release it. Nothing is recorded or sent anywhere.</p>
+<h3>Are there ads?</h3>
+<p>Not at the moment. If advertising is introduced, the <a href="privacy.html">Privacy Policy</a> will describe what it involves before it applies to you, and the <a href="terms.html">Terms of Service</a> already cover it.</p>
+<h3>A game is broken, or I have an idea.</h3>
+<p>Use the <a href="contact.html">contact page</a>. Say which game, which browser and device, and what happened — that is usually enough to reproduce it.</p>
+<h3>Can I use these games on my own site?</h3>
+<p>No. The games and branding belong to RED ARK GAMES and are not offered for reuse. Ask through the contact page if you have a specific request.</p>
+</div>
+
+<h2 id="legal">Terms, privacy, and the glossary</h2>
+<p>Three documents sit behind the arcade, and each one has a job:</p>
+<ul>
+<li>The <a href="terms.html"><strong>Terms of Service</strong></a> set out the rules for using the site — acceptable use, ownership of the games, availability, and liability.</li>
+<li>The <a href="privacy.html"><strong>Privacy Policy</strong></a> explains what happens to data. It is straightforward in substance and thorough in detail: no accounts, no analytics, no advertising at present, and game progress stored only on your own device.</li>
+<li>The <a href="glossary.html"><strong>glossary</strong></a> defines the technical words those documents use, from <em>localStorage</em> to <em>CDN</em>, and lists every game with a one-line definition.</li>
+</ul>
+<p>Read them in any order. If something in them is unclear, the <a href="contact.html">contact page</a> is the place to ask.</p>
+</main>
+<footer class="site-footer">
+<span>&copy; 2026 RED ARK GAMES</span>
+<a href="about.html">About</a>
+<a href="catalogue.html">Catalogue</a>
+<a href="terms.html">Terms</a>
+<a href="privacy.html">Privacy</a>
+<a href="glossary.html">Glossary</a>
+<a href="contact.html">Contact</a>
+</footer>
+</body></html>
+

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RED FRONTIER — A Tale of the Old West</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23140d08'/%3E%3Cpath d='M16 5l3.3 7.2 7.7.8-5.8 5.3 1.6 7.7L16 22.2 9.2 26l1.6-7.7L5 13l7.7-.8z' fill='%23e0b070'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+<script src="../../pause-bridge.js"></script>
+</head>
+<body>
+<div id="app">
+  <canvas id="viewport"></canvas>
+
+  <!-- ===== In-game HUD ===== -->
+  <div id="hud" class="hidden">
+    <div class="vignette"></div>
+    <div class="grain"></div>
+
+    <div id="compass">
+      <div class="compass-window">
+        <div id="compass-strip"></div>
+      </div>
+      <div class="compass-needle"></div>
+      <div id="compass-dist"></div>
+    </div>
+
+    <div id="quest">
+      <div class="quest-kicker">CURRENT OBJECTIVE</div>
+      <div class="quest-title" id="quest-title">—</div>
+      <div class="quest-obj" id="quest-obj">—</div>
+    </div>
+
+    <div id="cores">
+      <div class="core" id="core-health">
+        <svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="18"/><circle class="fill" cx="22" cy="22" r="18"/></svg>
+        <span class="core-icon">✚</span>
+      </div>
+      <div class="core" id="core-stamina">
+        <svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="18"/><circle class="fill" cx="22" cy="22" r="18"/></svg>
+        <span class="core-icon">⚡</span>
+      </div>
+      <div class="core" id="core-deadeye">
+        <svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="18"/><circle class="fill" cx="22" cy="22" r="18"/></svg>
+        <span class="core-icon">✦</span>
+      </div>
+      <div id="money"><span class="m-sign">$</span><span id="money-val">12.40</span></div>
+    </div>
+
+    <div id="weapon-hud">
+      <div id="weapon-name">CATTLEMAN REVOLVER</div>
+      <div id="ammo-row"><span id="ammo-mag">6</span><span class="ammo-sep">/</span><span id="ammo-res">48</span></div>
+      <div id="ammo-pips"></div>
+    </div>
+
+    <div id="crosshair"><div class="ch-dot"></div><i class="ch ch-t"></i><i class="ch ch-b"></i><i class="ch ch-l"></i><i class="ch ch-r"></i></div>
+
+    <div id="hint" class="hidden"><b>E</b><span id="hint-text">Mount</span></div>
+    <div id="interact-hint" class="hidden"><b>E</b><span id="interact-text"></span></div>
+
+    <div id="toast-stack"></div>
+
+    <div id="territory" class="hidden">
+      <span class="terr-dot"></span><span id="terr-name">—</span>
+      <span class="terr-heat" id="terr-heat"></span>
+    </div>
+
+    <div id="subtitle" class="hidden">
+      <div class="sub-speaker" id="sub-speaker">COLE</div>
+      <div class="sub-line" id="sub-line">...</div>
+      <div class="sub-next">[E] continue</div>
+    </div>
+
+    <div id="dead-eye-overlay"></div>
+    <div id="damage-flash"></div>
+    <div id="letterbox-top" class="letterbox"></div>
+    <div id="letterbox-bottom" class="letterbox"></div>
+    <div id="chapter-card" class="hidden"><span id="chapter-kicker"></span><span id="chapter-title"></span></div>
+    <div id="fps"></div>
+  </div>
+
+  <!-- ===== Start screen ===== -->
+  <div id="menu">
+    <div class="menu-bg"></div>
+    <div class="menu-inner">
+      <div class="brand">
+        <div class="brand-kicker">A TALE OF THE OLD WEST</div>
+        <h1>RED<span>FRONTIER</span></h1>
+        <div class="brand-sub">Cole Ryker rides home with the Merrick Gang on his trail.</div>
+      </div>
+      <div class="menu-actions">
+        <button id="btn-start" class="btn primary">RIDE OUT</button>
+        <button id="btn-controls" class="btn">CONTROLS</button>
+      </div>
+      <div id="controls-panel" class="hidden">
+        <div class="ctrl-grid">
+          <div><kbd>W A S D</kbd><span>Move</span></div>
+          <div><kbd>MOUSE</kbd><span>Look</span></div>
+          <div><kbd>SHIFT</kbd><span>Sprint</span></div>
+          <div><kbd>SPACE</kbd><span>Jump</span></div>
+          <div><kbd>LMB</kbd><span>Fire</span></div>
+          <div><kbd>RMB</kbd><span>Aim · drag to turn</span></div>
+          <div><kbd>R</kbd><span>Reload</span></div>
+          <div><kbd>1 2 3</kbd><span>Weapons</span></div>
+          <div><kbd>C</kbd><span>Crouch</span></div>
+          <div><kbd>Q</kbd><span>Dead Eye (whilst aiming)</span></div>
+          <div><kbd>E</kbd><span>Interact / Talk</span></div>
+          <div><kbd>H</kbd><span>Mount / Whistle horse</span></div>
+          <div><kbd>I</kbd><span>Satchel / Inventory</span></div>
+          <div><kbd>J</kbd><span>Job board / contract</span></div>
+          <div><kbd>G</kbd><span>Your gang</span></div>
+          <div><kbd>M</kbd><span>County map</span></div>
+          <div><kbd>O</kbd><span>Outfits</span></div>
+          <div><kbd>ESC</kbd><span>Pause</span></div>
+        </div>
+        <p class="ctrl-note">Tip: hold <b>RMB</b> to steady your aim and hold <b>Q</b> while aiming to slow time and steady your hand. Mount your horse with <b>H</b> and ride hard with <b>SHIFT</b>. If the mouse will not lock, hold <b>RMB</b> and drag to turn.</p>
+      </div>
+      <div class="menu-foot">Best played with a mouse and headphones. Click the game to capture the mouse.</div>
+    </div>
+  </div>
+
+  <!-- ===== Pause ===== -->
+  <div id="pause" class="hidden">
+    <div class="pause-inner">
+      <h2>PAUSED</h2>
+      <button id="btn-resume" class="btn primary">RESUME</button>
+      <button id="btn-restart" class="btn">RESTART FROM CAMP</button>
+    </div>
+  </div>
+
+  <!-- ===== Death ===== -->
+  <div id="death" class="hidden">
+    <div class="death-inner">
+      <h2>YOU DIED</h2>
+      <p id="death-sub">The frontier takes another.</p>
+      <button id="btn-respawn" class="btn primary">WAKE AT CAMP</button>
+    </div>
+  </div>
+
+  <!-- ===== Ending ===== -->
+  <div id="ending" class="hidden">
+    <div class="ending-inner">
+      <div class="brand-kicker">THE END</div>
+      <h2>RED FRONTIER</h2>
+      <p id="ending-text">The Merrick Gang is dust. Dry Gulch sleeps easy tonight.</p>
+      <div id="ending-stats"></div>
+      <button id="btn-again" class="btn primary">RIDE AGAIN</button>
+    </div>
+  </div>
+
+
+  <!-- ===== Satchel / inventory ===== -->
+  <div id="inventory" class="sheet hidden">
+    <div class="sheet-card">
+      <header class="sheet-head">
+        <div>
+          <div class="sheet-kicker">COLE'S SATCHEL</div>
+          <h2>INVENTORY</h2>
+        </div>
+        <div class="sheet-cash" id="inv-money">$0.00</div>
+      </header>
+      <div id="inv-grid" class="inv-grid"></div>
+      <div id="inv-ammo" class="inv-ammo"></div>
+      <footer class="sheet-foot">
+        <span id="inv-cap">0 / 12 slots</span>
+        <span class="sheet-note">USE takes an item · SELL trades it for cash</span>
+        <button id="btn-inv-close" class="btn">CLOSE <kbd>I</kbd></button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===== Gang ===== -->
+  <div id="gang" class="sheet hidden">
+    <div class="sheet-card gang-card">
+      <header class="sheet-head">
+        <div>
+          <div class="sheet-kicker" id="gang-kicker">THE OLD WEST</div>
+          <h2 id="gang-title">YOUR GANG</h2>
+        </div>
+        <div class="sheet-cash" id="gang-cash">$0.00</div>
+      </header>
+      <div id="gang-body"></div>
+      <footer class="sheet-foot">
+        <span id="gang-foot"></span>
+        <button id="btn-gang-close" class="btn">CLOSE <kbd>G</kbd></button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===== Map ===== -->
+  <div id="map-sheet" class="sheet hidden">
+    <div class="sheet-card map-card">
+      <header class="sheet-head">
+        <div>
+          <div class="sheet-kicker">THE COUNTY</div>
+          <h2>MAP</h2>
+        </div>
+        <div class="sheet-cash" id="map-where">—</div>
+      </header>
+      <div class="map-wrap"><canvas id="map-canvas" width="680" height="680"></canvas></div>
+      <div class="map-legend">
+        <span><i class="lg town"></i>Towns</span>
+        <span><i class="lg hunt"></i>Hunting grounds</span>
+        <span><i class="lg house"></i>House for sale</span>
+        <span><i class="lg owned"></i>Your property</span>
+        <span><i class="lg you"></i>You</span>
+        <span><i class="lg job"></i>Job board</span>
+        <span><i class="lg story"></i>Objective</span>
+      </div>
+      <footer class="sheet-foot">
+        <span class="sheet-note">Horseback is the fastest way across the county. Press H to mount.</span>
+        <button id="btn-map-close" class="btn">CLOSE <kbd>M</kbd></button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===== Jobs ===== -->
+  <div id="jobs" class="sheet hidden">
+    <div class="sheet-card">
+      <header class="sheet-head">
+        <div>
+          <div class="sheet-kicker">WORK FOR COIN</div>
+          <h2 id="jobs-title">JOB BOARD</h2>
+        </div>
+        <div class="sheet-cash" id="jobs-cash">$0.00</div>
+      </header>
+      <div id="jobs-body" class="jobs-list"></div>
+      <footer class="sheet-foot">
+        <span class="sheet-note">Take one contract at a time. Pay is on completion.</span>
+        <button id="btn-jobs-close" class="btn">CLOSE <kbd>J</kbd></button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===== Wardrobe ===== -->
+  <div id="wardrobe" class="sheet hidden">
+    <div class="sheet-card">
+      <header class="sheet-head">
+        <div>
+          <div class="sheet-kicker" id="wardrobe-kicker">ON THE TRAIL</div>
+          <h2>OUTFITS</h2>
+        </div>
+        <div class="sheet-cash" id="wardrobe-money">$0.00</div>
+      </header>
+      <div id="wardrobe-grid" class="inv-grid"></div>
+      <footer class="sheet-foot">
+        <span class="sheet-note">Buy new clothes in a tailor's shop or change at a house you own.</span>
+        <button id="btn-wardrobe-close" class="btn">CLOSE <kbd>O</kbd></button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="boot-error" class="hidden"></div>
+  <div id="loading"><div class="load-title">RED FRONTIER</div><div class="load-bar"><i></i></div><div class="load-sub">saddling up…</div></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

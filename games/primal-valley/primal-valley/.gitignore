@@ -1,0 +1,10 @@
+node_modules/
+.env
+*.log
+.agent_tmp/
+
+# packaged builds
+*.zip
+
+# play-test captures
+play/

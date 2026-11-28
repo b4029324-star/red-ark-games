@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0d14">
+<meta name="description" content="Privacy Policy for RED ARK GAMES: what the arcade stores in your browser, what Cloudflare and the font and library providers see, what we do not collect, and the rights you have over your data.">
+<script>
+/* Short-RAM devices skip the web fonts (and their connections) and fall back to
+   the local stack in the stylesheet; everything else loads them as before. */
+(function () {
+  var ram = navigator.deviceMemory, net = navigator.connection;
+  var light = (typeof ram === "number" && ram <= 2) || (net && net.saveData) ||
+              window.matchMedia("(prefers-reduced-data: reduce)").matches;
+  if (light) { document.documentElement.setAttribute("data-lowram", ""); return; }
+  document.write('<link rel="preconnect" href="https://fonts.googleapis.com">' +
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap">');
+})();
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap"></noscript>
+<style>
+:root{--bg:#0f0d14;--panel:#191622;--line:#2d2839;--ink:#efe8dc;--muted:#a199ae;--accent:#ffb02e;--hot:#ff4d5e;--display:"Bungee",Impact,"Arial Black",sans-serif;--body:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 18px/1.6 var(--body);padding:24px 16px 32px}
+main{max-width:900px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:28px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.2}
+h1{font-size:clamp(26px,6vw,40px);margin:8px 0 0}
+h2{font-size:clamp(20px,3.4vw,26px);margin:38px 0 12px;padding-top:6px}
+h3{font-size:17px;color:var(--accent);margin:22px 0 6px}
+p,li,td,dd{color:#d1cbd7}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:#221d2e;border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:#ffd98a}
+.eyebrow{color:var(--hot);font:400 11px var(--display);letter-spacing:2px;text-transform:uppercase}
+.updated{color:var(--muted);font-size:15px}
+.back{display:inline-block;background:var(--accent);color:#1b1306;text-decoration:none;padding:10px 16px;border-radius:4px;font:400 13px var(--display)}
+.back:hover{filter:brightness(1.1)}
+table{width:100%;border-collapse:collapse;margin:14px 0}
+th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}
+th{color:var(--accent);font-family:var(--display);font-size:12px;font-weight:400;letter-spacing:.5px}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:16px 20px;margin:22px 0}
+.toc ol{margin:8px 0 0;padding-left:22px;columns:2;column-gap:28px}
+.toc li{margin:4px 0}
+.note{border-left:3px solid var(--accent);background:#1d1926;padding:12px 16px;margin:16px 0;border-radius:0 4px 4px 0}
+.summary{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 20px;margin:18px 0}
+.summary li{margin:8px 0}
+.site-footer{max-width:900px;margin:30px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:var(--panel);display:flex;justify-content:center;align-items:center;gap:8px 18px;flex-wrap:wrap;color:var(--muted);font:600 13px/1.3 var(--body)}
+.site-footer a{color:var(--accent);text-decoration:none}.site-footer a:hover{text-decoration:underline;color:var(--ink)}
+@media(max-width:600px){body{font-size:16px;padding:18px 12px 26px}.toc ol{columns:1}th,td{font-size:14px;padding:8px 7px}}
+</style>
+<title>Home - Google Classroom</title>
+<meta name="description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Google Classroom">
+<meta property="og:title" content="Home - Google Classroom">
+<meta property="og:description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
+<script src="cloak.js"></script></head><body><main>
+<header><div><div class="eyebrow">RED ARK GAMES</div><h1>PRIVACY POLICY</h1></div><a class="back" href="index.html">BACK TO GAME</a></header>
+<p class="updated">Last updated: November 28, 2026</p>
+
+<p>This policy explains what happens to information when you use <strong>RED ARK GAMES</strong> — the arcade at this domain, its fifteen full games, the 100-game Arcade 100 collection, the player page, and the pages around them. It is written to be read, not skimmed past: it names the specific storage keys the games use, the outside services the pages contact, and what is done with an email if you send one.</p>
+<p>If you only remember one thing: <strong>the arcade has no accounts, no analytics, and no advertising, and it does not send your game progress anywhere.</strong> Your scores stay in your own browser.</p>
+
+<div class="toc" aria-label="Contents">
+<div class="eyebrow">CONTENTS</div>
+<ol>
+<li><a href="#who">Who we are and what this covers</a></li>
+<li><a href="#short">The short version</a></li>
+<li><a href="#none">What we do not collect</a></li>
+<li><a href="#browser">What is stored in your browser</a></li>
+<li><a href="#host">What our host can see</a></li>
+<li><a href="#cookies">Cookies</a></li>
+<li><a href="#third">Third-party services</a></li>
+<li><a href="#ads">Advertising</a></li>
+<li><a href="#analytics">Analytics and tracking</a></li>
+<li><a href="#email">Email and the contact page</a></li>
+<li><a href="#bases">Legal bases</a></li>
+<li><a href="#rights">Your rights</a></li>
+<li><a href="#dnt">Do Not Track and opt-out signals</a></li>
+<li><a href="#children">Children</a></li>
+<li><a href="#transfers">International transfers</a></li>
+<li><a href="#security">Security</a></li>
+<li><a href="#retention">How long information is kept</a></li>
+<li><a href="#changes">Changes to this policy</a></li>
+<li><a href="#contact">Contact</a></li>
+</ol>
+</div>
+
+<h2 id="who">1. Who we are and what this covers</h2>
+<p>RED ARK GAMES is an independent browser game arcade. For the purposes of data protection law, RED ARK GAMES is the controller of the limited personal data described here — meaning it decides why and how that data is handled. Where this policy says "we", it means RED ARK GAMES.</p>
+<p>This policy covers:</p>
+<ul>
+<li>The hub pages that list the games.</li>
+<li>The player page that runs a game inside the site.</li>
+<li>All fifteen full games, including the 3D titles that load their libraries from a CDN, plus the one hundred Arcade 100 games, which load no libraries at all.</li>
+<li>The About, Terms, Glossary, and Contact pages.</li>
+</ul>
+<p>It does not cover other websites you reach by following a link, or the services of other companies, even where a game or page links to them. Those services have their own policies.</p>
+<p>Because the arcade is a static site with no login, there is no "account" to delete and no profile to download. The data that exists is either in your browser or in the short-lived request logs of the hosting provider.</p>
+
+<h2 id="short">2. The short version</h2>
+<ul class="summary">
+<li><strong>No accounts.</strong> Nothing asks for your name, email, password, phone number, or date of birth.</li>
+<li><strong>No analytics.</strong> No Google Analytics, no tracking pixels, no session recording, no heat maps, no fingerprinting scripts.</li>
+<li><strong>No advertising.</strong> No ad network is loaded on any page today.</li>
+<li><strong>No selling or sharing.</strong> There is no data to sell and no one to sell it to.</li>
+<li><strong>Progress stays local.</strong> Scores, unlocks, and settings live in your browser's local storage and never reach a server of ours.</li>
+<li><strong>Two outside providers.</strong> Pages load fonts from Google Fonts, and one 3D game loads two open-source JavaScript libraries from unpkg. Both see your IP address, as any web request does.</li>
+<li><strong>You are in control.</strong> Clearing site data erases everything the arcade has stored on your device, immediately and completely.</li>
+</ul>
+
+<h2 id="none">3. What we do not collect</h2>
+<p>It is easier to list what does not happen, because most of it never does:</p>
+<ul>
+<li>We do not create user accounts or profiles.</li>
+<li>We do not collect names, email addresses, postal addresses, or phone numbers through the site.</li>
+<li>We do not process payments or store card details. Nothing on the site costs money.</li>
+<li>We do not run analytics, attribution, or A/B testing scripts.</li>
+<li>We do not use advertising cookies, pixels, or identifiers.</li>
+<li>We do not record gameplay, keystrokes, mouse movement, or sessions.</li>
+<li>We do not read your clipboard, contacts, camera, microphone, or files.</li>
+<li>We do not ask for your location. The site does not request geolocation permission.</li>
+<li>We do not sell, rent, trade, or share personal data with data brokers.</li>
+<li>We do not build cross-site profiles, and there is no visitor account or login that could tie play activity to a person. The only sign-in anywhere on the Site is the studio's own operator panel, described in section 7.</li>
+</ul>
+<p>One exception is worth stating plainly: the games store your scores and settings <em>in your browser</em>. That is storage on your device, not collection by us — we never see it. Section 4 lists exactly what is stored.</p>
+
+<h2 id="browser">4. What is stored in your browser</h2>
+<p>The games use the browser's <strong>localStorage</strong> — a small key/value store tied to this site's origin. It survives closing the tab and restarting the browser, and it is readable only by pages on this same site. It is not a cookie, it is not sent with web requests, and it does not expire on its own.</p>
+<table>
+<thead><tr><th>KEY</th><th>WHAT IT HOLDS</th></tr></thead>
+<tbody>
+<tr><td><code>bab-best</code></td><td>Your best score in <em>Back Alley Brawl</em>.</td></tr>
+<tr><td><code>bab-avatar</code></td><td>The avatar you picked in <em>Back Alley Brawl</em>.</td></tr>
+<tr><td><code>bab-save</code></td><td>Your <em>Back Alley Brawl</em> progression: cash, wins, streak, upgrades, unlocked fighters, and chosen fighter.</td></tr>
+<tr><td><code>deadsignal.best</code></td><td>Your best result in <em>Dead Signal</em>.</td></tr>
+<tr><td><code>deadsignal.chapters</code></td><td>Which chapters you have unlocked in <em>Dead Signal</em>.</td></tr>
+<tr><td><code>hogjog-best</code></td><td>Your best distance in <em>Hog Jog</em>.</td></tr>
+<tr><td><code>hogjog-muted</code></td><td>Whether <em>Hog Jog</em> sound is muted.</td></tr>
+<tr><td><code>burgerrush-best</code></td><td>Your best result in <em>Burger Rush</em>.</td></tr>
+<tr><td><code>burgerrush-muted</code></td><td>Whether <em>Burger Rush</em> sound is muted.</td></tr>
+<tr><td><code>brickstorm-best</code></td><td>Your best score in <em>Brick Storm</em>.</td></tr>
+<tr><td><code>brickstorm-muted</code></td><td>Whether <em>Brick Storm</em> sound is muted.</td></tr>
+<tr><td><code>arcade-best:&lt;game&gt;</code></td><td>Your best score in one Arcade 100 game. There is one key per game played, for example <code>arcade-best:wall-breaker</code>; a game you have never finished stores nothing.</td></tr>
+<tr><td><code>redArkGames_customGames_v1</code></td><td>Games added to the hub through the operator panel on this device.</td></tr>
+<tr><td><code>redArkGames_customAds_v1</code></td><td>Featured cards added through the operator panel on this device. Used only while the site runs without a database.</td></tr>
+<tr><td><code>redark.session.v1</code></td><td>The operator's sign-in token for the Admin panel. It exists only in the browser where the studio signed in; visitors never have one, and signing out removes it.</td></tr>
+</tbody>
+</table>
+<p>Notes on that table:</p>
+<ul>
+<li>The values are scores, flags, and short settings. None of them identify a person, and none contain an email address, a name, or a location.</li>
+<li>Storage is per browser and per device. A score on a phone is invisible to the same game on a laptop.</li>
+<li>Private or incognito windows usually discard this storage when the window closes.</li>
+<li>To erase it, open your browser's site settings for this domain and clear site data, or clear cookies and site data for all sites. The arcade will simply start fresh.</li>
+<li>Because the scores and settings never leave your device, we cannot read them, back them up, restore them, or delete them for you.</li>
+<li>One entry is different: <code>redark.session.v1</code> holds the studio's own sign-in token, and the browser sends it to our database provider (section 7) with each change the studio makes in the Admin panel. It is not a visitor cookie and it is not used for anyone but the operator.</li>
+</ul>
+<p>No other storage is used: no IndexedDB database, no service worker cache holding personal data, no cookies set by our own code.</p>
+
+<h2 id="host">5. What our host can see</h2>
+<p>The site is served by <strong>Cloudflare</strong>, a content delivery and security network. Like any web host, Cloudflare processes the technical request needed to deliver a page:</p>
+<ul>
+<li>The IP address your request comes from.</li>
+<li>The page or file requested, and the time of the request.</li>
+<li>Your browser's user-agent string, and the referring page if your browser sends one.</li>
+<li>Basic connection and security metadata (for example, TLS details and bot-protection signals).</li>
+</ul>
+<p>This is standard for web hosting. It is used to deliver content, keep the service available, and block abuse such as denial-of-service traffic. Cloudflare acts as a processor for this delivery, and its own privacy policy governs how it handles request data, including retention periods. We do not receive a visitor-level analytics dashboard from Cloudflare, and we do not attempt to identify individuals from logs.</p>
+<p>If you use the site from behind a proxy, VPN, or corporate network, the address Cloudflare sees is that network's, not necessarily yours.</p>
+
+<h2 id="cookies">6. Cookies</h2>
+<p>The arcade's own code does not set cookies. There is no consent banner because there is nothing to consent to: no advertising cookies, no analytics cookies, no preference cookies, and no login cookie.</p>
+<p>Two qualifications, stated honestly:</p>
+<ul>
+<li><strong>Hosting security.</strong> Cloudflare's bot and security features may set a short-lived cookie (for example <code>__cf_bm</code>) when it needs to distinguish a real browser from automated traffic. These are set by Cloudflare, not by us, are used for security, and we neither read them nor use them to profile you.</li>
+<li><strong>Third-party requests.</strong> When a page loads a font file or a JavaScript library from another domain, that provider may set its own cookies or receive technical request data under its own policy. Section 7 covers who those providers are.</li>
+</ul>
+<p>You can block or delete cookies in your browser without breaking the arcade. Blocking local storage, however, will stop scores and settings from being saved.</p>
+
+<h2 id="third">7. Third-party services</h2>
+<p>The site deliberately keeps outside requests to a minimum. These are all of them:</p>
+<table>
+<thead><tr><th>SERVICE</th><th>WHERE IT IS USED</th><th>WHAT IT RECEIVES</th></tr></thead>
+<tbody>
+<tr><td><strong>Cloudflare</strong><br>hosting and CDN</td><td>Every page and file</td><td>The request data described in section 5: IP address, requested URL, time, user-agent, security metadata.</td></tr>
+<tr><td><strong>Google Fonts</strong><br>fonts.googleapis.com, fonts.gstatic.com</td><td>Every page, for the Bungee and Barlow Condensed typefaces</td><td>Your IP address and browser details, as part of the font request. Google's privacy policy applies.</td></tr>
+<tr><td><strong>unpkg</strong><br>unpkg.com</td><td>Only <em>Neon Vice</em></td><td>The request for the three.js and cannon-es library files, including IP address and user-agent.</td></tr>
+<tr><td><strong>Supabase</strong><br>supabase.co</td><td>Every page, to read the published game and featured-card list; the Admin panel, to write to it</td><td>The request itself (IP address, user-agent, the query) and, for the operator only, the sign-in email and password. No visitor account exists, so visitors send no personal data beyond the request.</td></tr>
+</tbody>
+</table>
+<p>Apart from the seven embedded games described next, nothing else is embedded. There are no social media widgets, no embedded videos, no comment systems, no chat widgets, no error-reporting SDKs, and no third-party fonts beyond Google Fonts. Following an outbound link (for example to a documentation page or to the contact email) takes you to another service, which then applies its own policy.</p>
+<h3 id="embeds">Games embedded from other studios</h3>
+<p>Seven games by other studios have a free official browser version that can be played inside <a href="official.html">our official-games player</a>, which loads each one in an embedded frame directly from the studio's own site: Minecraft Classic (classic.minecraft.net), Slither.io (slither.io), Diep.io (diep.io), Shell Shockers (shellshock.io), Surviv.io (surviv.io), Skribbl.io (skribbl.io) and Venge.io (venge.io). Six of them also appear in the <a href="catalogue.html">catalogue</a>; Venge.io is offered only in the player.</p>
+<p>While one of those is open, that studio's site &mdash; not ours &mdash; receives your IP address and browser details, and may set cookies, local storage or advertising identifiers in your browser. Its own privacy policy and terms apply to that session, and we neither receive nor store any of it. Closing the player ends our part; only that site's own cookies remain, and you can clear those at any time in your browser settings. The other one hundred and ninety-four catalogue entries are text only: opening their catalogue entries or cards sends no request of any kind to their studios' servers.</p>
+<p>If you would rather not contact those providers at all, a content blocker that blocks third-party requests will still leave the arcade playable — the fonts fall back to system typefaces, and only <em>Neon Vice</em> depends on its CDN libraries.</p>
+
+<p>To keep the site usable on small devices, the player reads the memory figure your browser reports and the "data saver" flag, and waits for a tap before loading a game on a low-memory device. Those values are read inside your browser, are never sent to us, and are not stored.</p>
+
+<h3 id="library">The game library and the operator account</h3>
+<p>Games and featured cards that the studio adds through the Admin panel are stored in a <strong>Supabase</strong> database (Postgres, hosted by Supabase Inc.), so that they appear for every visitor on every device instead of only in the browser that added them. This is the one part of the Site that keeps information on a server.</p>
+<ul>
+<li><strong>Reading is public and anonymous.</strong> Every visitor's browser asks Supabase for the current list of games and featured cards. The key used for that request is public by design and can only read; it cannot add, change, or delete anything.</li>
+<li><strong>Writing needs the studio's account.</strong> The Admin panel signs in with an email address and password that only RED ARK GAMES holds. Supabase stores that email address and a salted password hash, never the password itself. There is no sign-up: accounts cannot be created from the Site.</li>
+<li><strong>What the database holds:</strong> for each game, its name, link, short description, and a two- or three-letter card mark; for each featured card, its title, message, and optional link. No visitor data, scores, or IP addresses are written to it.</li>
+<li><strong>Deletion.</strong> Removing a game or card in the Admin panel deletes the row immediately; nothing is kept in a backup we can read. The operator account is kept until the studio deletes it.</li>
+<li><strong>Processor.</strong> Supabase acts as our processor for this data and is bound by its own data processing terms. The project's region is chosen when the project is created, and the choice is stated in the studio's own records; if you need the exact region for a data-protection question, ask us using section 19.</li>
+<li><strong>No database, no problem.</strong> If the database is unreachable, the built-in games still load and play. Only studio-added games and cards are missing while it is down.</li>
+</ul>
+<p>Because the operator account is the only account in the system, the rights in section 12 apply to it in the ordinary way: the studio can export or delete it at any time.</p>
+
+<h2 id="ads">8. Advertising</h2>
+<p><strong>There is no advertising on the site today.</strong> No ad network script is loaded, no ad slot is filled, and no advertising identifier is created.</p>
+<p>The site is built so that advertising could be added later, and the hub already has a "featured card" feature for the operator, stored in the library described in section 7. If third-party advertising is introduced, this is what would change, and it would be described here before it applied to you:</p>
+<ul>
+<li><strong>Ad cookies and identifiers.</strong> Ad networks such as Google AdSense use cookies and similar technologies to select ads and measure them.</li>
+<li><strong>Personalised versus non-personalised ads.</strong> Personalised ads use your activity across sites; non-personalised ads use only the context of the page.</li>
+<li><strong>Consent.</strong> In the European Economic Area, the United Kingdom, and Switzerland, consent would be requested before any personalised advertising cookie was set, and refusing it would not block the games.</li>
+<li><strong>Your controls.</strong> Google lets you manage ad personalisation at <a href="https://adssettings.google.com/" rel="noopener">adssettings.google.com</a>, and your browser's cookie settings apply as usual.</li>
+<li><strong>Children.</strong> The site is not directed at children under 13, and advertising would not be configured to target them.</li>
+</ul>
+<p>Until that text appears here, you can rely on there being no advertising on the site.</p>
+
+<h2 id="analytics">9. Analytics and tracking</h2>
+<p>There is no analytics of any kind. Specifically, the pages do not load:</p>
+<ul>
+<li>Google Analytics, Tag Manager, or Firebase.</li>
+<li>Plausible, Fathom, Umami, Matomo, or any other analytics package.</li>
+<li>Session recorders or heat-map tools such as Hotjar or Clarity.</li>
+<li>Advertising pixels, conversion tags, or remarketing tags.</li>
+<li>Social plug-ins or share trackers.</li>
+<li>Fingerprinting or device-graphing scripts.</li>
+</ul>
+<p>Because there is no measurement, there are no "aggregated statistics" to opt out of, and no reports about individual visitors exist anywhere. If measurement is ever added, it will be described here, and it will be privacy-respecting and disclosed before it runs.</p>
+
+<h2 id="email">10. Email and the contact page</h2>
+<p>The contact page lists an email address. Using it is optional, and it is the only channel through which you can send us personal data.</p>
+<ul>
+<li><strong>What you send.</strong> Your email address, whatever you write, and any attachments you add. Please do not send passwords, payment details, identity documents, or other sensitive information.</li>
+<li><strong>Where it goes.</strong> To our email provider, which stores the message so it can be read and answered. That provider processes the mail under its own terms.</li>
+<li><strong>What it is used for.</strong> Reading and answering your message — a bug report, a question about a game, a privacy request, or a licensing enquiry. Nothing else. You will not be added to a mailing list, because there is no mailing list.</li>
+<li><strong>How long it is kept.</strong> Normally until the matter is resolved and for a reasonable period afterwards in case of follow-up, and no longer than 24 months unless a legal obligation requires otherwise.</li>
+<li><strong>Sharing.</strong> Not shared, sold, or published. An excerpt might be quoted in a private reply to you, never publicly with your address attached.</li>
+</ul>
+<p>If you would prefer not to email, most questions about the arcade are answered on the <a href="about.html">About page</a> or in the <a href="glossary.html">glossary</a>.</p>
+
+<h2 id="bases">11. Legal bases</h2>
+<p>Where the GDPR or UK GDPR applies, each processing activity needs a legal basis. They are:</p>
+<table>
+<thead><tr><th>ACTIVITY</th><th>DATA</th><th>LEGAL BASIS</th></tr></thead>
+<tbody>
+<tr><td>Serving the site and keeping it available</td><td>Request data processed by the host (IP address, URL, user-agent)</td><td>Legitimate interests — delivering the service securely and preventing abuse</td></tr>
+<tr><td>Answering an email you send</td><td>Your address and message</td><td>Legitimate interests, or consent where your message asks for something that requires it</td></tr>
+<tr><td>Meeting legal obligations</td><td>Only what a specific law requires</td><td>Legal obligation</td></tr>
+<tr><td>Storing scores in your browser</td><td>Game progress on your device</td><td>Not processing by us — the data stays on your device, under your control</td></tr>
+</tbody>
+</table>
+<p>Legitimate interests are limited to running a free arcade: keeping it online, secure, and answerable when someone writes in. They do not extend to profiling, marketing, or advertising.</p>
+
+<h2 id="rights">12. Your rights</h2>
+<p>Depending on where you live, you may have some or all of the following rights. They apply to the limited data described in this policy:</p>
+<ul>
+<li><strong>Access.</strong> Ask whether we hold personal data about you, and get a copy of it.</li>
+<li><strong>Rectification.</strong> Have inaccurate data corrected.</li>
+<li><strong>Erasure.</strong> Have data deleted — the "right to be forgotten".</li>
+<li><strong>Restriction.</strong> Ask us to stop using data while a question about it is resolved.</li>
+<li><strong>Objection.</strong> Object to processing based on legitimate interests.</li>
+<li><strong>Portability.</strong> Receive data you provided in a machine-readable format.</li>
+<li><strong>Withdraw consent.</strong> Where processing relies on consent, withdraw it at any time.</li>
+<li><strong>Complain.</strong> Lodge a complaint with your local data protection authority.</li>
+<li><strong>Non-discrimination.</strong> Exercising a privacy right will never cost you access to the games.</li>
+</ul>
+<p>In practice, the fastest way to exercise erasure is on your own device: clearing site data removes every score and setting the arcade has stored, instantly and without a request. For anything held in email, write to the address on the <a href="contact.html">contact page</a>, say what you want, and we will respond within the time your law allows (normally one month). We may ask for enough information to find the correspondence — never for identity documents.</p>
+
+<h2 id="dnt">13. Do Not Track and opt-out signals</h2>
+<p>Browsers can send <em>Do Not Track</em> and <em>Global Privacy Control</em> signals. The arcade does not need to interpret them, because it does not track, profile, or sell personal data in the first place. There are no tracking cookies for a signal to switch off, and nothing changes if you send one.</p>
+<p>Under California law, there is no "sale" or "share" of personal information to disclose, and no financial incentive is offered for data.</p>
+
+<h2 id="children">14. Children</h2>
+<p>The arcade is general-audience entertainment, not a children's service. It is not directed at children under 13, and we do not knowingly collect personal data from anyone, including children — there is no mechanism on the site through which a child could send us data except email.</p>
+<p>Some games contain cartoon violence, horror themes, and blood effects (with a gore toggle in <em>Back Alley Brawl</em>). Parents and guardians should decide whether that content is suitable. If a child has sent an email and you would like it deleted, write from the same address or explain the situation, and it will be removed.</p>
+<p>Where local law sets a higher age for consent to online services, that age applies.</p>
+
+<h2 id="transfers">15. International transfers</h2>
+<p>The arcade is a global website, and the infrastructure behind it is not confined to one country. Cloudflare operates a worldwide network, and Google and unpkg serve content from multiple regions. That means request data may be processed outside the country you are in, including in the United States.</p>
+<p>Those providers rely on recognised transfer mechanisms — standard contractual clauses and, where applicable, the UK addendum or an adequacy decision — for transfers out of the EEA, the UK, and Switzerland. We do not operate our own servers or databases, so there is no separate store of personal data to transfer.</p>
+
+<h2 id="security">16. Security</h2>
+<p>The security model is simple because there is little to protect:</p>
+<ul>
+<li>The site is served over HTTPS, so traffic between your browser and the host is encrypted.</li>
+<li>There is no database, no user table, and no server-side account system to breach.</li>
+<li>Game progress never leaves your device, so there is no central store of player data to leak.</li>
+<li>Third-party libraries are loaded over HTTPS from a well-known CDN.</li>
+</ul>
+<p>Two honest caveats. First, no website can promise absolute security. Second, local storage on your device is not encrypted: anyone with access to your unlocked browser profile can read your scores and settings. That is why the arcade asks for nothing sensitive — do not type personal information into a game's name fields or into an email you would not want stored.</p>
+
+<h2 id="retention">17. How long information is kept</h2>
+<table>
+<thead><tr><th>DATA</th><th>KEPT</th><th>BY WHOM</th></tr></thead>
+<tbody>
+<tr><td>Scores, unlocks, settings in local storage</td><td>Until you clear site data, or your browser discards it</td><td>You, on your device</td></tr>
+<tr><td>Web request logs</td><td>Per Cloudflare's retention policy, typically a short rolling window</td><td>Cloudflare</td></tr>
+<tr><td>Emails you send</td><td>Until resolved, and no longer than 24 months unless legally required</td><td>Our email provider</td></tr>
+<tr><td>Published games and featured cards</td><td>Until the studio deletes them in the Admin panel</td><td>Supabase</td></tr>
+<tr><td>Operator email address and password hash</td><td>Until the studio deletes the account</td><td>Supabase</td></tr>
+<tr><td>Analytics, advertising, profile data</td><td>Not collected, so nothing is kept</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h2 id="changes">18. Changes to this policy</h2>
+<p>This policy is dated at the top. When something material changes — a new third-party service, advertising, analytics, or a change in how contact email is handled — the date is updated and the change is described here before it takes effect.</p>
+<p>Small edits for clarity, spelling, or layout may be made without a separate notice. Because there are no visitor accounts, there is no mailing list to notify; the current version on this page is always the authoritative one. If you want to check whether anything changed, the date at the top and the wording of the affected section are enough.</p>
+
+<h2 id="contact">19. Contact</h2>
+<p>Questions, requests, and complaints about privacy go to the address on the <a href="contact.html">contact page</a>. Include "privacy" in the subject line so it is not mistaken for a game report.</p>
+<p>If you are not satisfied with the response, you can complain to your local data protection authority — in the UK, the Information Commissioner's Office; in an EU member state, the authority where you live or work.</p>
+<p>Words such as <em>localStorage</em>, <em>CDN</em>, <em>cookie</em>, <em>personal data</em>, and <em>controller</em> are defined in the <a href="glossary.html">glossary</a>.</p>
+</main>
+<footer class="site-footer">
+<span>&copy; 2026 RED ARK GAMES</span>
+<a href="about.html">About</a>
+<a href="catalogue.html">Catalogue</a>
+<a href="terms.html">Terms</a>
+<a href="privacy.html">Privacy</a>
+<a href="glossary.html">Glossary</a>
+<a href="contact.html">Contact</a>
+</footer>
+</body></html>
+

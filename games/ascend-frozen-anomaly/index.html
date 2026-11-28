@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>ASCEND — The Frozen Anomaly</title>
+<meta name="author" content="RED ARK Games" />
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="css/style.css" />
+<script src="../pause-bridge.js"></script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud" class="hidden">
+    <div id="topLeft">
+      <div id="chapterTag"><span id="chapterLabel">EPISODE 1</span><span id="chapterName">Frozen Foothills</span></div>
+      <div id="objectives">
+        <div class="objTitle">OBJECTIVES</div>
+        <ul id="objList"></ul>
+      </div>
+    </div>
+
+    <div id="topRight">
+      <div id="clockBox">
+        <div id="altRead">ALT 0 m</div>
+        <div id="timeRead">LOCAL TIME 00:00</div>
+        <div id="decayRead">OUTPOST DECAY ×1.0</div>
+      </div>
+      <div id="compBox">
+        <div class="compLine" id="compTiger"><b>SNOW TIGER</b><span>locked</span></div>
+        <div class="compLine" id="compMonkey"><b>SNOW MONKEY</b><span>locked</span></div>
+        <div class="compLine" id="compBear"><b>SPECTACLED BEAR</b><span>locked</span></div>
+      </div>
+    </div>
+
+    <div id="vitals">
+      <div class="vital"><label>WARMTH</label><div class="bar"><i id="barWarm" style="width:100%"></i></div></div>
+      <div class="vital"><label>HEALTH</label><div class="bar"><i id="barHealth" class="hp" style="width:100%"></i></div></div>
+      <div class="vital"><label>STAMINA</label><div class="bar"><i id="barStam" class="st" style="width:100%"></i></div></div>
+      <div class="vital"><label>FOOD</label><div class="bar"><i id="barFood" class="fd" style="width:100%"></i></div></div>
+    </div>
+
+    <div id="rideBox" class="hidden">
+      <div class="rbHead"><b>SNOW TIGER</b><span id="rideRead">0.0 m/s</span></div>
+      <div class="rbBar"><i id="rideHp" style="width:100%"></i></div>
+      <div class="rbFoot">F dismount · W run · Shift sprint</div>
+    </div>
+
+    <div id="invBar">
+      <div class="invSlot active" id="slot1"><kbd>1</kbd><b>OLD AXE</b><span id="axeUses">5/5</span></div>
+      <div class="invSlot" id="slot2"><kbd>2</kbd><b>KNIFE</b><span>close</span></div>
+      <div class="invSlot" id="slot3"><kbd>3</kbd><b>AK-47</b><span id="akAmmo">30 · 10 mags</span></div>
+      <div class="invRow">
+        <span>WOOD <b id="invWood">0</b></span>
+        <span>CLOTH <b id="invCloth">0</b></span>
+        <span>MEAT <b id="invMeat">0</b></span>
+        <span>HERB <b id="invHerb">0</b></span>
+      </div>
+    </div>
+
+    <div id="crosshair"></div>
+    <div id="prompt" class="hidden"><kbd>E</kbd><span id="promptText"></span></div>
+    <div id="bossBar" class="hidden"><label id="bossName">SPECTACLED BEAR</label><div class="bar"><i id="bossFill"></i></div></div>
+    <div id="toasts"></div>
+    <div id="card" class="hidden">
+      <div id="cardKicker">EPISODE 1</div>
+      <div id="cardTitle">Frozen Foothills</div>
+      <div id="cardSub">Survive the cold. The mountain remembers.</div>
+    </div>
+    <div id="controlsHint">
+      <span><kbd>W A S D</kbd> move</span><span><kbd>Shift</kbd> sprint</span><span><kbd>Space</kbd> jump</span>
+      <span><kbd>LMB</kbd> attack / chop / fire</span><span><kbd>1 2 3</kbd> weapons</span><span><kbd>R</kbd> reload</span>
+      <span><kbd>C</kbd> crouch</span><span><kbd>E</kbd> interact</span><span><kbd>F</kbd> mount / companion</span>
+      <span><kbd>G</kbd> eat</span><span><kbd>Mouse</kbd> look (click to lock)</span><span><kbd>Tab</kbd> spawn</span>
+      <span><kbd>Esc</kbd> pause</span>
+    </div>
+  </div>
+
+  <!-- ===== Sandbox spawn panel ===== -->
+  <div id="sandboxPanel" class="hidden">
+    <div class="spTitle">SANDBOX TOOLKIT <span>Tab</span></div>
+    <div class="spSpawn" id="spSpawn"></div>
+    <div class="spToggles">
+      <button data-toggle="blizzard">BLIZZARD <b id="tgBlizzard">OFF</b></button>
+      <button data-toggle="time">TIME RELATIVITY <b id="tgTime">×1</b></button>
+      <button data-toggle="ragdoll">RAGDOLL <b id="tgRagdoll">MED</b></button>
+    </div>
+    <div class="spHint">Click a spawn, then click the ground. <kbd>B</kbd> blizzard · <kbd>T</kbd> time · <kbd>Y</kbd> ragdoll</div>
+  </div>
+
+  <!-- ===== Menu ===== -->
+  <div id="menu">
+    <div class="menuBg"></div>
+    <div class="menuInner">
+      <div class="brand">
+        <div class="logo">ASCEND</div>
+        <div class="sub">THE FROZEN ANOMALY</div>
+        <div class="tag">Time runs slower at the summit. Everything below you dies faster for it.</div>
+      </div>
+      <div class="modeRow">
+        <button class="modeBtn" id="btnStory">
+          <span class="mTitle">STORY MODE</span>
+          <span class="mSub">Seasons · Episodes · Time Relativity</span>
+        </button>
+        <button class="modeBtn" id="btnSandbox">
+          <span class="mTitle">SANDBOX</span>
+          <span class="mSub">All companions · Full toolkit</span>
+        </button>
+      </div>
+      <div class="seasonRow" id="seasonRow"></div>
+      <div class="episodeRow" id="episodeRow"></div>
+      <div class="menuFoot">
+        <span>RED ARK Games · Three.js prototype · no install required</span>
+        <button id="btnMute" class="ghost">SOUND: ON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Pause ===== -->
+  <div id="pause" class="hidden">
+    <div class="pauseCard">
+      <h2>PAUSED</h2>
+      <div class="pStats" id="pStats"></div>
+      <div class="pBtns">
+        <button id="btnResume">RESUME</button>
+        <button id="btnQuit" class="ghost">ABANDON RUN</button>
+      </div>
+      <div class="pKeys">
+        <div><kbd>WASD</kbd> move · <kbd>Shift</kbd> sprint · <kbd>Space</kbd> jump · <kbd>C</kbd> crouch</div>
+        <div><kbd>LMB</kbd>/<kbd>J</kbd> strike · <kbd>E</kbd> interact · <kbd>G</kbd> eat · <kbd>F</kbd> mount/companion</div>
+        <div><kbd>Tab</kbd> sandbox spawn · <kbd>B</kbd> blizzard · <kbd>T</kbd> time speed · <kbd>Y</kbd> ragdoll</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="fader"></div>
+  <div id="loading"><div class="ldRing"></div><span>CONDENSING THE VALLEY…</span></div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/realism.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/world.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/daynight.js"></script>
+<script src="js/player.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
