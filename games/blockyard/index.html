@@ -24,17 +24,15 @@
   var overlay = K.overlay();
 
   scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x222b38, 0.8));
-  var sun = K.sun(scene, { color: 0xfff0d8, intensity: 2.0, x: 14, y: 22, z: 12, size: 18, far: 70 });
+  var sun = K.sun(scene, { color: 0xfff0d8, intensity: 2.0, x: 14, y: 22, z: 12, size: 18, far: 70, map: 2048 });
+  K.env(S.renderer, scene, { top: 0x2a4560, horizon: 0xc9805a, ground: 0x1a1f27,
+    sunColour: '#fff0d8', sunX: 160, sunY: 90 });
+  K.backdrop(scene, { top: 0x1d3550, mid: 0xc98a62, bottom: 0x2a2119, radius: 120, height: 120 });
+  var dust = K.dust(scene, { count: 110, spread: 26, height: 7, color: 0xffe0b8, opacity: 0.28, size: 0.06 });
 
   var N = 16, HALF = N / 2;
-  var groundTex = K.tex(256, 256, function (g, w, h) {
-    g.fillStyle = '#1a1f27'; g.fillRect(0, 0, w, h);
-    K.grain(g, w, h, 2000, 0.09, 70);
-    g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 4;
-    g.strokeRect(0, 0, w, h);
-  }, 16, 16);
   var ground = new THREE.Mesh(new THREE.PlaneGeometry(N, N),
-    new THREE.MeshStandardMaterial({ map: groundTex, color: 0x8f9aa8, roughness: 0.92 }));
+    K.mat('concrete', { color: 0x8a929e, rx: 8, ry: 8, seed: 31, rough: 0.78, metal: 0.06 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
@@ -52,9 +50,64 @@
   var paint = 0;
 
   var ghost = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.94, 0.94),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, roughness: 0.5 }));
+    new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, roughness: 0.35, clearcoat: 1 }));
   ghost.visible = false;
   scene.add(ghost);
+
+  /* Yard dressing: fence, floodlight masts, containers and a distant skyline. */
+  var fenceMat = K.mat('metal', { color: 0x5a6472, rx: 4, ry: 1, seed: 32, rough: 0.55, metal: 0.75 });
+  var postGeo = new THREE.CylinderGeometry(0.06, 0.07, 2.2, 10);
+  for (var f = -HALF; f <= HALF; f += 2) {
+    [[f, -HALF - 0.4], [f, HALF + 0.4]].forEach(function (fp) {
+      var post = new THREE.Mesh(postGeo, fenceMat);
+      post.position.set(fp[0], 1.1, fp[1]);
+      scene.add(post);
+    });
+    [[-HALF - 0.4, f], [HALF + 0.4, f]].forEach(function (fp) {
+      var post2 = new THREE.Mesh(postGeo, fenceMat);
+      post2.position.set(fp[0], 1.1, fp[1]);
+      scene.add(post2);
+    });
+  }
+  [[0, -HALF - 0.4, N + 0.8, 0], [0, HALF + 0.4, N + 0.8, 0], [-HALF - 0.4, 0, 0, N + 0.8], [HALF + 0.4, 0, 0, N + 0.8]].forEach(function (r) {
+    var rail = new THREE.Mesh(new THREE.BoxGeometry(r[2] || 0.05, 0.05, r[3] || 0.05), fenceMat);
+    rail.position.set(r[0], 2.15, r[1]);
+    scene.add(rail);
+  });
+  [[10.6, -10.6], [-10.6, 10.6]].forEach(function (mp) {
+    var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 9, 12), fenceMat);
+    mast.position.set(mp[0], 4.5, mp[1]);
+    scene.add(mast);
+    var head = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.5, 0.35), K.mat('metal', { color: 0x2e3238, rx: 1, ry: 1, seed: 33, rough: 0.45, metal: 0.8 }));
+    head.position.set(mp[0], 9.1, mp[1]);
+    head.lookAt(0, 0, 0);
+    scene.add(head);
+    var flood = new THREE.PointLight(0xfff0d0, 1.4, 30);
+    flood.position.set(mp[0], 8.8, mp[1]);
+    scene.add(flood);
+  });
+  var containerMat = K.mat('metal', { color: 0x8a3b34, rx: 8, ry: 2, seed: 34, rough: 0.6, metal: 0.5 });
+  var container = new THREE.Mesh(new THREE.BoxGeometry(6, 2.6, 2.5), containerMat);
+  container.position.set(-11.5, 1.3, -7.5);
+  container.rotation.y = 0.22;
+  container.castShadow = container.receiveShadow = true;
+  scene.add(container);
+  var ribGeo = new THREE.BoxGeometry(0.08, 2.4, 2.55);
+  for (var cr = 0; cr < 12; cr++) {
+    var rib = new THREE.Mesh(ribGeo, containerMat);
+    rib.position.set(-14.3 + cr * 0.5, 1.35, -7.5);
+    rib.rotation.y = 0.22;
+    scene.add(rib);
+  }
+  var rng2 = K.rng(5150);
+  var towerMat = K.mat('concrete', { color: 0x4a5561, rx: 3, ry: 5, seed: 40, rough: 0.9 });
+  for (var sk = 0; sk < 22; sk++) {
+    var bh = 6 + rng2() * 22;
+    var tower = new THREE.Mesh(new THREE.BoxGeometry(3 + rng2() * 4, bh, 3 + rng2() * 4), towerMat);
+    var ang3 = rng2() * Math.PI * 2, rad3 = 34 + rng2() * 26;
+    tower.position.set(Math.cos(ang3) * rad3, bh / 2, Math.sin(ang3) * rad3);
+    scene.add(tower);
+  }
 
   var stacks = {};          /* "ix,iz" -> number of blocks */
   var blocks = [];          /* {mesh, ix, iz, level} */
@@ -62,9 +115,19 @@
 
   function keyOf(ix, iz) { return ix + ',' + iz; }
 
+  /* Four shared painted-plastic materials instead of one per block. */
+  var blockMats = {};
+  function blockMat(colour) {
+    if (!blockMats[colour]) {
+      blockMats[colour] = new THREE.MeshPhysicalMaterial({
+        color: colour, roughness: 0.42, metalness: 0.02, clearcoat: 0.7, clearcoatRoughness: 0.35
+      });
+    }
+    return blockMats[colour];
+  }
+  var blockGeo = new THREE.BoxGeometry(0.94, 0.94, 0.94);
   function blockAt(ix, iz, level, colour, animate) {
-    var m = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.94, 0.94),
-      new THREE.MeshStandardMaterial({ color: colour, roughness: 0.62, metalness: 0.12 }));
+    var m = new THREE.Mesh(blockGeo, blockMat(colour));
     m.position.set(ix + 0.5, level + 0.5, iz + 0.5);
     m.castShadow = true; m.receiveShadow = true;
     m.userData.grow = animate ? 0.001 : 1;
@@ -194,6 +257,7 @@
     hud.set('<div class="row"><b>' + blocks.length + ' BLOCKS</b></div>' +
       '<div class="row"><span>paint</span><b>' + PAINTS[paint].name + '</b></div>' +
       '<div class="row"><span>cell</span><b>' + (cell.ok ? (cell.ix + ',' + cell.iz) : 'outside') + '</b></div>');
+    dust.userData.tick(dt, t);
     S.renderer.render(scene, camera);
   });
 

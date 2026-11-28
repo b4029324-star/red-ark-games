@@ -25,25 +25,25 @@
   var overlay = K.overlay();
 
   scene.add(new THREE.HemisphereLight(0xffd9a0, 0x2a1a0c, 0.62));
-  var sun = K.sun(scene, { color: 0xffb066, intensity: 2.6, x: -18, y: 8, z: -22, size: 26, far: 90 });
+  var sun = K.sun(scene, { color: 0xffb066, intensity: 2.6, x: -18, y: 8, z: -22, size: 26, far: 90, map: 2048 });
   sun.shadow.camera.far = 110;
+  K.env(S.renderer, scene, { top: 0x5d7f9e, horizon: 0xf0b072, ground: 0x4a3320,
+    sunColour: '#fff0c0', sunX: 96, sunY: 66 });
+  K.backdrop(scene, { top: 0x6a8299, mid: 0xd99a68, bottom: 0x4a3320, radius: 150, height: 120 });
+  var air = K.dust(scene, { count: 260, spread: 60, height: 9, color: 0xffdcaa, opacity: 0.3, size: 0.055 });
 
-  var dustTex = K.tex(256, 256, function (g, w, h) {
-    g.fillStyle = '#6b4a2c'; g.fillRect(0, 0, w, h);
-    K.grain(g, w, h, 3000, 0.12, 90);
-    g.fillStyle = 'rgba(210,170,120,.18)';
-    for (var i = 0; i < 40; i++) g.fillRect(Math.random() * w, Math.random() * h, 6 + Math.random() * 26, 2);
-  }, 14, 14);
   var ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160),
-    new THREE.MeshStandardMaterial({ map: dustTex, color: 0xc9a97e, roughness: 0.98 }));
+    K.mat('dirt', { color: 0xc9a97e, rx: 22, ry: 22, seed: 61, rough: 0.97 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
   /* Street: a dirt road with timber shopfronts either side. */
-  var wood = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.94 });
-  var plaster = new THREE.MeshStandardMaterial({ color: 0x8a7256, roughness: 0.95 });
+  var wood = K.mat('wood', { color: 0x4a3524, rx: 3, ry: 2, seed: 62, rough: 0.92 });
+  var plaster = K.mat('plaster', { color: 0x8a7256, rx: 2, ry: 2, seed: 63, rough: 0.94 });
   var rng = K.rng(5510);
+  var trimMat = K.mat('wood', { color: 0x2f2118, rx: 2, ry: 1, seed: 67, rough: 0.88 });
+  var signMat = K.mat('wood', { color: 0x7a5330, rx: 1, ry: 1, seed: 68, rough: 0.8 });
   [-1, 1].forEach(function (side) {
     for (var i = 0; i < 6; i++) {
       var z = -22 + i * 8.6;
@@ -60,17 +60,109 @@
       post1.position.set(side * 8.9, 1.55, z - 3);
       var post2 = post1.clone(); post2.position.z = z + 3;
       scene.add(post1); scene.add(post2);
+      /* Shop trim: dark window bays, a sign board and a wooden door. */
+      var bay = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 2.4), trimMat);
+      bay.position.set(side * (11 + rng() * 0.4) - side * (bw / 2 + 0.02), 2.1, z);
+      scene.add(bay);
+      var door = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.0, 1.0), wood);
+      door.position.set(side * (11 + rng() * 0.4) - side * (bw / 2 + 0.03), 1.0, z + 1.9);
+      scene.add(door);
+      var sign = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 1.9), signMat);
+      sign.position.set(side * (11 + rng() * 0.4) - side * (bw / 2 + 0.06), 3.85, z - 0.6);
+      scene.add(sign);
+      if (i % 2 === 0) {
+        for (var wn = 0; wn < 2; wn++) {
+          var win = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.1),
+            new THREE.MeshStandardMaterial({ color: 0x10151c, roughness: 0.25, metalness: 0.3 }));
+          win.position.set(side * (11 + rng() * 0.4) - side * (bw / 2 + 0.05), 2.1, z - 1.1 + wn * 2.2);
+          win.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+          scene.add(win);
+        }
+      }
     }
   });
 
   /* Water tower silhouette so the skyline is not empty. */
-  var tower = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 3.2, 12), wood);
+  var tower = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 3.2, 16), wood);
   tower.position.set(-18, 9, -34);
   scene.add(tower);
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (p) {
     var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 7.6, 6), wood);
     leg.position.set(-18 + p[0] * 1.8, 3.8, -34 + p[1] * 1.8);
     scene.add(leg);
+  });
+
+  /* Street clutter: barrels, crates, a trough, a wagon wheel and cactus. */
+  var barrelMat = K.mat('wood', { color: 0x6b4a2c, rx: 2, ry: 1, seed: 64, rough: 0.8 });
+  var hoopMat = K.mat('rust', { color: 0x8a6a52, rx: 1, ry: 1, seed: 65, rough: 0.7, metal: 0.4 });
+  function barrel(x, z, s) {
+    var g2 = new THREE.Group();
+    var body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.8, 16), barrelMat);
+    body.position.y = 0.4;
+    g2.add(body);
+    [0.16, 0.64].forEach(function (hy) {
+      var hoop = new THREE.Mesh(new THREE.TorusGeometry(0.272, 0.022, 6, 16), hoopMat);
+      hoop.rotation.x = Math.PI / 2; hoop.position.y = hy;
+      g2.add(hoop);
+    });
+    g2.position.set(x, 0, z);
+    g2.scale.setScalar(s || 1);
+    g2.traverse(function (m) { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    scene.add(g2);
+    var bl = K.blob(1.1, 0.42); bl.position.set(x, 0.02, z); scene.add(bl);
+  }
+  function crate(x, z, rot) {
+    var c = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), wood);
+    c.position.set(x, 0.3, z);
+    c.rotation.y = rot || 0;
+    c.castShadow = c.receiveShadow = true;
+    scene.add(c);
+  }
+  barrel(8.2, 2.4, 1); barrel(8.6, 1.2, 0.9); barrel(-8.4, -4.2, 1); barrel(-8.9, -6.6, 0.85);
+  crate(8.9, -1.4, 0.3); crate(8.5, -2.2, -0.2); crate(-9.1, 5.4, 0.5);
+  var trough = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.6, 0.8), wood);
+  trough.position.set(-8.3, 0.3, 7.6);
+  trough.castShadow = trough.receiveShadow = true;
+  scene.add(trough);
+  var water = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.6),
+    new THREE.MeshStandardMaterial({ color: 0x3a4a4a, roughness: 0.08, metalness: 0.2 }));
+  water.rotation.x = -Math.PI / 2; water.position.set(-8.3, 0.52, 7.6);
+  scene.add(water);
+  var wheelMat = K.mat('wood', { color: 0x5a4028, rx: 1, ry: 2, seed: 66, rough: 0.85 });
+  var wheel = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.07, 8, 24), wheelMat);
+  wheel.position.set(7.9, 0.72, -7.8);
+  wheel.rotation.y = 0.4;
+  wheel.castShadow = true;
+  scene.add(wheel);
+  for (var spoke = 0; spoke < 8; spoke++) {
+    var sp = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.05, 0.05), wheelMat);
+    sp.position.copy(wheel.position);
+    sp.rotation.y = 0.4; sp.rotation.z = spoke * Math.PI / 8;
+    scene.add(sp);
+  }
+  var cactusMat = new THREE.MeshStandardMaterial({ color: 0x3f5c38, roughness: 0.9 });
+  [[-16, 14], [16, 18], [-14, -20]].forEach(function (cp) {
+    var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.6, 10), cactusMat);
+    trunk.position.set(cp[0], 1.3, cp[1]);
+    trunk.castShadow = true;
+    scene.add(trunk);
+    var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.9, 8), cactusMat);
+    arm.position.set(cp[0] + 0.35, 1.85, cp[1]);
+    arm.rotation.z = -0.5;
+    scene.add(arm);
+  });
+  var posterMat = K.tex(64, 96, function (g, w, h) {
+    g.fillStyle = '#c9b48c'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(120,40,30,.75)'; g.fillRect(6, 8, w - 12, 18);
+    g.fillStyle = 'rgba(40,32,24,.55)';
+    for (var i = 0; i < 7; i++) g.fillRect(8, 34 + i * 7, w - 16 - Math.random() * 20, 2);
+  });
+  [[-10.4, -8.6], [10.4, 4.4]].forEach(function (pp) {
+    var poster = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.75),
+      new THREE.MeshStandardMaterial({ map: posterMat, roughness: 0.9 }));
+    poster.position.set(pp[0], 2.4, pp[1]);
+    poster.rotation.y = pp[0] > 0 ? -Math.PI / 2 : Math.PI / 2;
+    scene.add(poster);
   });
 
   var hero = A.figure({ cloth: 0x2f3a45, accent: 0xd6263c, skin: 0xc08a62, hat: 'cowboy' });
@@ -181,6 +273,7 @@
       '<div class="row"><span>duel</span><b>' + Math.min(st.duel, 5) + '/5</b></div>' +
       '<div class="row"><span>lives</span><b>' + Math.max(0, st.lives) + '</b></div>' +
       '<div class="row"><span>last</span><b>' + (st.reaction ? st.reaction + ' ms' : '&mdash;') + '</b></div>');
+    air.userData.tick(dt, t);
     S.renderer.render(scene, camera);
   });
 

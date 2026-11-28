@@ -39,14 +39,15 @@
   var panelOpts = panel.querySelector('.opts');
 
   scene.add(new THREE.HemisphereLight(0x8fb2e6, 0x0a1020, 0.5));
-  var moon = K.sun(scene, { color: 0xbcd2ff, intensity: 1.1, x: -26, y: 26, z: -34, size: 24, far: 120 });
+  var moon = K.sun(scene, { color: 0xbcd2ff, intensity: 1.1, x: -26, y: 26, z: -34, size: 24, far: 120, map: 2048 });
+  K.env(S.renderer, scene, { top: 0x0a1424, horizon: 0x35506e, ground: 0x0a0f16,
+    sunColour: '#dbe9ff', sunX: 200, sunY: 40 });
+  K.backdrop(scene, { top: 0x060d18, mid: 0x21354c, bottom: 0x0a0f16, radius: 170, height: 110 });
+  var spray = K.dust(scene, { count: 240, spread: 90, height: 14, color: 0xcfe0f5, opacity: 0.16, size: 0.05 });
+  var drizzle = K.dust(scene, { count: 320, spread: 44, height: 16, color: 0xaec4de, opacity: 0.2, size: 0.03, rise: false });
 
-  var sandTex = K.tex(256, 256, function (g, w, h) {
-    g.fillStyle = '#3b3a38'; g.fillRect(0, 0, w, h);
-    K.grain(g, w, h, 2800, 0.1, 46);
-  }, 20, 20);
   var beach = new THREE.Mesh(new THREE.PlaneGeometry(180, 180),
-    new THREE.MeshStandardMaterial({ map: sandTex, color: 0xb9bfc9, roughness: 0.97 }));
+    K.mat('sand', { color: 0xb9bfc9, rx: 24, ry: 24, seed: 101, rough: 0.96 }));
   beach.rotation.x = -Math.PI / 2;
   beach.receiveShadow = true;
   scene.add(beach);
@@ -58,7 +59,7 @@
   sea.position.set(0, 0.05, -80);
   scene.add(sea);
 
-  var rockMat = new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.95, flatShading: true });
+  var rockMat = K.mat('stone', { color: 0x5a616c, rx: 2, ry: 2, seed: 102, rough: 0.93 });
   var rng = K.rng(7723);
   for (var i = 0; i < 22; i++) {
     var r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8 + rng() * 2.4, 0), rockMat);
@@ -68,20 +69,90 @@
     scene.add(r);
   }
 
-  /* The tower on the headland. */
-  var towerMat = new THREE.MeshStandardMaterial({ color: 0xd8d4cc, roughness: 0.85 });
-  var tower = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 3.1, 14, 16), towerMat);
-  tower.position.set(-16, 7, -30);
+  /* Cliff under the tower, then the tower itself with its red bands. */
+  var cliff = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 10.5, 4.2, 12), rockMat);
+  cliff.position.set(-16, 2.1, -30);
+  cliff.castShadow = cliff.receiveShadow = true;
+  scene.add(cliff);
+  var towerMat = K.mat('plaster', { color: 0xe4e0d6, rx: 2, ry: 4, seed: 103, rough: 0.82 });
+  var bandMat = new THREE.MeshStandardMaterial({ color: 0x8e1b24, roughness: 0.72 });
+  var tower = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 3.1, 14, 24), towerMat);
+  tower.position.set(-16, 11.2, -30);
   tower.castShadow = true;
   scene.add(tower);
-  var cabin = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 2.2, 16),
-    new THREE.MeshStandardMaterial({ color: 0x1c2128, roughness: 0.6, metalness: 0.4 }));
-  cabin.position.set(-16, 15, -30);
+  [7.2, 10.6, 15.2].forEach(function (by) {
+    /* Tower tapers 3.1 -> 2.1 over 14 units from a base at y = 4.2. */
+    var at = function (y) { return 3.1 - (y - 4.2) * (1.0 / 14) + 0.03; };
+    var band = new THREE.Mesh(new THREE.CylinderGeometry(at(by + 0.42), at(by - 0.42), 0.85, 24), bandMat);
+    band.position.set(-16, by, -30);
+    scene.add(band);
+  });
+  var gallery = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 2.6, 0.3, 24), K.mat('metal', { color: 0x6a7280, rx: 2, ry: 1, seed: 104, rough: 0.5, metal: 0.7 }));
+  gallery.position.set(-16, 18.2, -30);
+  scene.add(gallery);
+  for (var rail = 0; rail < 16; rail++) {
+    var ra = rail / 16 * Math.PI * 2;
+    var rpost = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.85, 6), bandMat);
+    rpost.position.set(-16 + Math.cos(ra) * 2.85, 18.7, -30 + Math.sin(ra) * 2.85);
+    scene.add(rpost);
+  }
+  var cabin = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 2.2, 24),
+    K.mat('metal', { color: 0x3a434f, rx: 2, ry: 1, seed: 105, rough: 0.55, metal: 0.55 }));
+  cabin.position.set(-16, 19.5, -30);
   scene.add(cabin);
+  var roofCone = new THREE.Mesh(new THREE.ConeGeometry(2.7, 1.4, 24), bandMat);
+  roofCone.position.set(-16, 21.3, -30);
+  scene.add(roofCone);
+  var lens = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 1.2, 20),
+    new THREE.MeshStandardMaterial({ color: 0xfff2cc, emissive: 0xffd88a, emissiveIntensity: 1.2, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.85 }));
+  lens.position.set(-16, 19.5, -30);
+  scene.add(lens);
   var lampGlow = K.glow(0xffe2a8, 4);
-  lampGlow.position.set(-16, 15, -30);
+  lampGlow.position.set(-16, 19.5, -30);
   lampGlow.material.opacity = 0.1;
   scene.add(lampGlow);
+  var towerLamp = new THREE.PointLight(0xffd7a0, 0.9, 24);
+  towerLamp.position.set(-16, 18.6, -30);
+  scene.add(towerLamp);
+  /* Keeper's cottage, driftwood and dune grass around the path. */
+  var cottageMat = K.mat('plaster', { color: 0xbdb4a4, rx: 2, ry: 2, seed: 106, rough: 0.9 });
+  var cottage = new THREE.Mesh(new THREE.BoxGeometry(5, 2.8, 4), cottageMat);
+  cottage.position.set(-25, 1.4, -18);
+  cottage.rotation.y = 0.4;
+  cottage.castShadow = cottage.receiveShadow = true;
+  scene.add(cottage);
+  var cottageRoof = new THREE.Mesh(new THREE.ConeGeometry(4.2, 1.9, 4),
+    K.mat('rust', { color: 0x7a4a3a, rx: 2, ry: 2, seed: 107, rough: 0.85 }));
+  cottageRoof.position.set(-25, 3.7, -18);
+  cottageRoof.rotation.y = Math.PI / 4 + 0.4;
+  scene.add(cottageRoof);
+  var cottageWin = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7),
+    new THREE.MeshStandardMaterial({ color: 0x40301a, emissive: 0xffb05a, emissiveIntensity: 0.5, roughness: 0.5 }));
+  cottageWin.position.set(-22.6, 1.7, -16.7);
+  cottageWin.rotation.y = 0.9;
+  scene.add(cottageWin);
+  var driftMat = K.mat('wood', { color: 0xa39a86, rx: 1, ry: 4, seed: 108, rough: 0.95 });
+  var grassMat = new THREE.MeshStandardMaterial({ color: 0x55663f, roughness: 0.95, side: THREE.DoubleSide });
+  for (var gt = 0; gt < 120; gt++) {
+    var gx = (rng() - 0.5) * 56, gz = -2 - rng() * 24;
+    var tuft = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.42 + rng() * 0.3, 3), grassMat);
+    tuft.position.set(gx, 0.22, gz);
+    tuft.rotation.z = (rng() - 0.5) * 0.4;
+    scene.add(tuft);
+  }
+  for (var dw = 0; dw < 6; dw++) {
+    var log = new THREE.Mesh(new THREE.CylinderGeometry(0.14 + rng() * 0.1, 0.18 + rng() * 0.1, 1.4 + rng() * 1.8, 8), driftMat);
+    log.rotation.set(Math.PI / 2, rng() * 3, rng() * 0.4);
+    log.position.set((rng() - 0.5) * 30, 0.18, -4 - rng() * 18);
+    log.castShadow = true;
+    scene.add(log);
+  }
+  /* Wet sand sheen along the waterline. */
+  var wet = new THREE.Mesh(new THREE.PlaneGeometry(180, 12),
+    new THREE.MeshStandardMaterial({ color: 0x6f7b88, roughness: 0.12, metalness: 0.45, transparent: true, opacity: 0.85 }));
+  wet.rotation.x = -Math.PI / 2;
+  wet.position.set(0, 0.02, -30);
+  scene.add(wet);
 
   var BEATS = [
     { x: 0, z: -6, title: 'The Keeper', text: 'An old keeper stands in the grass with an oil can and no coat. "Tower\'s dry," he says. "Take the can, or take my coat. Storm will want one of them."', a: 'Take the oil', b: 'Take the coat', fa: 'oil', fb: 'coat' },
@@ -191,6 +262,10 @@
     hud.set('<div class="row"><b>HEADLAND</b></div>' +
       '<div class="row"><span>chapters</span><b>' + st.done + '/4</b></div>' +
       '<div class="row"><span>storm</span><b>' + (st.done >= 3 ? 'landing' : 'building') + '</b></div>');
+    spray.userData.tick(dt, t);
+    drizzle.userData.tick(dt, t);
+    sea.position.z = -80 + Math.sin(t * 0.35) * 0.6;
+    lampGlow.material.opacity = 0.08 + Math.abs(Math.sin(t * 0.8)) * 0.06;
     S.renderer.render(scene, camera);
   });
 

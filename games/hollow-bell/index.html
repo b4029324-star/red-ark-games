@@ -20,29 +20,24 @@
 (function () {
   'use strict';
   var K = window.RedArk3D, A = window.RedArkActors;
-  var S = K.stage({ bg: 0x05070a, fog: 0x05070a, fogNear: 4, fogFar: 30, fov: 64, shadows: true, exposure: 1.1 });
+  var S = K.stage({ bg: 0x0a0e14, fog: 0x0a0e14, fogNear: 5, fogFar: 34, fov: 64, shadows: true, exposure: 1.18 });
   var scene = S.scene, camera = S.camera;
   var hud = K.hud(), best = K.best('redark.hollowbell.best');
   var overlay = K.overlay();
 
-  scene.add(new THREE.HemisphereLight(0x3a4a66, 0x05070a, 0.16));
+  scene.add(new THREE.HemisphereLight(0x4a5c7e, 0x0a0e14, 0.4));
+  K.env(S.renderer, scene, { top: 0x090f18, horizon: 0x28354a, ground: 0x0a0e14,
+    sun: false });
+  K.backdrop(scene, { top: 0x04060b, mid: 0x101620, bottom: 0x030406, radius: 90, height: 80 });
+  var motes = K.dust(scene, { count: 170, spread: 30, height: 5, color: 0xcfd8e8, opacity: 0.14, size: 0.04, rise: false });
 
-  var floorTex = K.tex(256, 256, function (g, w, h) {
-    g.fillStyle = '#14161c'; g.fillRect(0, 0, w, h);
-    K.grain(g, w, h, 2600, 0.09, 40);
-    g.strokeStyle = 'rgba(120,140,170,.12)'; g.lineWidth = 3;
-    for (var i = 0; i <= 4; i++) {
-      g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke();
-      g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke();
-    }
-  }, 10, 10);
   var floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 44),
-    new THREE.MeshStandardMaterial({ map: floorTex, color: 0x8f97a6, roughness: 0.95 }));
+    K.mat('stone', { color: 0x7c8494, rx: 12, ry: 12, seed: 41, rough: 0.9, metal: 0.05 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  var wallMat = new THREE.MeshStandardMaterial({ color: 0x1b1f27, roughness: 0.98 });
+  var wallMat = K.mat('plaster', { color: 0x2c323d, rx: 6, ry: 2, seed: 42, rough: 0.96 });
   var colliders = [];
   function wall(x, z, w, d, h) {
     var m = new THREE.Mesh(new THREE.BoxGeometry(w, h || 6, d), wallMat);
@@ -55,13 +50,75 @@
   wall(-17, 0, 0.8, 34); wall(17, 0, 0.8, 34);
   /* A loose colonnade so the hall reads as a maze without a heavy layout. */
   [[-8, -8], [8, -8], [-8, 2], [8, 2], [-3, 9], [4, 9], [-9, 11], [9, 11]].forEach(function (p) {
-    var pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 7, 12), new THREE.MeshStandardMaterial({ color: 0x262b35, roughness: 0.9 }));
+    var pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 7, 20), K.mat('stone', { color: 0x59606e, rx: 1, ry: 3, seed: 43, rough: 0.88 }));
     pillar.position.set(p[0], 3.5, p[1]);
     pillar.castShadow = true;
     scene.add(pillar);
     colliders.push({ x: p[0], z: p[1], hw: 0.75, hd: 0.75 });
   });
   wall(4.5, -4, 6, 0.7, 5); wall(-6, 4, 0.7, 7, 5);
+
+  /* A chapel that has been left to rot: pews, a fallen chandelier, candles. */
+  var pewMat = K.mat('wood', { color: 0x3a2a22, rx: 1, ry: 3, seed: 44, rough: 0.85 });
+  function pew(x, z, rot, broken) {
+    var g2 = new THREE.Group();
+    var seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 0.55), pewMat);
+    seat.position.y = 0.46;
+    g2.add(seat);
+    var back = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.75, 0.1), pewMat);
+    back.position.set(0, 0.84, 0.26);
+    if (broken) back.rotation.x = -0.5;
+    g2.add(back);
+    [-1, 1].forEach(function (sd) {
+      var leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.46, 0.5), pewMat);
+      leg.position.set(sd * 1.05, 0.23, 0);
+      g2.add(leg);
+    });
+    g2.position.set(x, 0, z);
+    g2.rotation.y = rot;
+    g2.traverse(function (m) { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    scene.add(g2);
+  }
+  for (var pw = 0; pw < 4; pw++) {
+    pew(-13.4 + pw * 1.1, -10 + pw * 0.4, 0.15, pw === 2);
+    pew(12.6 - pw * 1.1, 9.5 + pw * 0.5, -0.2, pw === 1);
+  }
+  var chainMat = K.mat('metal', { color: 0x3a3f46, rx: 1, ry: 8, seed: 45, rough: 0.55, metal: 0.8 });
+  [[-2.2, -1.5], [1.8, -3.2]].forEach(function (cp, ci) {
+    for (var lk = 0; lk < 7; lk++) {
+      var link = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.028, 8, 14), chainMat);
+      link.position.set(cp[0], 3.4 - lk * 0.26, cp[1]);
+      link.rotation.y = lk % 2 ? Math.PI / 2 : 0;
+      link.rotation.x = lk % 2 ? 0.4 : 0;
+      scene.add(link);
+    }
+    var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 0.10, 18, 1, true), chainMat);
+    ring.position.set(cp[0] + ci * 0.3, 1.55, cp[1]);
+    ring.rotation.z = ci ? 0.35 : -0.2;
+    scene.add(ring);
+  });
+  var candleMat = new THREE.MeshStandardMaterial({ color: 0xd9cdb4, roughness: 0.85, emissive: 0x120c06 });
+  var flameMat = new THREE.MeshStandardMaterial({ color: 0xffcf86, emissive: 0xff9a3c, emissiveIntensity: 3, roughness: 0.4 });
+  var candles = [];
+  [[-9.9, 12.6], [9.9, 12.6], [-9.9, -14.6], [9.9, -14.6]].forEach(function (cpos) {
+    var stand = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 1.25, 12), chainMat);
+    stand.position.set(cpos[0], 0.62, cpos[1]);
+    stand.castShadow = true;
+    scene.add(stand);
+    for (var ci2 = 0; ci2 < 3; ci2++) {
+      var cnd = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.24, 10), candleMat);
+      cnd.position.set(cpos[0] + (ci2 - 1) * 0.16, 1.32, cpos[1] + (ci2 % 2) * 0.06);
+      scene.add(cnd);
+      var fl = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), flameMat);
+      fl.position.set(cnd.position.x, 1.46, cnd.position.z);
+      fl.scale.y = 1.8;
+      scene.add(fl);
+      candles.push(fl);
+    }
+    var glowL = new THREE.PointLight(0xffb066, 1.15, 8);
+    glowL.position.set(cpos[0], 1.5, cpos[1]);
+    scene.add(glowL);
+  });
 
   /* Flashlight: the only bright thing in the room. */
   var torch = new THREE.SpotLight(0xfff3d6, 3.4, 26, 0.52, 0.45, 1.1);
@@ -79,7 +136,7 @@
   var rng = K.rng(4102);
   RELICS.forEach(function (r, i) {
     var g = new THREE.Group();
-    var bell = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.62, 12),
+    var bell = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.62, 20),
       new THREE.MeshStandardMaterial({ color: 0xd8b46a, emissive: 0xb27a1e, emissiveIntensity: 1.5, roughness: 0.35, metalness: 0.7 }));
     bell.position.y = 0.75;
     var base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.2, 12),
@@ -89,6 +146,8 @@
     halo.position.y = 0.8;
     var light = new THREE.PointLight(0xffb347, 1.5, 9);
     light.position.y = 0.9;
+    var blob = K.blob(1.5, 0.4);
+    g.add(blob);
     g.add(bell); g.add(base); g.add(halo); g.add(light);
     g.position.set(r.x, 0, r.z);
     g.userData = { taken: false, phase: rng() * 6.28, halo: halo, light: light, bell: bell };
@@ -178,6 +237,10 @@
     hud.set('<div class="row"><b>RELIC ' + st.got + '/5</b></div>' +
       '<div class="row"><span>house</span><b>' + (st.got === 0 ? 'quiet' : st.risk > 0.6 ? 'breathing' : 'listening') + '</b></div>' +
       '<div class="row"><span>best</span><b>' + K.fmt(best.get()) + '</b></div>');
+    motes.userData.tick(dt, t);
+    for (var ci3 = 0; ci3 < candles.length; ci3++) {
+      candles[ci3].scale.y = 1.6 + Math.sin(t * 7 + ci3 * 1.7) * 0.25;
+    }
     S.renderer.render(scene, camera);
   });
 

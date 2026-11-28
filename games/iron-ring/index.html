@@ -25,9 +25,12 @@
   var overlay = K.overlay();
 
   scene.add(new THREE.HemisphereLight(0xffd2c4, 0x160a0f, 0.55));
-  var sun = K.sun(scene, { color: 0xffe6cc, intensity: 2.2, x: 7, y: 19, z: 9, size: 18, far: 55 });
+  var sun = K.sun(scene, { color: 0xffe6cc, intensity: 2.2, x: 7, y: 19, z: 9, size: 18, far: 55, map: 2048 });
   var lamp1 = new THREE.PointLight(0xff2a44, 2.4, 26); lamp1.position.set(-8, 5, -4); scene.add(lamp1);
   var lamp2 = new THREE.PointLight(0x51c8ff, 1.2, 22); lamp2.position.set(8, 4.5, 4); scene.add(lamp2);
+  K.env(S.renderer, scene, { top: 0x1a0d13, horizon: 0x7a3030, ground: 0x180c0c,
+    sunColour: '#ffd2a6', sunX: 120, sunY: 64 });
+  var motes = K.dust(scene, { count: 150, spread: 24, height: 8, color: 0xffd9b0, opacity: 0.35, size: 0.05 });
 
   var matTex = K.tex(256, 256, function (g, w, h) {
     g.fillStyle = '#2a1418'; g.fillRect(0, 0, w, h);
@@ -35,46 +38,93 @@
     g.strokeStyle = 'rgba(255,120,130,.22)'; g.lineWidth = 3;
     for (var i = 0; i < 6; i++) g.strokeRect(6 + i * 4, 6 + i * 4, w - 12 - i * 8, h - 12 - i * 8);
   }, 6, 6);
-  var floor = new THREE.Mesh(new THREE.CircleGeometry(11, 48),
-    new THREE.MeshStandardMaterial({ map: matTex, color: 0xb08a86, roughness: 0.72, metalness: 0.2 }));
+  var floor = new THREE.Mesh(new THREE.CircleGeometry(11, 64),
+    K.mat('concrete', { color: 0xb08f8a, rx: 8, ry: 8, seed: 11, rough: 0.55, metal: 0.12 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  var apron = new THREE.Mesh(new THREE.RingGeometry(11, 16, 40),
-    new THREE.MeshStandardMaterial({ color: 0x0d080a, roughness: 0.95 }));
+  var apron = new THREE.Mesh(new THREE.RingGeometry(11, 16, 64),
+    K.mat('concrete', { color: 0x261a1c, rx: 16, ry: 16, seed: 12, rough: 0.92 }));
   apron.rotation.x = -Math.PI / 2;
   apron.position.y = -0.01;
   scene.add(apron);
 
-  var postMat = new THREE.MeshStandardMaterial({ color: 0x3a3f4a, roughness: 0.45, metalness: 0.7 });
+  var postMat = K.mat('metal', { color: 0x7b828e, rx: 1, ry: 2, seed: 13, rough: 0.4, metal: 0.82 });
   var ropeMat = new THREE.MeshStandardMaterial({ color: 0xc41f33, roughness: 0.6, emissive: 0x3a0410, emissiveIntensity: 0.8 });
   for (var p = 0; p < 8; p++) {
     var ang = p / 8 * Math.PI * 2;
-    var post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 2.6, 10), postMat);
+    var post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 2.6, 16), postMat);
     post.position.set(Math.cos(ang) * 10.6, 1.3, Math.sin(ang) * 10.6);
     post.castShadow = true;
     scene.add(post);
   }
   [0.9, 1.55, 2.2].forEach(function (y) {
-    var rope = new THREE.Mesh(new THREE.TorusGeometry(10.6, 0.045, 6, 64), ropeMat);
+    var rope = new THREE.Mesh(new THREE.TorusGeometry(10.6, 0.05, 10, 96), ropeMat);
     rope.rotation.x = Math.PI / 2;
     rope.position.y = y;
     scene.add(rope);
   });
 
-  /* Crowd blocks, so the ring feels watched without any extra geometry cost. */
+  /* Ringside crowd: shoulders, heads and arms, cheap enough to keep 50 of them. */
   var crowd = [];
   var rng = K.rng(7781);
-  for (var c = 0; c < 46; c++) {
-    var a2 = rng() * Math.PI * 2, r2 = 13 + rng() * 7;
-    var person = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.5 + rng() * 0.5, 0.4),
-      new THREE.MeshStandardMaterial({ color: [0x2a2230, 0x332a24, 0x222a33, 0x3a2228][c % 4], roughness: 0.9 }));
-    person.position.set(Math.cos(a2) * r2, 0.75, Math.sin(a2) * r2);
+  var skins = [0xd8a179, 0xb07a55, 0x7d5540, 0xe7bb92];
+  var shirts = [0x2a2230, 0x33302c, 0x222a33, 0x3a2228, 0x3b2f22];
+  for (var c = 0; c < 52; c++) {
+    var a2 = rng() * Math.PI * 2, r2 = 13 + rng() * 8;
+    var person = new THREE.Group();
+    var shirt = new THREE.MeshStandardMaterial({ color: shirts[c % 5], roughness: 0.92 });
+    var body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.29, 1.1 + rng() * 0.15, 12), shirt);
+    body.position.y = 1.0;
+    var headM = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 10),
+      new THREE.MeshStandardMaterial({ color: skins[c % 4], roughness: 0.78 }));
+    headM.position.y = 1.7;
+    var armA = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.62, 8), shirt);
+    armA.position.set(-0.27, 1.2, 0); armA.rotation.z = 0.14;
+    var armB = armA.clone(); armB.position.x = 0.27; armB.rotation.z = -0.14;
+    person.add(body); person.add(headM); person.add(armA); person.add(armB);
+    person.position.set(Math.cos(a2) * r2, 0, Math.sin(a2) * r2);
+    person.rotation.y = Math.atan2(-Math.cos(a2), -Math.sin(a2));
     person.userData.phase = rng() * 6.28;
+    person.traverse(function (m) { if (m.isMesh) m.castShadow = true; });
     scene.add(person);
     crowd.push(person);
   }
+
+  /* Overhead rig: a truss, four caged work lamps and two title banners. */
+  var trussMat = K.mat('metal', { color: 0x8f959d, rx: 2, ry: 2, seed: 14, rough: 0.35, metal: 0.9 });
+  var truss = new THREE.Mesh(new THREE.TorusGeometry(12.4, 0.12, 10, 64), trussMat);
+  truss.rotation.x = Math.PI / 2;
+  truss.position.y = 7.6;
+  scene.add(truss);
+  for (var tr = 0; tr < 8; tr++) {
+    var ang2 = tr / 8 * Math.PI * 2;
+    var brace = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 7.6, 8), trussMat);
+    brace.position.set(Math.cos(ang2) * 12.4, 3.8, Math.sin(ang2) * 12.4);
+    scene.add(brace);
+  }
+  [0, 1, 2, 3].forEach(function (i) {
+    var a3 = i / 4 * Math.PI * 2 + 0.4;
+    var shade = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.5, 18, 1, true), K.mat('metal', { color: 0x2e3238, rx: 1, ry: 1, seed: 15, rough: 0.5, metal: 0.7 }));
+    shade.position.set(Math.cos(a3) * 9, 4.9, Math.sin(a3) * 9);
+    shade.rotation.x = Math.PI;
+    scene.add(shade);
+    var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10),
+      new THREE.MeshStandardMaterial({ color: 0xffe7c8, emissive: 0xffc98a, emissiveIntensity: 2.4, roughness: 0.4 }));
+    bulb.position.set(Math.cos(a3) * 9, 4.72, Math.sin(a3) * 9);
+    scene.add(bulb);
+    var halo = K.glow(0xffcf9a, 2.4);
+    halo.position.copy(bulb.position);
+    scene.add(halo);
+  });
+  var bannerMat = new THREE.MeshStandardMaterial({ color: 0x8d1224, roughness: 0.85 });
+  [[-6.2, -10.4], [6.2, -10.4]].forEach(function (bp) {
+    var banner = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5), bannerMat);
+    banner.position.set(bp[0], 5.4, bp[1]);
+    banner.rotation.y = Math.atan2(-bp[0], -bp[1]);
+    scene.add(banner);
+  });
 
   var you = A.figure({ cloth: 0x2b3340, accent: 0xd6263c, skin: 0xc98f6b, hat: 'none' });
   you.position.set(0, 0, 5);
@@ -189,7 +239,8 @@
       }
 
       crowd.forEach(function (p, i) {
-        p.position.y = 0.75 + Math.sin(t * 3 + i) * 0.06;
+        p.position.y = Math.sin(t * 2.6 + p.userData.phase) * 0.05;
+        p.rotation.z = Math.sin(t * 1.9 + p.userData.phase) * 0.03;
       });
       lamp1.intensity = 2.1 + Math.sin(t * 7) * 0.35;
     }
@@ -202,6 +253,7 @@
       '<div class="row"><span>you</span><b>' + st.hp + '</b></div>' +
       '<div class="row"><span>foe</span><b>' + st.foeHp + '</b></div>' +
       '<div class="row"><span>best</span><b>' + K.fmt(best.get()) + '</b></div>');
+    motes.userData.tick(dt, t);
     S.renderer.render(scene, camera);
   });
 

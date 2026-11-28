@@ -25,43 +25,102 @@
   var overlay = K.overlay();
 
   scene.add(new THREE.HemisphereLight(0xffd2a0, 0x2c1a0c, 0.68));
-  var sun = K.sun(scene, { color: 0xffb877, intensity: 2.5, x: -20, y: 14, z: -12, size: 30, far: 120 });
+  var sun = K.sun(scene, { color: 0xffb877, intensity: 2.5, x: -20, y: 14, z: -12, size: 30, far: 120, map: 2048 });
+  K.env(S.renderer, scene, { top: 0x4d6c8c, horizon: 0xe8a066, ground: 0x4a2a14,
+    sunColour: '#fff2cc', sunX: 84, sunY: 60 });
+  K.backdrop(scene, { top: 0x5b7c98, mid: 0xdb9a66, bottom: 0x503018, radius: 190, height: 150 });
+  var blown = K.dust(scene, { count: 300, spread: 80, height: 10, color: 0xffd9a8, opacity: 0.26, size: 0.06 });
 
-  var dust = K.tex(256, 256, function (g, w, h) {
-    g.fillStyle = '#7a5330'; g.fillRect(0, 0, w, h);
-    K.grain(g, w, h, 3200, 0.12, 80);
-  }, 18, 18);
   var ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220),
-    new THREE.MeshStandardMaterial({ map: dust, color: 0xc3a075, roughness: 0.99 }));
+    K.mat('dirt', { color: 0xc3a075, rx: 26, ry: 26, seed: 71, rough: 0.98 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
   /* Mesas on the horizon. */
-  var rock = new THREE.MeshStandardMaterial({ color: 0x8a4a2a, roughness: 0.95, flatShading: true });
+  var rock = K.mat('stone', { color: 0x8a4a2a, rx: 4, ry: 3, seed: 72, rough: 0.94 });
+  var bandA = K.mat('stone', { color: 0x9d5c36, rx: 3, ry: 1, seed: 73, rough: 0.92 });
+  var bandB = K.mat('stone', { color: 0x6f3a22, rx: 3, ry: 1, seed: 74, rough: 0.92 });
   var rng = K.rng(9931);
+  /* Banded strata: each mesa gets a stack of slightly inset discs. */
   for (var m = 0; m < 14; m++) {
     var a = rng() * Math.PI * 2, r = 70 + rng() * 34;
     var h = 10 + rng() * 22;
-    var mesa = new THREE.Mesh(new THREE.CylinderGeometry(6 + rng() * 12, 10 + rng() * 16, h, 7), rock);
+    var top = 6 + rng() * 12, bot = 10 + rng() * 16;
+    var mesa = new THREE.Mesh(new THREE.CylinderGeometry(top, bot, h, 9, 1), rock);
     mesa.position.set(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r);
     mesa.rotation.y = rng() * 3;
     scene.add(mesa);
+    var bands = 2 + Math.floor(rng() * 3);
+    for (var q = 0; q < bands; q++) {
+      var bh2 = 0.6 + rng() * 1.1;
+      var by = -2 + (q + 1) * (h / (bands + 1));
+      var rr = bot - (bot - top) * ((by + 2) / h);
+      var band = new THREE.Mesh(new THREE.CylinderGeometry(rr * 1.03, rr * 1.04, bh2, 9, 1),
+        q % 2 ? bandA : bandB);
+      band.position.set(mesa.position.x, by, mesa.position.z);
+      band.rotation.y = mesa.rotation.y;
+      scene.add(band);
+    }
+    var bluff = K.blob(bot * 2.1, 0.3);
+    bluff.position.set(mesa.position.x, 0.03, mesa.position.z);
+    scene.add(bluff);
   }
+  /* Scattered boulders and a dry tree at the square's edge. */
+  for (var bo = 0; bo < 16; bo++) {
+    var boa = rng() * Math.PI * 2, bor = 34 + rng() * 40;
+    var bs = 0.8 + rng() * 2.2;
+    var boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(bs, 0), rock);
+    boulder.position.set(Math.cos(boa) * bor, bs * 0.42, Math.sin(boa) * bor);
+    boulder.rotation.set(rng() * 3, rng() * 3, rng() * 3);
+    boulder.castShadow = true;
+    scene.add(boulder);
+  }
+  var barkMat = K.mat('wood', { color: 0x4b3728, rx: 1, ry: 4, seed: 74, rough: 0.95 });
+  var dead = new THREE.Group();
+  var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, 3.4, 9), barkMat);
+  trunk.position.y = 1.7;
+  dead.add(trunk);
+  [[0.5, 2.5, 0.6, -0.9], [-0.55, 2.9, -0.3, 0.85], [0.2, 3.2, -0.7, -0.6]].forEach(function (br) {
+    var limb = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.13, 1.7, 7), barkMat);
+    limb.position.set(br[0], br[1], br[2]);
+    limb.rotation.z = br[3];
+    limb.rotation.x = br[3] * 0.4;
+    dead.add(limb);
+  });
+  dead.position.set(-16, 0, 13);
+  dead.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
+  scene.add(dead);
 
   /* Town square: a well in the middle, crates for cover, low buildings around. */
-  var stone = new THREE.MeshStandardMaterial({ color: 0x6d6255, roughness: 0.9 });
-  var well = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 1.5, 16), stone);
+  var stone = K.mat('stone', { color: 0x8a8072, rx: 4, ry: 1, seed: 75, rough: 0.88 });
+  var well = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 1.5, 28), stone);
   well.position.y = 0.75;
   well.castShadow = true; well.receiveShadow = true;
   scene.add(well);
-  var roofPost = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.2, 6), new THREE.MeshStandardMaterial({ color: 0x4a3524 }));
+  var wellRim = new THREE.Mesh(new THREE.TorusGeometry(1.92, 0.11, 8, 28), stone);
+  wellRim.position.y = 1.5; wellRim.rotation.x = Math.PI / 2;
+  scene.add(wellRim);
+  var darkWater = new THREE.Mesh(new THREE.CircleGeometry(1.72, 28),
+    new THREE.MeshStandardMaterial({ color: 0x0c1518, roughness: 0.06, metalness: 0.3 }));
+  darkWater.rotation.x = -Math.PI / 2; darkWater.position.y = 1.2;
+  scene.add(darkWater);
+  var postMat = K.mat('wood', { color: 0x4a3524, rx: 1, ry: 3, seed: 76, rough: 0.9 });
+  var roofPost = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.2, 8), postMat);
   roofPost.position.set(-1.4, 2.2, 0); scene.add(roofPost);
   var roofPost2 = roofPost.clone(); roofPost2.position.x = 1.4; scene.add(roofPost2);
-  var roof = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.22, 2.6), new THREE.MeshStandardMaterial({ color: 0x3d2b1c }));
+  var roof = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.22, 2.6), K.mat('wood', { color: 0x3d2b1c, rx: 2, ry: 1, seed: 77, rough: 0.92 }));
   roof.position.set(0, 3.9, 0); roof.castShadow = true; scene.add(roof);
+  var ropeMatW = new THREE.MeshStandardMaterial({ color: 0x8a7550, roughness: 0.95 });
+  var ropeWell = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.3, 5), ropeMatW);
+  ropeWell.position.set(0, 2.7, 0);
+  scene.add(ropeWell);
+  var bucketMat = K.mat('metal', { color: 0x5a5048, rx: 1, ry: 2, seed: 78, rough: 0.6, metal: 0.5 });
+  var bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.3, 14), bucketMat);
+  bucket.position.set(0, 1.5, 0);
+  scene.add(bucket);
 
-  var wood = new THREE.MeshStandardMaterial({ color: 0x5a3f28, roughness: 0.94 });
+  var wood = K.mat('wood', { color: 0x5a3f28, rx: 2, ry: 2, seed: 79, rough: 0.93 });
   for (var c = 0; c < 7; c++) {
     var ca = rng() * Math.PI * 2, cr = 9 + rng() * 6;
     var crate = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.1, 1.2), wood);
@@ -70,6 +129,10 @@
     crate.castShadow = true; crate.receiveShadow = true;
     scene.add(crate);
   }
+  var roofMat = K.mat('rust', { color: 0x8a4a32, rx: 4, ry: 2, seed: 80, rough: 0.86, metal: 0.25 });
+  var winMat = new THREE.MeshStandardMaterial({ color: 0x141a20, roughness: 0.2, metalness: 0.35 });
+  var litMat = new THREE.MeshStandardMaterial({ color: 0x3a2412, emissive: 0xffa04a, emissiveIntensity: 0.75, roughness: 0.4 });
+  var houseLights = 0;
   for (var b = 0; b < 10; b++) {
     var ba = b / 10 * Math.PI * 2 + 0.3;
     var bw = 6 + rng() * 4, bh = 3.6 + rng() * 2.4;
@@ -78,6 +141,31 @@
     house.rotation.y = -ba;
     house.castShadow = true; house.receiveShadow = true;
     scene.add(house);
+    var eaves = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.9, 0.34, 6.2), roofMat);
+    eaves.position.set(house.position.x, bh + 0.1, house.position.z);
+    eaves.rotation.y = -ba;
+    eaves.castShadow = true;
+    scene.add(eaves);
+    var ridge = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.4, 0.5, 2.6), roofMat);
+    ridge.position.set(house.position.x, bh + 0.5, house.position.z);
+    ridge.rotation.y = -ba;
+    scene.add(ridge);
+    /* Two lit windows on the face turned toward the square. */
+    for (var wi = 0; wi < 2; wi++) {
+      var wg = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.0), (wi + b) % 3 ? winMat : litMat);
+      var wa = -ba + Math.PI;
+      wg.position.set(house.position.x + Math.cos(wa) * 2.79 + (wi ? 1.3 : -1.3) * Math.cos(wa + Math.PI / 2),
+        bh * 0.55,
+        house.position.z + Math.sin(wa) * 2.79 + (wi ? 1.3 : -1.3) * Math.sin(wa + Math.PI / 2));
+      wg.rotation.y = wa;
+      scene.add(wg);
+      if (houseLights < 4 && (wi + b) % 3 === 0) {
+        var wl = new THREE.PointLight(0xffb066, 0.5, 7);
+        wl.position.set(wg.position.x, wg.position.y, wg.position.z);
+        scene.add(wl);
+        houseLights++;
+      }
+    }
   }
 
   var muzzle = new THREE.PointLight(0xffd08a, 0, 12);
@@ -88,8 +176,8 @@
 
   var st = { run: false, ammo: 6, reload: 0, down: 0, town: 100, spawn: 1.5, fire: 0, yaw: 0, sway: 0 };
   var bandits = [];
-  var banditMats = [new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.9 }),
-                    new THREE.MeshStandardMaterial({ color: 0x2a2028, roughness: 0.9 })];
+  var banditMats = [K.mat('fabric', { color: 0x6a5040, rx: 1, ry: 1, seed: 81, rough: 0.9 }),
+                    K.mat('fabric', { color: 0x4a4050, rx: 1, ry: 1, seed: 82, rough: 0.9 })];
 
   function spawnBandit() {
     var a = Math.random() * Math.PI * 2;
@@ -197,6 +285,7 @@
       '<div class="row"><span>town</span><b>' + st.town + '</b></div>' +
       '<div class="row"><span>down</span><b>' + st.down + '</b></div>' +
       '<div class="row"><span>best</span><b>' + K.fmt(best.get()) + '</b></div>');
+    blown.userData.tick(dt, t);
     S.renderer.render(scene, camera);
   });
 
