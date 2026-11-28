@@ -163,5 +163,60 @@
     "mark": "BS",
     "cover": "covers/brick-storm.jpg",
     "url": "play.html?game=brick-storm"
+  },
+  {
+    "id": "neon-drift",
+    "name": "Neon Drift",
+    "sub": "Endless Neon Racer",
+    "genre": "Racing",
+    "controls": "A / D or arrow keys to steer, W / S throttle, Space to boost",
+    "description": "An endless neon highway at full speed. Weave between pylons, thread the glowing rings, and keep the boost bar alive.",
+    "mark": "ND",
+    "cover": "covers/neon-drift.jpg",
+    "url": "play.html?game=neon-drift"
+  },
+  {
+    "id": "canyon-run",
+    "name": "Canyon Run",
+    "sub": "Three-Lane Canyon Runner",
+    "genre": "Racing",
+    "controls": "A / D or arrow keys to change lane, Space to jump",
+    "description": "A three-lane sprint through a red canyon. Leap the boulders, change lanes on instinct, and grab embers for points.",
+    "mark": "CR",
+    "cover": "covers/canyon-run.jpg",
+    "url": "play.html?game=canyon-run"
+  },
+  {
+    "id": "skyward-stack",
+    "name": "Skyward Stack",
+    "sub": "Tower Timing",
+    "genre": "Arcade",
+    "controls": "Space or click to drop the block",
+    "description": "Drop each sliding block as close to the middle as you can. Every miss trims the tower and the next block with it.",
+    "mark": "SK",
+    "cover": "covers/skyward-stack.jpg",
+    "url": "play.html?game=skyward-stack"
+  },
+  {
+    "id": "arena-breaker",
+    "name": "Arena Breaker",
+    "sub": "Wave Arena Shooter",
+    "genre": "Arcade",
+    "controls": "WASD to move, mouse to aim, click to fire",
+    "description": "The floor is a ring and the shapes keep coming. Move, aim with the mouse, and hold the arena one wave at a time.",
+    "mark": "AB",
+    "cover": "covers/arena-breaker.jpg",
+    "url": "play.html?game=arena-breaker"
+  },
+  {
+    "id": "orbit-sweeper",
+    "name": "Orbit Sweeper",
+    "sub": "Ring Tunnel Flyer",
+    "genre": "Arcade",
+    "controls": "WASD or arrow keys to fly",
+    "description": "Fly a wireframe ring tunnel at speed. Grab the blue cores, slip past the red mines, and see how deep the tunnel goes.",
+    "mark": "OS",
+    "cover": "covers/orbit-sweeper.jpg",
+    "url": "play.html?game=orbit-sweeper"
   }
 ]

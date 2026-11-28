@@ -1,0 +1,22 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #05060a; color: #f5e9e9;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; }
+#hud { position: fixed; left: 14px; top: 12px; display: flex; flex-direction: column; gap: 4px;
+  font-size: 13px; letter-spacing: .09em; text-transform: uppercase; color: #ffb3bb;
+  text-shadow: 0 1px 6px rgba(0,0,0,.9); pointer-events: none; z-index: 3; }
+#hud b { color: #fff; font-size: 19px; letter-spacing: .04em; }
+#hud .row { display: flex; gap: 10px; align-items: baseline; }
+#scrim { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px;
+  background: radial-gradient(70% 70% at 50% 40%, rgba(120,10,25,.35), rgba(3,3,6,.88) 70%);
+  backdrop-filter: blur(3px); }
+#scrim.on { display: flex; }
+#scrim h1 { margin: 0; font-size: clamp(26px, 6vw, 46px); letter-spacing: .06em; text-transform: uppercase; }
+#scrim p { margin: 0; max-width: 34em; color: #d9b9bd; line-height: 1.5; font-size: 14px; }
+#scrim button { margin-top: 6px; padding: 12px 30px; border-radius: 999px; cursor: pointer;
+  border: 1px solid #ff4d63; background: linear-gradient(180deg, #c81f36, #7d0d1b); color: #fff;
+  font: inherit; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+#scrim button:hover { filter: brightness(1.12); }
+#note { position: fixed; right: 12px; bottom: 10px; font-size: 11px; letter-spacing: .08em;
+  color: #8d7378; z-index: 3; }

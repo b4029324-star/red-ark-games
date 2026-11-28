@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arena Breaker</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../_3d/base.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="scrim"><h1>Arena Breaker</h1><p>The floor is yours and the shapes keep coming. Move, aim with the mouse, and hold the ring.</p><button>START</button></div>
+<div id="note">WASD move · mouse aim · click to fire</div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../_3d/kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.RedArk3D;
+  var S = K.stage({ bg: 0x0b0e1a, fog: 0x0b0e1a, fogNear: 34, fogFar: 90, fov: 55 });
+  var scene = S.scene, camera = S.camera;
+  var hud = K.hud(), best = K.best('redark.arenabreaker.best');
+
+  scene.add(new THREE.HemisphereLight(0x7f9bff, 0x0a0a12, 0.85));
+  var key = new THREE.DirectionalLight(0xffe3d0, 1.15);
+  key.position.set(10, 22, 8);
+  scene.add(key);
+
+  var R = 19;
+  var floor = new THREE.Mesh(new THREE.CircleGeometry(R, 48), new THREE.MeshStandardMaterial({ color: 0x11131f, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+
+  var grid = new THREE.GridHelper(R * 2, 26, 0x2a3350, 0x1a2033);
+  grid.position.y = 0.01;
+  scene.add(grid);
+
+  var ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.22, 8, 80), new THREE.MeshBasicMaterial({ color: 0xff3355 }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.05;
+  scene.add(ring);
+
+  var hero = new THREE.Group();
+  var body = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.9, 1.5, 14), new THREE.MeshStandardMaterial({ color: 0xe8eef7, metalness: 0.3, roughness: 0.45 }));
+  body.position.y = 0.9;
+  hero.add(body);
+  var visor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.1), new THREE.MeshBasicMaterial({ color: 0x4be3ff }));
+  visor.position.set(0, 1.25, 0.62);
+  hero.add(visor);
+  var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0x2b3142 }));
+  barrel.rotation.x = Math.PI / 2;
+  barrel.position.set(0, 1.05, 0.75);
+  hero.add(barrel);
+  scene.add(hero);
+
+  var aim = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.6, 20), new THREE.MeshBasicMaterial({ color: 0xff4d63, side: THREE.DoubleSide }));
+  aim.rotation.x = -Math.PI / 2;
+  aim.position.y = 0.03;
+  scene.add(aim);
+
+  var enemies = [], shots = [];
+  for (var i = 0; i < 26; i++) {
+    var e = new THREE.Mesh(new THREE.IcosahedronGeometry(0.72, 0), new THREE.MeshStandardMaterial({ color: 0xff4d63, emissive: 0x5a0a16, emissiveIntensity: 1, flatShading: true }));
+    e.visible = false;
+    scene.add(e);
+    enemies.push(e);
+  }
+  for (i = 0; i < 14; i++) {
+    var b = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe066 }));
+    b.visible = false;
+    scene.add(b);
+    shots.push(b);
+  }
+
+  var st = { run: false, x: 0, z: 0, lives: 3, score: 0, wave: 1, kills: 0, cd: 0, t: 0, over: false };
+  var aimPt = new THREE.Vector3(0, 0, -6);
+  var raycaster = new THREE.Raycaster();
+  var ndc = new THREE.Vector2();
+  var plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.05);
+
+  var overlay = K.overlay();
+  function banner(t, s, l) { overlay.show(t, s, l, reset); }
+
+  function reset() {
+    st = { run: true, x: 0, z: 0, lives: 3, score: 0, wave: 1, kills: 0, cd: 0, t: 0, over: false };
+    enemies.forEach(function (e) { e.visible = false; });
+    shots.forEach(function (s) { s.visible = false; s.userData.v = null; });
+    hero.position.set(0, 0, 0);
+  }
+  banner('Arena Breaker', 'Move, aim with the mouse, and hold the ring. Best: ' + K.fmt(best.get()), 'START');
+
+  function endRun() {
+    st.run = false;
+    st.over = true;
+    if (st.score > best.get()) best.set(st.score);
+    banner('Overrun', 'Wave ' + st.wave + ', score ' + K.fmt(st.score) + '. Best: ' + K.fmt(best.get()), 'TRY AGAIN');
+  }
+
+  function spawnWave() {
+    var count = Math.min(12, 3 + st.wave);
+    for (var n = 0; n < count; n++) {
+      var e = null;
+      for (var i = 0; i < enemies.length; i++) if (!enemies[i].visible) { e = enemies[i]; break; }
+      if (!e) return;
+      var a = Math.random() * Math.PI * 2;
+      e.position.set(Math.cos(a) * (R - 1.5), 0.75, Math.sin(a) * (R - 1.5));
+      e.userData.speed = 2.1 + st.wave * 0.32 + Math.random() * 0.6;
+      e.visible = true;
+    }
+  }
+
+  function shoot() {
+    if (st.cd > 0 || !st.run) return;
+    st.cd = 0.16;
+    var b = null;
+    for (var i = 0; i < shots.length; i++) if (!shots[i].visible) { b = shots[i]; break; }
+    if (!b) return;
+    b.position.copy(hero.position).add(new THREE.Vector3(0, 1.05, 0));
+    var dir = aimPt.clone().sub(b.position);
+    dir.y = 0;
+    dir.normalize();
+    b.userData.v = dir.multiplyScalar(34);
+    b.userData.life = 1.4;
+    b.visible = true;
+    st.score += 1;
+  }
+
+  S.renderer.domElement.addEventListener('mousemove', function (ev) {
+    ndc.x = (ev.clientX / window.innerWidth) * 2 - 1;
+    ndc.y = -(ev.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(ndc, camera);
+    var hit = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(plane, hit)) {
+      aimPt.copy(hit);
+      aim.position.set(hit.x, 0.03, hit.z);
+    }
+  });
+  S.renderer.domElement.addEventListener('pointerdown', shoot);
+
+  K.loop(function (dt) {
+    if (!st.run) return;
+    st.t += dt;
+    st.cd = Math.max(0, st.cd - dt);
+
+    var mx = (K.keys.down('KeyD') || K.keys.down('ArrowRight') ? 1 : 0) - (K.keys.down('KeyA') || K.keys.down('ArrowLeft') ? 1 : 0);
+    var mz = (K.keys.down('KeyS') || K.keys.down('ArrowDown') ? 1 : 0) - (K.keys.down('KeyW') || K.keys.down('ArrowUp') ? 1 : 0);
+    var len = Math.hypot(mx, mz) || 1;
+    st.x += (mx / len) * 9.5 * dt;
+    st.z += (mz / len) * 9.5 * dt;
+    var d = Math.hypot(st.x, st.z);
+    if (d > R - 1.2) { st.x = (st.x / d) * (R - 1.2); st.z = (st.z / d) * (R - 1.2); }
+    hero.position.set(st.x, 0, st.z);
+    hero.rotation.y = Math.atan2(aimPt.x - st.x, aimPt.z - st.z);
+
+    if (st.kills >= 4 + st.wave * 2) { st.wave++; st.kills = 0; spawnWave(); }
+
+    enemies.forEach(function (e) {
+      if (!e.visible) return;
+      var dx = st.x - e.position.x, dz = st.z - e.position.z;
+      var dl = Math.hypot(dx, dz) || 1;
+      e.position.x += (dx / dl) * e.userData.speed * dt;
+      e.position.z += (dz / dl) * e.userData.speed * dt;
+      e.rotation.y += dt * 1.6;
+      e.position.y = 0.75 + Math.sin(st.t * 4 + e.position.x) * 0.12;
+      if (dl < 1.5) {
+        e.visible = false;
+        st.lives--;
+        if (st.lives <= 0) endRun();
+      }
+    });
+
+    shots.forEach(function (b) {
+      if (!b.visible || !b.userData.v) return;
+      b.position.addScaledVector(b.userData.v, dt);
+      b.userData.life -= dt;
+      if (b.userData.life <= 0) { b.visible = false; return; }
+      for (var i = 0; i < enemies.length; i++) {
+        var e = enemies[i];
+        if (!e.visible) continue;
+        if (e.position.distanceTo(b.position) < 1.05) {
+          e.visible = false;
+          b.visible = false;
+          st.score += 100;
+          st.kills++;
+          break;
+        }
+      }
+    });
+
+    if (enemies.filter(function (e) { return e.visible; }).length === 0 && st.run) spawnWave();
+
+    camera.position.set(st.x * 0.55 + 0.001, 24, st.z * 0.55 + 18);
+    camera.lookAt(st.x * 0.6, 0, st.z * 0.6 - 1.5);
+
+    hud.set('<div class="row"><b>' + K.fmt(st.score) + '</b><span>pts</span></div>' +
+      '<div class="row"><span>wave</span><b>' + st.wave + '</b></div>' +
+      '<div class="row"><span>lives</span><b>' + '♥'.repeat(Math.max(0, st.lives)) + '</b></div>');
+
+    S.renderer.render(scene, camera);
+  });
+})();
+</script>
+</body>
+</html>

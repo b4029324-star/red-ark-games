@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skyward Stack</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../_3d/base.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="scrim"><h1>Skyward Stack</h1><p>Time the drop. Every block you miss the middle of gets thinner — and the tower only has so much to give.</p><button>START</button></div>
+<div id="note">SPACE or click to drop</div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../_3d/kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.RedArk3D;
+  var S = K.stage({ bg: 0x0a0d18, fog: 0x0a0d18, fogNear: 40, fogFar: 130, fov: 46 });
+  var scene = S.scene, camera = S.camera;
+  var hud = K.hud(), best = K.best('redark.skywardstack.best');
+
+  scene.add(new THREE.HemisphereLight(0xa9c6ff, 0x14182a, 0.95));
+  var sun = new THREE.DirectionalLight(0xffe9d0, 1.25);
+  sun.position.set(12, 26, 14);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(512, 512);
+  scene.add(sun);
+
+  var ground = new THREE.Mesh(new THREE.CircleGeometry(26, 40), new THREE.MeshStandardMaterial({ color: 0x11162a, roughness: 1 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  var rim = new THREE.Mesh(new THREE.TorusGeometry(26, 0.12, 6, 60), new THREE.MeshBasicMaterial({ color: 0xff3355 }));
+  rim.rotation.x = -Math.PI / 2;
+  rim.position.y = 0.02;
+  scene.add(rim);
+
+  var BASE = 3.2, H = 0.72;
+  var tower = [];
+  var mover = null;
+  var st = { run: false, height: 0, width: BASE, depth: BASE, x: 0, z: 0, axis: 'x', dir: 1, speed: 3.4, score: 0, combo: 0, trail: 0 };
+
+  var COLORS = [0xff4257, 0xff9a3c, 0xffe066, 0x5ce1a8, 0x4bb8ff, 0xa77bff];
+
+  function colorFor(i) { return COLORS[i % COLORS.length]; }
+
+  function addBlock(w, d, x, z, y, color) {
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), new THREE.MeshStandardMaterial({ color: color, roughness: 0.55, metalness: 0.12 }));
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    scene.add(m);
+    tower.push(m);
+    return m;
+  }
+
+  function makeMover() {
+    var w = st.axis === 'x' ? st.width : st.width;
+    var d = st.depth;
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), new THREE.MeshStandardMaterial({ color: colorFor(st.height + 1), roughness: 0.45, metalness: 0.15, emissive: 0x120a14 }));
+    m.castShadow = true;
+    var y = H / 2 + st.height * H;
+    if (st.axis === 'x') {
+      m.position.set(-BASE * 1.7, y, st.z);
+    } else {
+      m.position.set(st.x, y, -BASE * 1.7);
+    }
+    scene.add(m);
+    mover = m;
+  }
+
+  function clearTower() {
+    tower.forEach(function (m) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
+    tower = [];
+    if (mover) { scene.remove(mover); mover = null; }
+  }
+
+  var overlay = K.overlay();
+  function banner(t, s, l) { overlay.show(t, s, l, reset); }
+
+  function reset() {
+    clearTower();
+    st = { run: true, height: 0, width: BASE, depth: BASE, x: 0, z: 0, axis: 'x', dir: 1, speed: 3.4, score: 0, combo: 0, trail: 0 };
+    addBlock(BASE, BASE, 0, 0, H / 2, 0x8899aa);
+    st.height = 1;
+    st.axis = 'x';
+    makeMover();
+  }
+  banner('Skyward Stack', 'Time the drop. Miss the middle and the block gets thinner. Best: ' + K.fmt(best.get()), 'START');
+
+  function endRun() {
+    st.run = false;
+    if (st.score > best.get()) best.set(Math.floor(st.score));
+    banner('Toppled at ' + K.fmt(st.height - 1), 'Score ' + K.fmt(st.score) + '. Best: ' + K.fmt(best.get()), 'STACK AGAIN');
+  }
+
+  function drop() {
+    if (!st.run || !mover) return;
+    var half, prevHalf, delta, overlap, offset;
+    var y = H / 2 + st.height * H;
+
+    if (st.axis === 'x') {
+      prevHalf = st.width / 2;
+      delta = mover.position.x - st.x;
+      overlap = st.width - Math.abs(delta);
+      if (overlap <= 0.12) { endRun(); return; }
+      offset = st.x + delta / 2;
+      st.width = overlap;
+      st.x = offset;
+      mover.position.x = offset;
+      mover.geometry.dispose();
+      mover.geometry = new THREE.BoxGeometry(overlap, H, st.depth);
+      st.axis = 'z';
+    } else {
+      delta = mover.position.z - st.z;
+      overlap = st.depth - Math.abs(delta);
+      if (overlap <= 0.12) { endRun(); return; }
+      offset = st.z + delta / 2;
+      st.depth = overlap;
+      st.z = offset;
+      mover.position.z = offset;
+      mover.geometry.dispose();
+      mover.geometry = new THREE.BoxGeometry(st.width, H, overlap);
+      st.axis = 'x';
+    }
+
+    var perfect = Math.abs(delta) < 0.16;
+    st.score += Math.round(60 + overlap * 22 + (perfect ? 180 : 0));
+    st.combo = perfect ? st.combo + 1 : 0;
+    st.height++;
+    st.speed = Math.min(9.5, 3.4 + st.height * 0.19);
+    mover.position.y = y;
+    mover = null;
+    makeMover();
+  }
+
+  document.getElementById('stage').addEventListener('pointerdown', function () { if (st.run) drop(); });
+
+  var dropFired = false;
+
+  K.loop(function (dt) {
+    if (!st.run) {
+      if (mover) mover.rotation.y += dt * 0.4;
+      return;
+    }
+    if (!mover) makeMover();
+
+    var reach = BASE * 1.7;
+    if (st.axis === 'x') {
+      mover.position.x += st.dir * st.speed * dt;
+      if (mover.position.x > reach) { mover.position.x = reach; st.dir = -1; }
+      if (mover.position.x < -reach) { mover.position.x = -reach; st.dir = 1; }
+    } else {
+      mover.position.z += st.dir * st.speed * dt;
+      if (mover.position.z > reach) { mover.position.z = reach; st.dir = -1; }
+      if (mover.position.z < -reach) { mover.position.z = -reach; st.dir = 1; }
+    }
+
+    if (K.keys.down('Space')) {
+      if (!dropFired) { dropFired = true; drop(); }
+    } else {
+      dropFired = false;
+    }
+
+    var topY = st.height * H;
+    camera.position.set(st.x + 11, topY + 7.5, st.z + 13);
+    camera.lookAt(st.x, Math.max(1, topY - 0.6), st.z);
+
+    hud.set('<div class="row"><b>' + K.fmt(st.height - 1) + '</b><span>blocks</span></div>' +
+      '<div class="row"><b>' + K.fmt(st.score) + '</b><span>pts</span></div>' +
+      '<div class="row"><span>combo</span><b>x' + st.combo + '</b></div>' +
+      '<div class="row"><span>size</span><b>' + st.width.toFixed(1) + '</b></div>');
+
+    S.renderer.render(scene, camera);
+  });
+})();
+</script>
+</body>
+</html>
