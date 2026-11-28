@@ -14,11 +14,11 @@
 (function (window) {
   'use strict';
 
-  var GENRE_ORDER = ['Racing', 'Sandbox', 'Horror', 'Arcade', 'Action', 'Survival', 'Fighting', 'Shooter'];
+  var GENRE_ORDER = ['Racing', 'Sandbox', 'Horror', 'Arcade', 'Action', 'Survival', 'Fighting', 'Shooter', 'Western', 'Story'];
   var COLORS = {
     Racing: '#ffb020', Sandbox: '#4fd1c5', Horror: '#ff4d6d', Arcade: '#a78bfa',
     Action: '#e32636', Survival: '#7fc86b', Fighting: '#ff8a65', Shooter: '#64a8ff',
-    Puzzle: '#f0c987', Party: '#ff7ab6'
+    Western: '#e0a04a', Story: '#b7a6ff', Puzzle: '#f0c987', Party: '#ff7ab6'
   };
   var cache = null;
   var pending = null;

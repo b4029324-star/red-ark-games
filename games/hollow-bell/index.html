@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hollow Bell</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../_3d/base.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="scrim"><h1>Hollow Bell</h1><p>The house went quiet when the bell cracked. Find its five pieces, and try not to let the thing in the hall find you first.</p><button>START</button></div>
+<div id="note">WASD walk &middot; drag mouse to look &middot; walk over a relic to take it</div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../_3d/kit.js"></script>
+<script src="../_3d/fp.js"></script>
+<script src="../_3d/actors.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.RedArk3D, A = window.RedArkActors;
+  var S = K.stage({ bg: 0x05070a, fog: 0x05070a, fogNear: 4, fogFar: 30, fov: 64, shadows: true, exposure: 1.1 });
+  var scene = S.scene, camera = S.camera;
+  var hud = K.hud(), best = K.best('redark.hollowbell.best');
+  var overlay = K.overlay();
+
+  scene.add(new THREE.HemisphereLight(0x3a4a66, 0x05070a, 0.16));
+
+  var floorTex = K.tex(256, 256, function (g, w, h) {
+    g.fillStyle = '#14161c'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 2600, 0.09, 40);
+    g.strokeStyle = 'rgba(120,140,170,.12)'; g.lineWidth = 3;
+    for (var i = 0; i <= 4; i++) {
+      g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke();
+      g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke();
+    }
+  }, 10, 10);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 44),
+    new THREE.MeshStandardMaterial({ map: floorTex, color: 0x8f97a6, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  var wallMat = new THREE.MeshStandardMaterial({ color: 0x1b1f27, roughness: 0.98 });
+  var colliders = [];
+  function wall(x, z, w, d, h) {
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h || 6, d), wallMat);
+    m.position.set(x, (h || 6) / 2, z);
+    m.castShadow = true; m.receiveShadow = true;
+    scene.add(m);
+    colliders.push({ x: x, z: z, hw: w / 2, hd: d / 2 });
+  }
+  wall(0, -17, 40, 0.8); wall(0, 17, 40, 0.8);
+  wall(-17, 0, 0.8, 34); wall(17, 0, 0.8, 34);
+  /* A loose colonnade so the hall reads as a maze without a heavy layout. */
+  [[-8, -8], [8, -8], [-8, 2], [8, 2], [-3, 9], [4, 9], [-9, 11], [9, 11]].forEach(function (p) {
+    var pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 7, 12), new THREE.MeshStandardMaterial({ color: 0x262b35, roughness: 0.9 }));
+    pillar.position.set(p[0], 3.5, p[1]);
+    pillar.castShadow = true;
+    scene.add(pillar);
+    colliders.push({ x: p[0], z: p[1], hw: 0.75, hd: 0.75 });
+  });
+  wall(4.5, -4, 6, 0.7, 5); wall(-6, 4, 0.7, 7, 5);
+
+  /* Flashlight: the only bright thing in the room. */
+  var torch = new THREE.SpotLight(0xfff3d6, 3.4, 26, 0.52, 0.45, 1.1);
+  torch.castShadow = true;
+  torch.shadow.mapSize.set(1024, 1024);
+  torch.shadow.camera.near = 0.5;
+  torch.shadow.camera.far = 28;
+  scene.add(torch);
+  scene.add(torch.target);
+
+  var RELICS = [
+    { x: 0, z: -5.5 }, { x: -11.5, z: -13 }, { x: 12, z: -12.5 }, { x: -12.5, z: 13.5 }, { x: 12.5, z: 14 }
+  ];
+  var relics = [];
+  var rng = K.rng(4102);
+  RELICS.forEach(function (r, i) {
+    var g = new THREE.Group();
+    var bell = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.62, 12),
+      new THREE.MeshStandardMaterial({ color: 0xd8b46a, emissive: 0xb27a1e, emissiveIntensity: 1.5, roughness: 0.35, metalness: 0.7 }));
+    bell.position.y = 0.75;
+    var base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.2, 12),
+      new THREE.MeshStandardMaterial({ color: 0x2b2f38, roughness: 0.8 }));
+    base.position.y = 0.1;
+    var halo = K.glow(0xffc46b, 2.6);
+    halo.position.y = 0.8;
+    var light = new THREE.PointLight(0xffb347, 1.5, 9);
+    light.position.y = 0.9;
+    g.add(bell); g.add(base); g.add(halo); g.add(light);
+    g.position.set(r.x, 0, r.z);
+    g.userData = { taken: false, phase: rng() * 6.28, halo: halo, light: light, bell: bell };
+    scene.add(g);
+    relics.push(g);
+  });
+
+  var rig = window.RedArkFP.rig({ camera: camera, x: 0, z: 1.5, yaw: 0, speed: 3.1, colliders: colliders, bounds: 16.2 });
+
+  var creature = A.figure({ cloth: 0x0f1116, accent: 0x2a0f14, skin: 0x2a2620, hat: 'hood', clothHood: 0x0c0e12, scale: 1.12 });
+  creature.visible = false;
+  creature.position.set(9, 0, -12);
+  scene.add(creature);
+
+  var st = { run: false, got: 0, whisper: 0, risk: 0, time: 0 };
+
+  function start() {
+    st.run = true; st.got = 0; st.whisper = 0; st.risk = 0; st.time = 0;
+    relics.forEach(function (g) {
+      g.visible = true;
+      g.userData.taken = false;
+      g.userData.light.intensity = 1.5;
+    });
+    creature.visible = false;
+    creature.position.set(9, 0, -12);
+    rig.at(0, 1.5, 0);
+    rig.enabled = true;
+  }
+
+  function finish(win) {
+    st.run = false;
+    rig.enabled = false;
+    if (win) {
+      var score = Math.max(0, Math.round(1200 - st.time * 12));
+      if (score > best.get()) best.set(score);
+      overlay.show('The bell is whole', 'Five pieces, one ring, and the house lets you out. ' + K.fmt(score) + ' points.', 'AGAIN', start);
+    } else {
+      overlay.show('It found you', 'The hall is quiet again. ' + st.got + ' of 5 pieces recovered.', 'TRY AGAIN', start);
+    }
+  }
+
+  K.loop(function (dt) {
+    var t = performance.now() / 1000;
+    if (st.run) {
+      st.time += dt;
+      rig.update(dt);
+
+      torch.position.copy(camera.position);
+      var dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      torch.target.position.copy(camera.position).addScaledVector(dir, 12);
+
+      relics.forEach(function (g) {
+        var u = g.userData;
+        if (u.taken) return;
+        u.bell.rotation.y += dt * 1.4;
+        u.bell.position.y = 0.78 + Math.sin(t * 2 + u.phase) * 0.06;
+        u.halo.material.opacity = 0.55 + Math.sin(t * 3 + u.phase) * 0.2;
+        if (Math.hypot(rig.pos.x - g.position.x, rig.pos.z - g.position.z) < 1.7) {
+          u.taken = true;
+          g.visible = false;
+          st.got++;
+          if (st.got === 1) {
+            creature.visible = true;
+            creature.position.set(rig.pos.x + 8, 0, rig.pos.z - 10);
+          }
+          if (st.got >= 5) finish(true);
+        }
+      });
+
+      if (creature.visible) {
+        var dx = rig.pos.x - creature.position.x, dz = rig.pos.z - creature.position.z;
+        var d = Math.hypot(dx, dz) || 0.001;
+        var speed = 0.85 + st.got * 0.16;
+        creature.position.x += dx / d * speed * dt;
+        creature.position.z += dz / d * speed * dt;
+        creature.rotation.y = Math.atan2(-dx, -dz) + Math.PI;
+        A.anim(creature, t, true, 1.15);
+        A.tick(creature, dt);
+        st.risk = Math.max(0, Math.min(1, 1 - (d - 1.2) / 12));
+        if (d < 1.15) finish(false);
+      } else {
+        st.risk = 0;
+      }
+      st.whisper = 0.5 + Math.sin(t * 0.7) * 0.5;
+    }
+
+    hud.set('<div class="row"><b>RELIC ' + st.got + '/5</b></div>' +
+      '<div class="row"><span>house</span><b>' + (st.got === 0 ? 'quiet' : st.risk > 0.6 ? 'breathing' : 'listening') + '</b></div>' +
+      '<div class="row"><span>best</span><b>' + K.fmt(best.get()) + '</b></div>');
+    S.renderer.render(scene, camera);
+  });
+
+  overlay.show('Hollow Bell', 'The house went quiet when the bell cracked. Find its five pieces, and try not to let the thing in the hall find you first.', 'START', start);
+})();
+</script>
+</body>
+</html>

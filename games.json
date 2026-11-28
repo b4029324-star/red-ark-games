@@ -218,5 +218,115 @@
     "mark": "OS",
     "cover": "covers/orbit-sweeper.jpg",
     "url": "play.html?game=orbit-sweeper"
+  },
+  {
+    "id": "iron-ring",
+    "name": "Iron Ring",
+    "sub": "Bare-Knuckle 3D Fighter",
+    "genre": "Fighting",
+    "controls": "WASD to move, SPACE to punch, SHIFT to guard",
+    "description": "A bare ring under one red lamp and a fighter who does not want to leave it. Circle, guard, and pick your punch before the round ends.",
+    "mark": "IR",
+    "cover": "covers/iron-ring.jpg",
+    "url": "play.html?game=iron-ring"
+  },
+  {
+    "id": "neon-dojo",
+    "name": "Neon Dojo",
+    "sub": "Cue Duel Fighter",
+    "genre": "Fighting",
+    "controls": "SPACE for a high counter, A and D to step",
+    "description": "A duel fought on timing, not on force. Read the cue, step the right way, and counter before the master does.",
+    "mark": "ND",
+    "cover": "covers/neon-dojo.jpg",
+    "url": "play.html?game=neon-dojo"
+  },
+  {
+    "id": "blockyard",
+    "name": "Blockyard",
+    "sub": "3D Block Sandbox",
+    "genre": "Sandbox",
+    "controls": "Click to place a block, right-click to remove, drag to orbit, 1-4 to paint",
+    "description": "An open yard, a grid, and a palette of paints. Stack blocks anywhere, change colours as you go, and build whatever the yard lets you hold up.",
+    "mark": "BY",
+    "cover": "covers/blockyard.jpg",
+    "url": "play.html?game=blockyard"
+  },
+  {
+    "id": "hollow-bell",
+    "name": "Hollow Bell",
+    "sub": "3D House Horror",
+    "genre": "Horror",
+    "controls": "WASD to walk, drag the mouse to look",
+    "description": "Five pieces of a broken bell are scattered through a house that keeps changing its mind about you. Collect them quietly. The house hears walking.",
+    "mark": "HB",
+    "cover": "covers/hollow-bell.jpg",
+    "url": "play.html?game=hollow-bell"
+  },
+  {
+    "id": "night-shift",
+    "name": "Night Shift",
+    "sub": "3D Night Guard Horror",
+    "genre": "Horror",
+    "controls": "WASD to walk, drag to look, E to log a station, SPACE to flash the lamp",
+    "description": "Six stations, one lamp, and a visitor who does not sign the book. Log every station before the shift ends, and keep the light between you and the hall.",
+    "mark": "NS",
+    "cover": "covers/night-shift.jpg",
+    "url": "play.html?game=night-shift"
+  },
+  {
+    "id": "dust-and-lead",
+    "name": "Dust & Lead",
+    "sub": "Western Quick-Draw Duel",
+    "genre": "Western",
+    "controls": "Click the moment the street says DRAW",
+    "description": "Five duels on a noon street. The draw is not the hard part, waiting for it is. Click too early and the street keeps your name.",
+    "mark": "DL",
+    "cover": "covers/dust-and-lead.jpg",
+    "url": "play.html?game=dust-and-lead"
+  },
+  {
+    "id": "red-mesa",
+    "name": "Red Mesa",
+    "sub": "Western Wave Defence",
+    "genre": "Western",
+    "controls": "Drag to aim, click to fire, R to reload six",
+    "description": "Raiders come up the mesa in waves and the town is behind you. Six shots, a reload you have to time, and a street that has to still be standing at the end.",
+    "mark": "RM",
+    "cover": "covers/red-mesa.jpg",
+    "url": "play.html?game=red-mesa"
+  },
+  {
+    "id": "breach-point",
+    "name": "Breach Point",
+    "sub": "First-Person Wave Shooter",
+    "genre": "Shooter",
+    "controls": "WASD to move, drag to look, click to fire, R to reload",
+    "description": "A corridor, a red light, and waves that come through the breach in order. Hold the line as long as you can and reload before the magazine decides for you.",
+    "mark": "BP",
+    "cover": "covers/breach-point.jpg",
+    "url": "play.html?game=breach-point"
+  },
+  {
+    "id": "last-light",
+    "name": "Last Light",
+    "sub": "Coastal Story",
+    "genre": "Story",
+    "controls": "WASD to walk, drag to look, click a choice",
+    "description": "The lamp has to be lit before the storm lands. Four people stand between you and the tower, and each one asks something you cannot take back.",
+    "mark": "LL",
+    "cover": "covers/last-light.jpg",
+    "url": "play.html?game=last-light"
+  },
+  {
+    "id": "paper-moon",
+    "name": "Paper Moon",
+    "sub": "Last-Train Story",
+    "genre": "Story",
+    "controls": "Press 1-3 to speak to a passenger, click a choice",
+    "description": "Three strangers on the last train, one question each. What you say becomes the country you arrive in.",
+    "mark": "PM",
+    "cover": "covers/paper-moon.jpg",
+    "url": "play.html?game=paper-moon"
   }
 ]

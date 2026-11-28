@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paper Moon</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../_3d/base.css">
+<style>
+#talk{position:fixed;inset:auto 0 0 0;z-index:6;display:none;justify-content:center;padding:18px}
+#talk .panel{max-width:620px;width:100%;background:rgba(20,15,12,.95);border:1px solid rgba(226,178,96,.55);border-radius:12px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.6);font:15px/1.55 system-ui,sans-serif;color:#f4ece0}
+#talk h2{margin:0 0 6px;font-size:13px;letter-spacing:.16em;color:#e2b260;text-transform:uppercase}
+#talk p{margin:0 0 14px;color:#ded2c2}
+#talk button{display:block;width:100%;margin:8px 0 0;padding:11px 14px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#f7f2ea;font:14px/1.4 system-ui,sans-serif;cursor:pointer}
+#talk button:hover{background:rgba(226,178,96,.2);border-color:rgba(226,178,96,.7)}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="scrim"><h1>Paper Moon</h1><p>Three strangers on the last train, and one question each. What you say becomes the country you arrive in.</p><button>BOARD</button></div>
+<div id="note">click a passenger or press 1&ndash;3 to talk</div>
+<div id="talk"><div class="panel"><h2></h2><p></p><div class="opts"></div></div></div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../_3d/kit.js"></script>
+<script src="../_3d/actors.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.RedArk3D, A = window.RedArkActors;
+  var S = K.stage({ bg: 0x0b0806, fog: 0x0b0806, fogNear: 8, fogFar: 34, fov: 55, shadows: true, exposure: 1.1 });
+  var scene = S.scene, camera = S.camera;
+  var hud = K.hud();
+  var overlay = K.overlay();
+  var panel = document.getElementById('talk');
+  var pTitle = panel.querySelector('h2'), pText = panel.querySelector('p'), pOpts = panel.querySelector('.opts');
+
+  scene.add(new THREE.HemisphereLight(0xffcf95, 0x120c08, 0.42));
+  var lamp1 = new THREE.PointLight(0xffb96a, 1.8, 14); lamp1.position.set(0, 2.5, 0); scene.add(lamp1);
+  var lamp2 = new THREE.PointLight(0xffb96a, 1.4, 12); lamp2.position.set(0, 2.5, -6); scene.add(lamp2);
+
+  var streaks = [];
+  /* Carriage shell: floor, ceiling, two walls with window strips. */
+  var woodMat = new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 0.86 });
+  var trimMat = new THREE.MeshStandardMaterial({ color: 0x8a5f34, roughness: 0.6, metalness: 0.35 });
+  var carpet = K.tex(128, 128, function (g, w, h) {
+    g.fillStyle = '#3a1f1c'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 1200, 0.12, 40);
+  }, 6, 6);
+  var floor = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.3, 17),
+    new THREE.MeshStandardMaterial({ map: carpet, color: 0xd8c49a, roughness: 0.92 }));
+  floor.position.set(0, -0.15, -3.5);
+  floor.receiveShadow = true;
+  scene.add(floor);
+  var ceil = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.25, 17), woodMat);
+  ceil.position.set(0, 2.9, -3.5);
+  scene.add(ceil);
+  [-3.2, 3.2].forEach(function (x) {
+    var wall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 3, 17), woodMat);
+    wall.position.set(x, 1.4, -3.5);
+    wall.receiveShadow = true;
+    scene.add(wall);
+    /* Window band + moving countryside lights. */
+    var glass = new THREE.Mesh(new THREE.PlaneGeometry(13, 1.1),
+      new THREE.MeshStandardMaterial({ color: 0x12202e, emissive: 0x1c3550, emissiveIntensity: 0.7, roughness: 0.4 }));
+    glass.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2;
+    glass.position.set(x > 0 ? x - 0.14 : x + 0.14, 1.85, -3.5);
+    scene.add(glass);
+    for (var i = 0; i < 7; i++) {
+      var streak = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.18),
+        new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.85 }));
+      streak.rotation.y = glass.rotation.y;
+      streak.position.set(glass.position.x + (x > 0 ? -0.02 : 0.02), 1.55 + Math.random() * 0.55, -3.5);
+      streak.userData.speed = 1.4 + Math.random() * 2.6;
+      scene.add(streak);
+      streaks.push(streak);
+    }
+  });
+
+  /* Seats: two rows of benches. */
+  [-1.9, 1.2].forEach(function (x) {
+    for (var i = 0; i < 4; i++) {
+      var seat = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.35, 1.5), woodMat);
+      seat.position.set(x, 0.5, -0.5 - i * 3.1);
+      seat.castShadow = true; seat.receiveShadow = true;
+      scene.add(seat);
+      var back = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.1, 1.5), woodMat);
+      back.position.set(x + (x < 0 ? -0.62 : 0.62), 1.02, -0.5 - i * 3.1);
+      back.castShadow = true;
+      scene.add(back);
+    }
+    var rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 13), trimMat);
+    rail.position.set(x, 2.2, -3.6);
+    scene.add(rail);
+  });
+
+  var PEOPLE = [
+    { name: 'The Violinist', seat: [-1.9, -1.0], look: { cloth: 0x2a2c3a, accent: 0x8a2f3c, skin: 0xc79a72 },
+      text: 'She has been playing the same four notes since the last station. "I am going to an audition I know I will fail," she says. "Should I play it anyway?"',
+      opts: [{ t: '"Play it. The notes are not the point."', v: 2 }, { t: '"Save yourself the trip. Go home."', v: -1 }] },
+    { name: 'The Soldier', seat: [1.2, -5.5], look: { cloth: 0x35312a, accent: 0x4d5a3a, skin: 0x9a7350 },
+      text: 'A uniform with the insignia taken off. "There is a letter in my pocket I have carried for two years. Post it, or burn it?"',
+      opts: [{ t: '"Post it. Somebody is still waiting."', v: 2 }, { t: '"Burn it. Let the dead rest."', v: 0 }] },
+    { name: 'The Child', seat: [-1.9, -9.0], look: { cloth: 0x3a2a20, accent: 0xd8b46a, skin: 0xc99b74 }, scale: 0.72,
+      text: 'A child with a paper moon on a string, holding it up to the window. "It is not the real one. Do you want to hold it anyway?"',
+      opts: [{ t: '"Yes. It is a good moon."', v: 2 }, { t: '"It is not real. Leave it."', v: -1 }] }
+  ];
+  var actors = PEOPLE.map(function (p) {
+    var f = A.figure({ cloth: p.look.cloth, accent: p.look.accent, skin: p.look.skin, hat: 'none', scale: p.scale || 1 });
+    f.position.set(p.seat[0], 0.68, p.seat[1]);
+    f.rotation.y = p.seat[0] < 0 ? Math.PI * 0.55 : -Math.PI * 0.55;
+    f.userData.talked = false;
+    scene.add(f);
+    return f;
+  });
+  var moon = new THREE.Mesh(new THREE.CircleGeometry(0.22, 20),
+    new THREE.MeshBasicMaterial({ color: 0xfff3d0, side: THREE.DoubleSide }));
+  moon.position.set(-1.9, 1.35, -8.6);
+  scene.add(moon);
+
+  var st = { run: false, active: -1, score: 0, talked: 0 };
+
+  function openPerson(i) {
+    if (!st.run || st.active >= 0 || actors[i].userData.talked) return;
+    var p = PEOPLE[i];
+    st.active = i;
+    pTitle.textContent = p.name;
+    pText.textContent = p.text;
+    pOpts.innerHTML = '';
+    p.opts.forEach(function (o) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = o.t;
+      btn.addEventListener('click', function () { answer(o.v, i); });
+      pOpts.appendChild(btn);
+    });
+    panel.style.display = 'flex';
+  }
+
+  function answer(v, i) {
+    if (st.active < 0) return;
+    st.score += v;
+    actors[i].userData.talked = true;
+    st.talked++;
+    st.active = -1;
+    panel.style.display = 'none';
+    if (st.talked >= PEOPLE.length) end();
+  }
+
+  function end() {
+    st.run = false;
+    var s = st.score;
+    var title, text;
+    if (s >= 5) {
+      title = 'The country at dawn';
+      text = 'You get off at a station with no name and three people get off with you. The violinist plays on the platform. The letter gets posted. The paper moon is still on its string, and the real one is just going out.';
+    } else if (s >= 2) {
+      title = 'A quiet arrival';
+      text = 'The train stops and everyone goes their own way with nothing said. Somewhere behind you a violin starts, then stops, and the platform empties.';
+    } else {
+      title = 'Nobody gets off';
+      text = 'The train reaches the end of the line and the doors open onto a country where nobody is waiting. You keep your seat. The paper moon keeps its shine.';
+    }
+    overlay.show(title, text, 'RIDE AGAIN', start);
+  }
+
+  function start() {
+    st.run = true; st.active = -1; st.score = 0; st.talked = 0;
+    actors.forEach(function (a) { a.userData.talked = false; });
+    panel.style.display = 'none';
+    camera.position.set(0, 1.75, 5.5);
+    camera.lookAt(0, 1.35, -2);
+  }
+
+  var ray = new THREE.Raycaster();
+  S.renderer.domElement.addEventListener('pointerdown', function (e) {
+    if (!st.run || st.active >= 0) return;
+    var r = S.renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(
+      ((e.clientX - r.left) / r.width) * 2 - 1,
+      -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+    var hits = ray.intersectObjects(actors, true);
+    if (!hits.length) return;
+    var obj = hits[0].object;
+    while (obj && actors.indexOf(obj) === -1) obj = obj.parent;
+    if (obj) openPerson(actors.indexOf(obj));
+  });
+
+  var was = {};
+  ['Digit1', 'Digit2', 'Digit3'].forEach(function (code, i) {
+    was[code] = false;
+  });
+
+  K.loop(function (dt) {
+    var t = performance.now() / 1000;
+    if (st.run) {
+      ['Digit1', 'Digit2', 'Digit3'].forEach(function (code, i) {
+        var d = K.keys.down(code);
+        if (d && !was[code]) openPerson(i);
+        was[code] = d;
+      });
+      actors.forEach(function (a, i) { A.anim(a, t + i * 1.7, false, 0.55); });
+      streaks.forEach(function (s) {
+        s.position.z += s.userData.speed * dt * 2.4;
+        if (s.position.z > 4.5) s.position.z = -11.5;
+        s.material.opacity = 0.28 + Math.abs(Math.sin(t * 3 + s.position.z)) * 0.6;
+      });
+      moon.rotation.z = Math.sin(t * 0.8) * 0.12;
+      /* Slow cinematic push down the carriage. */
+      camera.position.z = 5.5 - Math.sin(t * 0.12) * 0.35;
+      camera.position.y = 1.75 + Math.sin(t * 0.7) * 0.02;
+      camera.lookAt(0, 1.3, -2.2);
+      lamp1.intensity = 1.7 + Math.sin(t * 11) * 0.09;
+      lamp2.intensity = 1.35 + Math.sin(t * 9 + 2) * 0.08;
+    }
+
+    hud.set('<div class="row"><b>LAST TRAIN</b></div>' +
+      '<div class="row"><span>spoken to</span><b>' + st.talked + '/3</b></div>' +
+      '<div class="row"><span>carriage</span><b>' + (st.talked === 3 ? 'arriving' : 'running late') + '</b></div>');
+    S.renderer.render(scene, camera);
+  });
+
+  overlay.show('Paper Moon', 'Three strangers on the last train, and one question each. What you say becomes the country you arrive in.', 'BOARD', start);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neon Dojo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../_3d/base.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="scrim"><h1>Neon Dojo</h1><p>A master calls every strike before it lands. Read the cue, answer with the right counter, and build the kata without breaking rhythm.</p><button>START</button></div>
+<div id="note">SPACE high counter &middot; A step left &middot; D step right</div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../_3d/kit.js"></script>
+<script src="../_3d/actors.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.RedArk3D, A = window.RedArkActors;
+  var S = K.stage({ bg: 0x0a0714, fog: 0x0a0714, fogNear: 16, fogFar: 46, fov: 54, shadows: true, exposure: 1.08 });
+  var scene = S.scene, camera = S.camera;
+  var hud = K.hud(), best = K.best('redark.neondojo.best');
+  var overlay = K.overlay();
+
+  scene.add(new THREE.HemisphereLight(0x7f6bff, 0x120a1c, 0.5));
+  var sun = K.sun(scene, { color: 0xffe6ff, intensity: 1.5, x: 6, y: 16, z: 8, size: 14, far: 44 });
+
+  var matTex = K.tex(256, 256, function (g, w, h) {
+    g.fillStyle = '#2f2536'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 1600, 0.08, 50);
+    g.strokeStyle = 'rgba(255,220,255,.12)'; g.lineWidth = 2;
+    for (var i = 0; i <= 4; i++) {
+      g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke();
+      g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke();
+    }
+  }, 6, 6);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30),
+    new THREE.MeshStandardMaterial({ map: matTex, color: 0xc9b6c9, roughness: 0.85 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  var wallMat = new THREE.MeshStandardMaterial({ color: 0x241a30, roughness: 0.92 });
+  var paperMat = new THREE.MeshStandardMaterial({ color: 0x5b4468, emissive: 0x2a1236, emissiveIntensity: 0.9, roughness: 0.9 });
+  [-9, 9].forEach(function (x) {
+    var wall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 7, 22), wallMat);
+    wall.position.set(x, 3.5, 0); scene.add(wall);
+    for (var i = 0; i < 4; i++) {
+      var panel = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.6, 2.6), paperMat);
+      panel.position.set(x - Math.sign(x) * 0.32, 3.2, -7.5 + i * 5);
+      scene.add(panel);
+    }
+  });
+  var back = new THREE.Mesh(new THREE.BoxGeometry(22, 7, 0.6), wallMat);
+  back.position.set(0, 3.5, -11);
+  scene.add(back);
+
+  var lanterns = [];
+  [[-6, 3.6, -4, 0xff4d9e], [6, 3.9, -1, 0x4de1ff], [-5.5, 3.4, 5, 0xffb020]].forEach(function (L) {
+    var body = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10),
+      new THREE.MeshStandardMaterial({ color: L[3], emissive: L[3], emissiveIntensity: 1.6, roughness: 0.6 }));
+    body.position.set(L[0], L[1], L[2]);
+    scene.add(body);
+    var pl = new THREE.PointLight(L[3], 1.6, 18);
+    pl.position.copy(body.position);
+    scene.add(pl);
+    lanterns.push({ mesh: body, light: pl, base: body.position.y, phase: Math.random() * 6 });
+  });
+
+  var you = A.figure({ cloth: 0x1d2430, accent: 0x51c8ff, skin: 0xc9926e });
+  you.position.set(0, 0, 3.2);
+  you.rotation.y = 0;
+  scene.add(you);
+  var master = A.figure({ cloth: 0x2b0f1e, accent: 0xff4d6d, skin: 0xa9764f, hat: 'hood', clothHood: 0x2b0f1e, scale: 1.03 });
+  master.position.set(0, 0, -1.2);
+  master.rotation.y = Math.PI;
+  scene.add(master);
+
+  var CUES = {
+    HIGH: { key: 'Space', label: 'HIGH', hint: 'SPACE', colour: 0xff4d6d, lean: -0.26 },
+    LEFT: { key: 'KeyA', label: 'LEFT', hint: 'A', colour: 0x51c8ff, lean: 0.3 },
+    RIGHT: { key: 'KeyD', label: 'RIGHT', hint: 'D', colour: 0xffb020, lean: -0.3 }
+  };
+  var order = ['HIGH', 'LEFT', 'RIGHT'];
+
+  var st = { run: false, hp: 100, foeHp: 100, combo: 0, hits: 0, cue: null, cueT: 0, wait: 1.1, hurt: 0, lean: 0 };
+
+  function nextCue() {
+    st.cue = order[Math.floor(Math.random() * 3)];
+    st.cueT = 1.05;
+  }
+
+  function answer(which) {
+    if (!st.cue) return;
+    if (which === st.cue) {
+      st.combo++;
+      st.hits++;
+      st.foeHp = Math.max(0, st.foeHp - 5 - st.combo);
+      st.lean = CUES[which].lean;
+      A.hit(master, CUES[which].colour);
+      if (st.combo > best.get()) best.set(st.combo);
+      st.cue = null;
+      st.wait = Math.max(0.45, 1.05 - st.combo * 0.04);
+    } else {
+      st.hp = Math.max(0, st.hp - 11);
+      st.combo = 0;
+      st.hurt = 0.35;
+      st.cue = null;
+      st.wait = 0.9;
+      A.hit(you, 0xff2233);
+    }
+  }
+
+  function start() {
+    st.run = true; st.hp = 100; st.foeHp = 100; st.combo = 0; st.hits = 0;
+    st.cue = null; st.cueT = 0; st.wait = 1.0; st.hurt = 0;
+  }
+
+  function finish(title, sub) {
+    st.run = false;
+    overlay.show(title, sub + ' Best combo ' + K.fmt(best.get()) + '.', 'AGAIN', start);
+  }
+
+  var prev = {};
+  K.loop(function (dt) {
+    var t = performance.now() / 1000;
+    if (st.run) {
+      st.hurt = Math.max(0, st.hurt - dt);
+      st.lean *= Math.pow(0.0015, dt);
+      ['Space', 'KeyA', 'KeyD'].forEach(function (c) {
+        var down = K.keys.down(c);
+        if (down && !prev[c]) answer(c);
+        prev[c] = down;
+      });
+
+      if (st.cue) {
+        st.cueT -= dt;
+        if (st.cueT <= 0) {
+          st.cue = null;
+          st.hp = Math.max(0, st.hp - 9);
+          st.combo = 0;
+          st.hurt = 0.3;
+          st.wait = 0.85;
+          A.hit(you, 0xff2233);
+        }
+      } else {
+        st.wait -= dt;
+        if (st.wait <= 0) nextCue();
+      }
+
+      if (st.foeHp <= 0) finish('Kata complete', 'The master bows. ' + st.hits + ' counters, foe down.');
+      else if (st.hp <= 0) finish('Kata broken', 'The master is faster than the cue.');
+    }
+
+    A.anim(you, t, false, 1);
+    A.anim(master, t, false, 1);
+    A.tick(you, dt); A.tick(master, dt);
+    you.position.x += (st.lean * 0.8 - you.position.x) * Math.min(1, dt * 9);
+    master.rotation.y = Math.PI + (st.cue ? Math.sin(t * 18) * 0.02 : 0);
+
+    lanterns.forEach(function (L, i) {
+      L.mesh.position.y = L.base + Math.sin(t * 1.6 + L.phase) * 0.05;
+      L.light.intensity = 1.45 + Math.sin(t * 3 + i) * 0.22;
+    });
+
+    var shake = st.hurt > 0 ? Math.sin(t * 55) * st.hurt * 0.1 : 0;
+    camera.position.set(4.1 + shake, 2.7, 5.6);
+    camera.lookAt(0.2, 1.25, 0.9);
+
+    var cueText = st.cue ? CUES[st.cue].label + ' &rarr; ' + CUES[st.cue].hint + ' (' + st.cueT.toFixed(1) + 's)' : '&mdash;';
+    hud.set('<div class="row"><b>' + cueText + '</b></div>' +
+      '<div class="row"><span>combo</span><b>' + st.combo + '</b></div>' +
+      '<div class="row"><span>you</span><b>' + st.hp + '</b></div>' +
+      '<div class="row"><span>master</span><b>' + st.foeHp + '</b></div>');
+    S.renderer.render(scene, camera);
+  });
+
+  overlay.show('Neon Dojo', 'A master calls every strike before it lands. Read the cue, answer with the right counter, and build the kata without breaking rhythm.', 'START', start);
+})();
+</script>
+</body>
+</html>

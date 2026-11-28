@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Night Shift</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../_3d/base.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="scrim"><h1>Night Shift</h1><p>Six glass cases, one night guard, and a visitor who is not on the list. Log every station, and shine the lamp on whatever starts moving.</p><button>START</button></div>
+<div id="note">WASD walk &middot; drag to look &middot; E log a station &middot; SPACE flash the lamp</div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../_3d/kit.js"></script>
+<script src="../_3d/fp.js"></script>
+<script src="../_3d/actors.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.RedArk3D, A = window.RedArkActors;
+  var S = K.stage({ bg: 0x04060a, fog: 0x04060a, fogNear: 6, fogFar: 40, fov: 63, shadows: true, exposure: 1.08 });
+  var scene = S.scene, camera = S.camera;
+  var hud = K.hud(), best = K.best('redark.nightshift.best');
+  var overlay = K.overlay();
+
+  scene.add(new THREE.HemisphereLight(0x33425f, 0x04060a, 0.2));
+
+  var floorTex = K.tex(256, 256, function (g, w, h) {
+    g.fillStyle = '#12151b'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 2400, 0.08, 38);
+    g.strokeStyle = 'rgba(110,140,180,.14)'; g.lineWidth = 4;
+    g.strokeRect(0, 0, w, h);
+  }, 12, 6);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(48, 24),
+    new THREE.MeshStandardMaterial({ map: floorTex, color: 0x9aa6b8, roughness: 0.86 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  var wallMat = new THREE.MeshStandardMaterial({ color: 0x181c24, roughness: 0.97 });
+  var colliders = [];
+  function box(x, z, w, d, h, m, y) {
+    var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m || wallMat);
+    mesh.position.set(x, (y === undefined ? h / 2 : y), z);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    scene.add(mesh);
+    return mesh;
+  }
+  box(0, -12, 48, 0.8, 7);
+  box(0, 12, 48, 0.8, 7);
+  box(-23, 0, 0.8, 24, 7);
+  box(23, 0, 0.8, 24, 7);
+  colliders.push({ x: 0, z: -12, hw: 24, hd: 0.4 }, { x: 0, z: 12, hw: 24, hd: 0.4 },
+                 { x: -23, z: 0, hw: 0.4, hd: 12 }, { x: 23, z: 0, hw: 0.4, hd: 12 });
+
+  /* Glass display cases: a dark plinth, a lit vitrine and a weak fill light. */
+  var caseMat = new THREE.MeshStandardMaterial({ color: 0x1e2634, roughness: 0.5, metalness: 0.4 });
+  var glassMat = new THREE.MeshStandardMaterial({ color: 0xbcd7ff, transparent: true, opacity: 0.16, roughness: 0.1, metalness: 0.2 });
+  [[-14, -6], [-6, -7.5], [2, -6], [11, -7], [-16, 6], [-4, 7], [7, 6.5], [16, 6]].forEach(function (p, i) {
+    box(p[0], p[1], 2.4, 2.4, 1.0, caseMat);
+    var vit = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 2.2), glassMat);
+    vit.position.set(p[0], 1.7, p[1]);
+    scene.add(vit);
+    var glow = K.glow(i % 2 ? 0x8fd3ff : 0xffc46b, 1.5);
+    glow.position.set(p[0], 1.7, p[1]);
+    scene.add(glow);
+  });
+
+  var torch = new THREE.SpotLight(0xfff2d6, 3.0, 30, 0.5, 0.5, 1.05);
+  torch.castShadow = true;
+  torch.shadow.mapSize.set(1024, 1024);
+  scene.add(torch);
+  scene.add(torch.target);
+
+  var STATIONS = [[0, 3.5], [-9, -2], [9, -1], [-14, 8], [3, 8.5], [15, -3]];
+  var rings = STATIONS.map(function (p) {
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.05, 32),
+      new THREE.MeshStandardMaterial({ color: 0xffc46b, emissive: 0xffa53a, emissiveIntensity: 1.2, side: THREE.DoubleSide, roughness: 0.6 }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(p[0], 0.03, p[1]);
+    scene.add(ring);
+    return ring;
+  });
+
+  var rig = window.RedArkFP.rig({ camera: camera, x: 0, z: 8, yaw: 0, speed: 3.2, colliders: colliders, bounds: 22 });
+
+  var visitor = A.figure({ cloth: 0x14171d, accent: 0x25292f, skin: 0x3c3c40, hat: 'hood', clothHood: 0x101319, scale: 1.1 });
+  visitor.visible = false;
+  scene.add(visitor);
+
+  var st = { run: false, logs: 0, lamps: 3, threat: 0, spawn: 6, watching: false, time: 0, flash: 0 };
+
+  function logStation() {
+    if (!st.run) return;
+    for (var i = 0; i < STATIONS.length; i++) {
+      if (st.logged && st.logged[i]) continue;
+      if (Math.hypot(rig.pos.x - STATIONS[i][0], rig.pos.z - STATIONS[i][1]) < 1.9) {
+        st.logged[i] = true;
+        st.logs++;
+        rings[i].material.color.setHex(0x7fc86b);
+        rings[i].material.emissive.setHex(0x3f8f2f);
+        if (st.logs >= STATIONS.length) finish(true);
+        return;
+      }
+    }
+  }
+
+  function spawnVisitor() {
+    var side = Math.random() < 0.5 ? -1 : 1;
+    visitor.position.set(rig.pos.x + side * (10 + Math.random() * 8), 0, rig.pos.z + (Math.random() < 0.5 ? -9 : 9));
+    visitor.position.x = Math.max(-20, Math.min(20, visitor.position.x));
+    visitor.position.z = Math.max(-9, Math.min(9, visitor.position.z));
+    visitor.visible = true;
+    st.threat = 0;
+  }
+
+  function repel() {
+    if (!st.run || !visitor.visible) return;
+    var dir = new THREE.Vector3(rig.pos.x - visitor.position.x, 0, rig.pos.z - visitor.position.z).normalize();
+    var fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    var facing = fwd.x * -dir.x + fwd.z * -dir.z;
+    var dist = Math.hypot(rig.pos.x - visitor.position.x, rig.pos.z - visitor.position.z);
+    if (facing > 0.9 && dist < 24) {
+      visitor.visible = false;
+      st.spawn = 5 + Math.random() * 5;
+      st.flash = 0.35;
+    }
+  }
+
+  function start() {
+    st.run = true; st.logs = 0; st.lamps = 3; st.threat = 0; st.spawn = 6;
+    st.logged = {}; st.time = 0; st.flash = 0;
+    rings.forEach(function (r) {
+      r.material.color.setHex(0xffc46b);
+      r.material.emissive.setHex(0xffa53a);
+    });
+    visitor.visible = false;
+    rig.at(0, 8, 0);
+    rig.enabled = true;
+  }
+
+  function finish(win) {
+    st.run = false;
+    rig.enabled = false;
+    visitor.visible = false;
+    var score = st.logs * 100 - (3 - st.lamps) * 40;
+    if (win && score > best.get()) best.set(score);
+    overlay.show(win ? 'Shift complete' : 'Shift abandoned',
+      win ? 'Six stations logged, and the visitor never got close. ' + K.fmt(score) + ' points.' : 'The lamp went out with ' + st.logs + ' of 6 stations logged.',
+      'AGAIN', start);
+  }
+
+  var eWas = false, spaceWas = false;
+  K.loop(function (dt) {
+    var t = performance.now() / 1000;
+    if (st.run) {
+      st.time += dt;
+      rig.update(dt);
+      torch.position.copy(camera.position);
+      var fwd2 = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      torch.target.position.copy(camera.position).addScaledVector(fwd2, 14);
+
+      var e = K.keys.down('KeyE');
+      if (e && !eWas) logStation();
+      eWas = e;
+      var sp = K.keys.down('Space');
+      if (sp && !spaceWas) repel();
+      spaceWas = sp;
+
+      st.flash = Math.max(0, st.flash - dt);
+
+      if (!visitor.visible) {
+        st.spawn -= dt;
+        if (st.spawn <= 0) spawnVisitor();
+      } else {
+        var dx = rig.pos.x - visitor.position.x, dz = rig.pos.z - visitor.position.z;
+        var d = Math.hypot(dx, dz) || 0.001;
+        var speed = 0.62 + st.logs * 0.12;
+        visitor.position.x += dx / d * speed * dt;
+        visitor.position.z += dz / d * speed * dt;
+        visitor.rotation.y = Math.atan2(-dx, -dz) + Math.PI;
+        A.anim(visitor, t, true, 1.2);
+        A.tick(visitor, dt);
+        st.threat = Math.max(0, Math.min(1, 1 - (d - 1) / 14));
+        st.watching = d < 20;
+        if (d < 1.1) {
+          st.lamps--;
+          st.flash = 0.9;
+          A.hit(visitor, 0xff3355);
+          spawnVisitor();
+          if (st.lamps <= 0) finish(false);
+        }
+      }
+
+      rings.forEach(function (r, i) {
+        if (st.logged && st.logged[i]) return;
+        r.material.emissiveIntensity = 1.0 + Math.sin(t * 3 + i) * 0.35;
+      });
+    }
+
+    hud.set('<div class="row"><b>STATION ' + st.logs + '/6</b></div>' +
+      '<div class="row"><span>lamps</span><b>' + Math.max(0, st.lamps) + '</b></div>' +
+      '<div class="row"><span>visitor</span><b>' + (visitor.visible ? (st.threat > 0.55 ? 'close' : 'in the hall') : 'quiet') + '</b></div>' +
+      '<div class="row"><span>best</span><b>' + K.fmt(best.get()) + '</b></div>');
+    S.renderer.render(scene, camera);
+  });
+
+  overlay.show('Night Shift', 'Six glass cases, one night guard, and a visitor who is not on the list. Log every station, and shine the lamp on whatever starts moving.', 'START', start);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blockyard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../_3d/base.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="scrim"><h1>Blockyard</h1><p>An empty yard, sixteen rows of space and four crates of paint. Drag to orbit, click to stack, right-click to take a block back.</p><button>START</button></div>
+<div id="note">click place &middot; drag orbit &middot; right-click remove &middot; 1-4 paint</div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../_3d/kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.RedArk3D;
+  var S = K.stage({ bg: 0x141a23, fog: 0x141a23, fogNear: 34, fogFar: 92, fov: 52, shadows: true, exposure: 1.05 });
+  var scene = S.scene, camera = S.camera;
+  var hud = K.hud();
+  var overlay = K.overlay();
+
+  scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x222b38, 0.8));
+  var sun = K.sun(scene, { color: 0xfff0d8, intensity: 2.0, x: 14, y: 22, z: 12, size: 18, far: 70 });
+
+  var N = 16, HALF = N / 2;
+  var groundTex = K.tex(256, 256, function (g, w, h) {
+    g.fillStyle = '#1a1f27'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 2000, 0.09, 70);
+    g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 4;
+    g.strokeRect(0, 0, w, h);
+  }, 16, 16);
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(N, N),
+    new THREE.MeshStandardMaterial({ map: groundTex, color: 0x8f9aa8, roughness: 0.92 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  var grid = new THREE.GridHelper(N, N, 0xff4d63, 0x2d343d);
+  grid.position.y = 0.005;
+  scene.add(grid);
+
+  var PAINTS = [
+    { name: 'CRIMSON', colour: 0xd6263c },
+    { name: 'SAND', colour: 0xd9a05b },
+    { name: 'MINT', colour: 0x4fd1c5 },
+    { name: 'STEEL', colour: 0x9aa6c2 }
+  ];
+  var paint = 0;
+
+  var ghost = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.94, 0.94),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, roughness: 0.5 }));
+  ghost.visible = false;
+  scene.add(ghost);
+
+  var stacks = {};          /* "ix,iz" -> number of blocks */
+  var blocks = [];          /* {mesh, ix, iz, level} */
+  var cell = { ix: 0, iz: 0, level: 0, ok: false };
+
+  function keyOf(ix, iz) { return ix + ',' + iz; }
+
+  function blockAt(ix, iz, level, colour, animate) {
+    var m = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.94, 0.94),
+      new THREE.MeshStandardMaterial({ color: colour, roughness: 0.62, metalness: 0.12 }));
+    m.position.set(ix + 0.5, level + 0.5, iz + 0.5);
+    m.castShadow = true; m.receiveShadow = true;
+    m.userData.grow = animate ? 0.001 : 1;
+    scene.add(m);
+    blocks.push({ mesh: m, ix: ix, iz: iz, level: level });
+    return m;
+  }
+
+  function place() {
+    if (!cell.ok) return;
+    var k = keyOf(cell.ix, cell.iz);
+    var level = stacks[k] || 0;
+    if (level >= 8) return;
+    blockAt(cell.ix, cell.iz, level, PAINTS[paint].colour, true);
+    stacks[k] = level + 1;
+  }
+
+  function remove() {
+    if (!cell.ok) return;
+    for (var i = blocks.length - 1; i >= 0; i--) {
+      var b = blocks[i];
+      if (b.ix === cell.ix && b.iz === cell.iz) {
+        var k = keyOf(b.ix, b.iz);
+        scene.remove(b.mesh);
+        b.mesh.geometry.dispose();
+        b.mesh.material.dispose();
+        blocks.splice(i, 1);
+        stacks[k] = Math.max(0, (stacks[k] || 1) - 1);
+        return;
+      }
+    }
+  }
+
+  /* Orbit camera: drag to turn, wheel to zoom, and a click (no drag) places. */
+  var orbit = { yaw: 0.62, pitch: 0.72, dist: 22, dragging: false, px: 0, py: 0, moved: 0 };
+  var target = new THREE.Vector3(0, 1.2, 0);
+  var canvas = S.renderer.domElement;
+
+  function aim(x, y) {
+    var rect = canvas.getBoundingClientRect();
+    var ndc = new THREE.Vector2(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1);
+    var ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, camera);
+    var hit = new THREE.Raycaster().ray;
+    var t = -ray.ray.origin.y / ray.ray.direction.y;
+    var point = ray.ray.origin.clone().addScaledVector(ray.ray.direction, t);
+    var ix = Math.floor(point.x), iz = Math.floor(point.z);
+    cell.ix = ix; cell.iz = iz;
+    cell.level = stacks[keyOf(ix, iz)] || 0;
+    cell.ok = ix >= -HALF && ix < HALF && iz >= -HALF && iz < HALF && isFinite(point.x);
+    if (cell.ok) {
+      ghost.visible = true;
+      ghost.position.set(ix + 0.5, cell.level + 0.5, iz + 0.5);
+      ghost.material.color.setHex(PAINTS[paint].colour);
+    } else {
+      ghost.visible = false;
+    }
+    return hit;
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;
+    orbit.dragging = true; orbit.px = e.clientX; orbit.py = e.clientY; orbit.moved = 0;
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (orbit.dragging) {
+      var dx = e.clientX - orbit.px, dy = e.clientY - orbit.py;
+      orbit.moved += Math.abs(dx) + Math.abs(dy);
+      orbit.yaw -= dx * 0.006;
+      orbit.pitch = Math.max(0.18, Math.min(1.28, orbit.pitch + dy * 0.005));
+      orbit.px = e.clientX; orbit.py = e.clientY;
+      aim(e.clientX, e.clientY);
+    } else if (canvas) {
+      aim(e.clientX, e.clientY);
+    }
+  });
+  window.addEventListener('pointerup', function (e) {
+    if (orbit.dragging && orbit.moved < 7) { aim(e.clientX, e.clientY); place(); }
+    orbit.dragging = false;
+  });
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    orbit.dist = Math.max(8, Math.min(42, orbit.dist + e.deltaY * 0.02));
+  }, { passive: false });
+  canvas.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+    aim(e.clientX, e.clientY);
+    remove();
+  });
+
+  var prev = {};
+  var st = { run: false };
+
+  function start() { st.run = true; }
+
+  K.loop(function (dt) {
+    var t = performance.now() / 1000;
+    if (st.run) {
+      ['Digit1', 'Digit2', 'Digit3', 'Digit4'].forEach(function (c, i) {
+        var down = K.keys.down(c);
+        if (down && !prev[c]) paint = i;
+        prev[c] = down;
+      });
+    }
+
+    blocks.forEach(function (b) {
+      var g = b.mesh.userData.grow;
+      if (g < 1) {
+        g = Math.min(1, g + dt * 6);
+        b.mesh.userData.grow = g;
+        var s = 0.55 + g * 0.45;
+        b.mesh.scale.set(s, g, s);
+      }
+    });
+
+    var cx = target.x + Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * orbit.dist;
+    var cy = target.y + Math.sin(orbit.pitch) * orbit.dist;
+    var cz = target.z + Math.cos(orbit.yaw) * Math.cos(orbit.pitch) * orbit.dist;
+    camera.position.set(cx, cy, cz);
+    camera.lookAt(target);
+
+    if (ghost.visible) {
+      ghost.material.opacity = 0.16 + Math.sin(t * 4) * 0.06;
+      ghost.rotation.y = 0;
+    }
+
+    hud.set('<div class="row"><b>' + blocks.length + ' BLOCKS</b></div>' +
+      '<div class="row"><span>paint</span><b>' + PAINTS[paint].name + '</b></div>' +
+      '<div class="row"><span>cell</span><b>' + (cell.ok ? (cell.ix + ',' + cell.iz) : 'outside') + '</b></div>');
+    S.renderer.render(scene, camera);
+  });
+
+  overlay.show('Blockyard', 'An empty yard, sixteen rows of space and four crates of paint. Drag to orbit, click to stack, right-click to take a block back.', 'START', start);
+})();
+</script>
+</body>
+</html>

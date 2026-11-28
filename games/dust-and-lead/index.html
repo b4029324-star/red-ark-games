@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dust &amp; Lead</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../_3d/base.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="scrim"><h1>Dust &amp; Lead</h1><p>Five outlaws, one street, and a rule everyone knows: nobody draws before the call. Wait for it, then be faster than the other hand.</p><button>START</button></div>
+<div id="note">click only when the street says DRAW</div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../_3d/kit.js"></script>
+<script src="../_3d/actors.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.RedArk3D, A = window.RedArkActors;
+  var S = K.stage({ bg: 0x2a1608, fog: 0x3a220e, fogNear: 22, fogFar: 96, fov: 48, shadows: true, exposure: 1.1 });
+  var scene = S.scene, camera = S.camera;
+  var hud = K.hud(), best = K.best('redark.dustlead.best');
+  var overlay = K.overlay();
+
+  scene.add(new THREE.HemisphereLight(0xffd9a0, 0x2a1a0c, 0.62));
+  var sun = K.sun(scene, { color: 0xffb066, intensity: 2.6, x: -18, y: 8, z: -22, size: 26, far: 90 });
+  sun.shadow.camera.far = 110;
+
+  var dustTex = K.tex(256, 256, function (g, w, h) {
+    g.fillStyle = '#6b4a2c'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 3000, 0.12, 90);
+    g.fillStyle = 'rgba(210,170,120,.18)';
+    for (var i = 0; i < 40; i++) g.fillRect(Math.random() * w, Math.random() * h, 6 + Math.random() * 26, 2);
+  }, 14, 14);
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160),
+    new THREE.MeshStandardMaterial({ map: dustTex, color: 0xc9a97e, roughness: 0.98 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  /* Street: a dirt road with timber shopfronts either side. */
+  var wood = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.94 });
+  var plaster = new THREE.MeshStandardMaterial({ color: 0x8a7256, roughness: 0.95 });
+  var rng = K.rng(5510);
+  [-1, 1].forEach(function (side) {
+    for (var i = 0; i < 6; i++) {
+      var z = -22 + i * 8.6;
+      var bw = 4.2 + rng() * 1.6, bh = 4.4 + rng() * 2.2;
+      var b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 7.4), i % 2 ? plaster : wood);
+      b.position.set(side * (11 + rng() * 1.6), bh / 2, z);
+      b.castShadow = true; b.receiveShadow = true;
+      scene.add(b);
+      var porch = new THREE.Mesh(new THREE.BoxGeometry(bw + 1.6, 0.24, 2.4), wood);
+      porch.position.set(side * (10.1 + rng() * 1.2), 3.1, z);
+      porch.castShadow = true;
+      scene.add(porch);
+      var post1 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.1, 8), wood);
+      post1.position.set(side * 8.9, 1.55, z - 3);
+      var post2 = post1.clone(); post2.position.z = z + 3;
+      scene.add(post1); scene.add(post2);
+    }
+  });
+
+  /* Water tower silhouette so the skyline is not empty. */
+  var tower = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 3.2, 12), wood);
+  tower.position.set(-18, 9, -34);
+  scene.add(tower);
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (p) {
+    var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 7.6, 6), wood);
+    leg.position.set(-18 + p[0] * 1.8, 3.8, -34 + p[1] * 1.8);
+    scene.add(leg);
+  });
+
+  var hero = A.figure({ cloth: 0x2f3a45, accent: 0xd6263c, skin: 0xc08a62, hat: 'cowboy' });
+  hero.position.set(0, 0, 6.5);
+  hero.rotation.y = Math.PI;
+  scene.add(hero);
+  var heroArm = hero.userData.armR;
+
+  var outlaw = A.figure({ cloth: 0x3d2a20, accent: 0x2f2a2a, skin: 0x8d6247, hat: 'cowboy' });
+  outlaw.position.set(0, 0, -5.5);
+  scene.add(outlaw);
+
+  var st = { run: false, duel: 1, lives: 3, wins: 0, phase: 'idle', timer: 0, window: 0.95, reaction: 0, last: '', flash: 0, sag: 0 };
+
+  function nextDuel() {
+    st.phase = 'wait';
+    st.timer = 1.3 + Math.random() * 2.1;
+    st.window = Math.max(0.55, 0.95 - (st.duel - 1) * 0.09);
+    st.last = 'wait for it';
+    st.sag = 0;
+    outlaw.position.set((Math.random() - 0.5) * 2.4, 0, -5.5);
+    outlaw.rotation.y = 0;
+    hero.rotation.y = Math.PI;
+  }
+
+  function start() {
+    st.run = true; st.duel = 1; st.lives = 3; st.wins = 0; st.reaction = 0;
+    hero.position.set(0, 0, 6.5);
+    nextDuel();
+  }
+
+  function fail(reason) {
+    st.lives--;
+    st.again = true;
+    st.phase = 'done';
+    st.last = reason;
+    st.flash = 0.6;
+    A.hit(hero, 0xff2233);
+    if (st.lives <= 0) {
+      st.run = false;
+      overlay.show('Out of lead', 'Down after ' + st.wins + ' clean draws. Best reaction ' + (best.get() ? best.get() + ' ms' : 'none') + '.', 'TRY AGAIN', start);
+    } else {
+      st.timer = 1.4;
+    }
+  }
+
+  function advance() {
+    if (st.wins >= 5) {
+      st.run = false;
+      overlay.show('Street cleared', 'Five outlaws, five clean draws. Fastest ' + best.get() + ' ms.', 'AGAIN', start);
+      return;
+    }
+    st.duel++;
+    nextDuel();
+  }
+
+  function shoot() {
+    if (!st.run) return;
+    if (st.phase === 'draw') {
+      var ms = Math.round(st.timer * 1000);
+      st.reaction = ms;
+      if (!best.get() || ms < best.get()) best.set(ms);
+      st.wins++;
+      st.phase = 'done';
+      st.last = 'WIN ' + ms + ' ms';
+      st.sag = 1;
+      A.hit(outlaw, 0xff3355);
+      st.timer = 1.5;
+    } else if (st.phase === 'wait') {
+      fail('you drew early');
+    }
+  }
+
+  S.renderer.domElement.addEventListener('pointerdown', function (e) {
+    if (e.button === 0) shoot();
+  });
+
+  K.loop(function (dt) {
+    var t = performance.now() / 1000;
+    if (st.run) {
+      st.flash = Math.max(0, st.flash - dt);
+      if (st.phase === 'wait') {
+        st.timer -= dt;
+        if (st.timer <= 0) { st.phase = 'draw'; st.timer = st.window; }
+      } else if (st.phase === 'draw') {
+        st.timer -= dt;
+        if (st.timer <= 0) fail('too slow');
+      } else if (st.phase === 'done') {
+        st.timer -= dt;
+        if (st.timer <= 0) {
+          if (st.lives <= 0) return;
+          if (st.again) { st.again = false; nextDuel(); } else { advance(); }
+        }
+      }
+      A.anim(hero, t, false, 1);
+      A.anim(outlaw, t, false, 1);
+      A.tick(hero, dt); A.tick(outlaw, dt);
+      heroArm.rotation.x = -st.sag * 1.7;
+      outlaw.userData.armR.rotation.x = st.sag * 0.2;
+
+      /* Heat shimmer and a slow camera drift keep the street alive. */
+      camera.position.set(3.4 + Math.sin(t * 0.5) * 0.1, 1.95 + Math.sin(t * 1.1) * 0.02, 7.4);
+      camera.lookAt(0.2, 1.25, 0.4);
+    }
+
+    var status = st.phase === 'draw' ? 'DRAW!' : st.last.toString().toUpperCase();
+    hud.set('<div class="row"><b>' + status + '</b></div>' +
+      '<div class="row"><span>duel</span><b>' + Math.min(st.duel, 5) + '/5</b></div>' +
+      '<div class="row"><span>lives</span><b>' + Math.max(0, st.lives) + '</b></div>' +
+      '<div class="row"><span>last</span><b>' + (st.reaction ? st.reaction + ' ms' : '&mdash;') + '</b></div>');
+    S.renderer.render(scene, camera);
+  });
+
+  overlay.show('Dust & Lead', 'Five outlaws, one street, and a rule everyone knows: nobody draws before the call. Wait for it, then be faster than the other hand.', 'START', start);
+})();
+</script>
+</body>
+</html>

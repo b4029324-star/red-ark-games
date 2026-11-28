@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Last Light</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../_3d/base.css">
+<style>
+#story{position:fixed;inset:auto 0 0 0;z-index:6;display:none;justify-content:center;padding:18px}
+#story .panel{max-width:640px;width:100%;background:rgba(12,14,20,.94);border:1px solid rgba(214,38,60,.5);border-radius:12px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.6);font:15px/1.55 system-ui,sans-serif;color:#e8eaf0}
+#story h2{margin:0 0 6px;font-size:13px;letter-spacing:.16em;color:#ff8d9c;text-transform:uppercase}
+#story p{margin:0 0 14px;color:#cdd3df}
+#story button{display:block;width:100%;margin:8px 0 0;padding:11px 14px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#f0f2f7;font:14px/1.4 system-ui,sans-serif;cursor:pointer}
+#story button:hover{background:rgba(214,38,60,.22);border-color:rgba(214,38,60,.7)}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="scrim"><h1>Last Light</h1><p>The lamp has to be lit before the storm lands. Four things stand between you and the tower, and each one asks you a question you cannot take back.</p><button>BEGIN</button></div>
+<div id="note">WASD walk &middot; drag to look &middot; walk into a lit marker</div>
+<div id="story"><div class="panel"><h2></h2><p></p><div class="opts"></div></div></div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../_3d/kit.js"></script>
+<script src="../_3d/fp.js"></script>
+<script src="../_3d/actors.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.RedArk3D;
+  var S = K.stage({ bg: 0x0a1220, fog: 0x101c2e, fogNear: 16, fogFar: 78, fov: 62, shadows: true, exposure: 1.06 });
+  var scene = S.scene, camera = S.camera;
+  var hud = K.hud();
+  var overlay = K.overlay();
+  var panel = document.getElementById('story');
+  var panelTitle = panel.querySelector('h2');
+  var panelText = panel.querySelector('p');
+  var panelOpts = panel.querySelector('.opts');
+
+  scene.add(new THREE.HemisphereLight(0x8fb2e6, 0x0a1020, 0.5));
+  var moon = K.sun(scene, { color: 0xbcd2ff, intensity: 1.1, x: -26, y: 26, z: -34, size: 24, far: 120 });
+
+  var sandTex = K.tex(256, 256, function (g, w, h) {
+    g.fillStyle = '#3b3a38'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 2800, 0.1, 46);
+  }, 20, 20);
+  var beach = new THREE.Mesh(new THREE.PlaneGeometry(180, 180),
+    new THREE.MeshStandardMaterial({ map: sandTex, color: 0xb9bfc9, roughness: 0.97 }));
+  beach.rotation.x = -Math.PI / 2;
+  beach.receiveShadow = true;
+  scene.add(beach);
+
+  /* Sea: a big dark plane with a slow moving normal-ish sheen. */
+  var seaMat = new THREE.MeshStandardMaterial({ color: 0x0d1a2a, roughness: 0.22, metalness: 0.65 });
+  var sea = new THREE.Mesh(new THREE.PlaneGeometry(220, 120), seaMat);
+  sea.rotation.x = -Math.PI / 2;
+  sea.position.set(0, 0.05, -80);
+  scene.add(sea);
+
+  var rockMat = new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.95, flatShading: true });
+  var rng = K.rng(7723);
+  for (var i = 0; i < 22; i++) {
+    var r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8 + rng() * 2.4, 0), rockMat);
+    r.position.set((rng() - 0.5) * 70, 0.2, -6 - rng() * 34);
+    r.rotation.set(rng() * 3, rng() * 3, rng() * 3);
+    r.castShadow = true;
+    scene.add(r);
+  }
+
+  /* The tower on the headland. */
+  var towerMat = new THREE.MeshStandardMaterial({ color: 0xd8d4cc, roughness: 0.85 });
+  var tower = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 3.1, 14, 16), towerMat);
+  tower.position.set(-16, 7, -30);
+  tower.castShadow = true;
+  scene.add(tower);
+  var cabin = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 2.2, 16),
+    new THREE.MeshStandardMaterial({ color: 0x1c2128, roughness: 0.6, metalness: 0.4 }));
+  cabin.position.set(-16, 15, -30);
+  scene.add(cabin);
+  var lampGlow = K.glow(0xffe2a8, 4);
+  lampGlow.position.set(-16, 15, -30);
+  lampGlow.material.opacity = 0.1;
+  scene.add(lampGlow);
+
+  var BEATS = [
+    { x: 0, z: -6, title: 'The Keeper', text: 'An old keeper stands in the grass with an oil can and no coat. "Tower\'s dry," he says. "Take the can, or take my coat. Storm will want one of them."', a: 'Take the oil', b: 'Take the coat', fa: 'oil', fb: 'coat' },
+    { x: -9, z: -14, title: 'The Wreck', text: 'A boat has come apart on the rocks. A girl is dragging a crate of flares up the shingle. "Help me carry it," she says, "or go on and light the lamp and leave us dark."', a: 'Carry the flares', b: 'Go on to the lamp', fa: 'flares', fb: 'alone' },
+    { x: 7, z: -20, title: 'The Radio', text: 'A coastguard radio crackles in a tin hut. "Any station, any station, we have a boat in the bay and no bearing." The handset is warm. The tower is close.', a: 'Answer the radio', b: 'Keep walking', fa: 'answered', fb: 'silent' },
+    { x: -16, z: -24, title: 'The Door', text: 'The tower door is barred from the inside with a timber you cannot move alone. Someone is on the other side, breathing.', a: 'Knock and wait', b: 'Shoulder it open', fa: 'knocked', fb: 'broke' }
+  ];
+  var markers = BEATS.map(function (b) {
+    var g = new THREE.Group();
+    var post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.5, 8),
+      new THREE.MeshStandardMaterial({ color: 0x2a2f38, roughness: 0.7 }));
+    post.position.y = 0.75;
+    var light = K.glow(0xffd27a, 2.2);
+    light.position.y = 1.65;
+    var pt = new THREE.PointLight(0xffbe6a, 1.4, 8);
+    pt.position.y = 1.65;
+    g.add(post); g.add(light); g.add(pt);
+    g.position.set(b.x, 0, b.z);
+    g.userData = { done: false, glow: light };
+    scene.add(g);
+    return g;
+  });
+
+  var rig = window.RedArkFP.rig({ camera: camera, x: 0, z: 2, yaw: 0, speed: 3.4, colliders: [], bounds: 30 });
+
+  var st = { run: false, flags: {}, active: -1, done: 0, end: false };
+
+  function openBeat(i) {
+    var b = BEATS[i];
+    st.active = i;
+    rig.enabled = false;
+    panelTitle.textContent = b.title;
+    panelText.textContent = b.text;
+    panelOpts.innerHTML = '';
+    [['1  ' + b.a, b.fa], ['2  ' + b.b, b.fb]].forEach(function (o) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = o[0];
+      btn.addEventListener('click', function () { choose(o[1]); });
+      panelOpts.appendChild(btn);
+    });
+    panel.style.display = 'flex';
+  }
+
+  function choose(flag) {
+    if (st.active < 0) return;
+    st.flags[flag] = true;
+    markers[st.active].visible = false;
+    markers[st.active].userData.done = true;
+    st.done++;
+    st.active = -1;
+    panel.style.display = 'none';
+    rig.enabled = true;
+    if (st.done >= BEATS.length) st.end = true;
+  }
+
+  function showEnding() {
+    st.run = false;
+    rig.enabled = false;
+    var f = st.flags;
+    lampGlow.material.opacity = 0.9;
+    var title, text;
+    if (f.oil && f.answered) {
+      title = 'The lamp burns';
+      text = 'The wick takes, the beam swings out over the bay, and the radio keeps answering until dawn. The boat comes in on the flood tide. Nobody on the headland sleeps, and nobody is lost.';
+    } else if (f.oil) {
+      title = 'The lamp burns';
+      text = 'The beam swings out into the rain. Whoever was in the bay sees it, or does not, and you will never be told which. The tower keeps its light and loses its keeper.';
+    } else if (f.flares) {
+      title = 'Red over the water';
+      text = 'No lamp, but three flares over the rocks and a girl who knows how to hold them. The boat turns for the gap. The tower stays dark, and stays standing.';
+    } else {
+      title = 'The long dark';
+      text = 'The storm takes the headland and the tower stays cold. In the morning there is wreckage on the shingle, and one set of footprints going up the hill and none coming down.';
+    }
+    overlay.show(title, text, 'AGAIN', start);
+  }
+
+  function start() {
+    st.run = true; st.flags = {}; st.active = -1; st.done = 0; st.end = false;
+    markers.forEach(function (m) { m.visible = true; m.userData.done = false; });
+    lampGlow.material.opacity = 0.1;
+    panel.style.display = 'none';
+    rig.at(0, 2, 0);
+    rig.enabled = true;
+  }
+
+  K.loop(function (dt) {
+    var t = performance.now() / 1000;
+    if (st.run) {
+      rig.update(dt);
+      markers.forEach(function (m, i) {
+        if (m.userData.done) return;
+        m.userData.glow.material.opacity = 0.5 + Math.sin(t * 2.4 + i) * 0.22;
+        if (st.active < 0 && Math.hypot(rig.pos.x - BEATS[i].x, rig.pos.z - BEATS[i].z) < 2.2) openBeat(i);
+      });
+      if (st.end && st.active < 0) showEnding();
+      seaMat.color.setHex(0x0d1a2a);
+      sea.position.y = 0.05 + Math.sin(t * 0.6) * 0.02;
+      if (lampGlow.material.opacity > 0.1) {
+        var beam = 0xffe2a8;
+        lampGlow.material.color.setHex(beam);
+        lampGlow.rotation.z += dt * 0.6;
+      }
+    }
+
+    hud.set('<div class="row"><b>HEADLAND</b></div>' +
+      '<div class="row"><span>chapters</span><b>' + st.done + '/4</b></div>' +
+      '<div class="row"><span>storm</span><b>' + (st.done >= 3 ? 'landing' : 'building') + '</b></div>');
+    S.renderer.render(scene, camera);
+  });
+
+  overlay.show('Last Light', 'The lamp has to be lit before the storm lands. Four things stand between you and the tower, and each one asks you a question you cannot take back.', 'BEGIN', start);
+})();
+</script>
+</body>
+</html>

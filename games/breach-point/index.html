@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Breach Point</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../_3d/base.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="scrim"><h1>Breach Point</h1><p>A service corridor, four sealed doors and something coming up the length of it. Hold the line, count your rounds, and reload before the wave is on you.</p><button>START</button></div>
+<div id="note">WASD move &middot; drag to look &middot; click to fire &middot; R reloads</div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../_3d/kit.js"></script>
+<script src="../_3d/fp.js"></script>
+<script src="../_3d/actors.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.RedArk3D;
+  var S = K.stage({ bg: 0x070a0e, fog: 0x070a0e, fogNear: 14, fogFar: 64, fov: 66, shadows: true, exposure: 1.08 });
+  var scene = S.scene, camera = S.camera;
+  var hud = K.hud(), best = K.best('redark.breachpoint.best');
+  var overlay = K.overlay();
+
+  scene.add(new THREE.HemisphereLight(0x5f7ba8, 0x06080c, 0.36));
+  var strip1 = new THREE.PointLight(0x64a8ff, 1.9, 26); strip1.position.set(0, 4.4, -6); scene.add(strip1);
+  var strip2 = new THREE.PointLight(0xff4d63, 1.7, 24); strip2.position.set(0, 4.2, -24); scene.add(strip2);
+  var strip3 = new THREE.PointLight(0x64a8ff, 1.5, 22); strip3.position.set(0, 4.2, -42); scene.add(strip3);
+
+  var floorTex = K.tex(256, 256, function (g, w, h) {
+    g.fillStyle = '#12161c'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 2600, 0.09, 46);
+    g.strokeStyle = 'rgba(120,160,220,.16)'; g.lineWidth = 4;
+    g.strokeRect(0, 0, w, h);
+    for (var i = 0; i < 8; i++) { g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, i * 32, w, 2); }
+  }, 4, 26);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(11, 76),
+    new THREE.MeshStandardMaterial({ map: floorTex, color: 0x9aa6bd, roughness: 0.68, metalness: 0.28 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0, -32);
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  var panelMat = new THREE.MeshStandardMaterial({ color: 0x1b222c, roughness: 0.72, metalness: 0.35 });
+  var colliders = [];
+  [-5.6, 5.6].forEach(function (x) {
+    var wall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 5, 80), panelMat);
+    wall.position.set(x, 2.5, -32);
+    wall.receiveShadow = true;
+    scene.add(wall);
+    for (var i = 0; i < 8; i++) {
+      var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 76, 6),
+        new THREE.MeshStandardMaterial({ color: i % 2 ? 0x3a4452 : 0x54303a, roughness: 0.5, metalness: 0.6 }));
+      pipe.rotation.x = Math.PI / 2;
+      pipe.position.set(Math.sign(x) * 5.2, 1.4 + i * 0.36, -32);
+      scene.add(pipe);
+    }
+  });
+  var ceil = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.5, 80), panelMat);
+  ceil.position.set(0, 5, -32);
+  scene.add(ceil);
+  var backWall = new THREE.Mesh(new THREE.BoxGeometry(11.8, 5, 0.6), panelMat);
+  backWall.position.set(0, 2.5, -70);
+  scene.add(backWall);
+
+  /* Doorways and cover crates along the corridor. */
+  [-10, -26, -42, -58].forEach(function (z, i) {
+    var frame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.6, 0.3),
+      new THREE.MeshStandardMaterial({ color: 0x2a3440, emissive: i % 2 ? 0x14202c : 0x221014, emissiveIntensity: 0.8, roughness: 0.6, metalness: 0.4 }));
+    frame.position.set(-5.2, 1.8, z);
+    frame.rotation.y = Math.PI / 2;
+    scene.add(frame);
+  });
+  var crateMat = new THREE.MeshStandardMaterial({ color: 0x39434f, roughness: 0.7, metalness: 0.25 });
+  [[-3.2, -14], [3.4, -20], [-3.6, -32], [3.2, -40], [-3.4, -52]].forEach(function (p) {
+    var crate = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 1.5), crateMat);
+    crate.position.set(p[0], 0.6, p[1]);
+    crate.castShadow = true; crate.receiveShadow = true;
+    scene.add(crate);
+    colliders.push({ x: p[0], z: p[1], hw: 0.78, hd: 0.78 });
+  });
+
+  var rig = window.RedArkFP.rig({ camera: camera, x: 0, z: 2, yaw: 0, speed: 3.6, colliders: colliders, bounds: 68 });
+
+  var droneMat = new THREE.MeshStandardMaterial({ color: 0x2a3038, emissive: 0x8a1020, emissiveIntensity: 1.5, roughness: 0.4, metalness: 0.7 });
+  var drones = [];
+
+  var st = { run: false, ammo: 30, health: 100, kills: 0, wave: 1, spawn: 1, reload: 0, fire: 0, hurt: 0, waveKills: 0 };
+
+  function spawnDrone() {
+    var body = new THREE.Group();
+    var core = new THREE.Mesh(new THREE.OctahedronGeometry(0.52, 0), droneMat);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.07, 6, 18), droneMat);
+    ring.rotation.x = Math.PI / 2;
+    var eye = K.glow(0xff3355, 1.6);
+    body.add(core); body.add(ring); body.add(eye);
+    body.position.set((Math.random() - 0.5) * 8, 1.15 + Math.random() * 0.7, -60 - Math.random() * 6);
+    body.userData = { alive: true, ring: ring, speed: 1.5 + st.wave * 0.28, wave: Math.random() * 6 };
+    scene.add(body);
+    drones.push(body);
+  }
+
+  function start() {
+    st.run = true; st.ammo = 30; st.health = 100; st.kills = 0; st.wave = 1; st.spawn = 0.8;
+    st.reload = 0; st.waveKills = 0; st.hurt = 0;
+    drones.forEach(function (d) { scene.remove(d); });
+    drones = [];
+    rig.at(0, 2, 0);
+    rig.enabled = true;
+  }
+
+  function finish() {
+    st.run = false;
+    rig.enabled = false;
+    if (st.kills > best.get()) best.set(st.kills);
+    overlay.show('Position lost', st.kills + ' drones down, wave ' + st.wave + '. Best ' + K.fmt(best.get()) + '.', 'AGAIN', start);
+  }
+
+  function fire() {
+    if (!st.run || st.reload > 0) return;
+    if (st.ammo <= 0) { st.reload = 1.3; return; }
+    st.ammo--;
+    st.fire = 0.07;
+    var ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(0, 0), camera);
+    var hits = ray.intersectObjects(drones, true);
+    if (hits.length) {
+      var target = hits[0].object;
+      while (target && drones.indexOf(target) === -1) target = target.parent;
+      if (target) {
+        target.userData.alive = false;
+        scene.remove(target);
+        drones.splice(drones.indexOf(target), 1);
+        st.kills++;
+        st.waveKills++;
+        if (st.waveKills >= 4 + st.wave * 2) { st.wave++; st.waveKills = 0; }
+      }
+    }
+  }
+
+  var drag = false, lx = 0, moved = 0;
+  S.renderer.domElement.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;
+    drag = true; lx = e.clientX; moved = 0;
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    rig.yaw -= (e.clientX - lx) * 0.0032;
+    moved += Math.abs(e.clientX - lx);
+    lx = e.clientX;
+  });
+  window.addEventListener('pointerup', function () {
+    if (drag && moved < 6) fire();
+    drag = false;
+  });
+
+  K.loop(function (dt) {
+    var t = performance.now() / 1000;
+    if (st.run) {
+      st.fire = Math.max(0, st.fire - dt);
+      st.hurt = Math.max(0, st.hurt - dt);
+      rig.update(dt);
+
+      if (st.reload > 0) {
+        st.reload -= dt;
+        if (st.reload <= 0) { st.reload = 0; st.ammo = 30; }
+      } else if (K.keys.down('KeyR') && st.ammo < 30) {
+        st.reload = 1.25;
+      }
+
+      st.spawn -= dt;
+      if (st.spawn <= 0 && drones.length < 9) {
+        spawnDrone();
+        st.spawn = Math.max(0.5, 2.2 - st.wave * 0.14);
+      }
+
+      drones.forEach(function (d) {
+        d.userData.wave += dt * 4;
+        d.rotation.y += dt * 1.6;
+        d.userData.ring.rotation.z += dt * 2.2;
+        var dx = rig.pos.x - d.position.x, dz = rig.pos.z - d.position.z;
+        var dist = Math.hypot(dx, dz) || 0.001;
+        d.position.x += dx / dist * d.userData.speed * dt;
+        d.position.z += dz / dist * d.userData.speed * dt;
+        d.position.y = 1.15 + Math.sin(d.userData.wave) * 0.28;
+        if (dist < 1.0) {
+          st.health = Math.max(0, st.health - 11);
+          st.hurt = 0.35;
+          d.userData.alive = false;
+          scene.remove(d);
+        }
+      });
+      drones = drones.filter(function (d) { return d.userData.alive; });
+      if (st.health <= 0) finish();
+
+      strip1.intensity = 1.7 + Math.sin(t * 8) * 0.2;
+      strip2.intensity = 1.5 + Math.sin(t * 5 + 1) * 0.3;
+    }
+
+    S.renderer.render(scene, camera);
+
+    hud.set('<div class="row"><b>' + (st.reload > 0 ? 'RELOAD' : st.ammo + ' RNDS') + '</b></div>' +
+      '<div class="row"><span>health</span><b>' + st.health + '</b></div>' +
+      '<div class="row"><span>wave</span><b>' + st.wave + '</b></div>' +
+      '<div class="row"><span>down</span><b>' + st.kills + '</b></div>');
+  });
+
+  overlay.show('Breach Point', 'A service corridor, four sealed doors and something coming up the length of it. Hold the line, count your rounds, and reload before the wave is on you.', 'START', start);
+})();
+</script>
+</body>
+</html>

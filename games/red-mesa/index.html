@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Red Mesa</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../_3d/base.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="scrim"><h1>Red Mesa</h1><p>The mesa road is open and the town well is the only water for a day. Hold the square, keep the lever moving, and do not let them reach the middle.</p><button>START</button></div>
+<div id="note">drag to aim &middot; click to fire &middot; R reloads six</div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../_3d/kit.js"></script>
+<script src="../_3d/actors.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.RedArk3D, A = window.RedArkActors;
+  var S = K.stage({ bg: 0x3a220f, fog: 0x4a2a12, fogNear: 30, fogFar: 120, fov: 58, shadows: true, exposure: 1.08 });
+  var scene = S.scene, camera = S.camera;
+  var hud = K.hud(), best = K.best('redark.redmesa.best');
+  var overlay = K.overlay();
+
+  scene.add(new THREE.HemisphereLight(0xffd2a0, 0x2c1a0c, 0.68));
+  var sun = K.sun(scene, { color: 0xffb877, intensity: 2.5, x: -20, y: 14, z: -12, size: 30, far: 120 });
+
+  var dust = K.tex(256, 256, function (g, w, h) {
+    g.fillStyle = '#7a5330'; g.fillRect(0, 0, w, h);
+    K.grain(g, w, h, 3200, 0.12, 80);
+  }, 18, 18);
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220),
+    new THREE.MeshStandardMaterial({ map: dust, color: 0xc3a075, roughness: 0.99 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  /* Mesas on the horizon. */
+  var rock = new THREE.MeshStandardMaterial({ color: 0x8a4a2a, roughness: 0.95, flatShading: true });
+  var rng = K.rng(9931);
+  for (var m = 0; m < 14; m++) {
+    var a = rng() * Math.PI * 2, r = 70 + rng() * 34;
+    var h = 10 + rng() * 22;
+    var mesa = new THREE.Mesh(new THREE.CylinderGeometry(6 + rng() * 12, 10 + rng() * 16, h, 7), rock);
+    mesa.position.set(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r);
+    mesa.rotation.y = rng() * 3;
+    scene.add(mesa);
+  }
+
+  /* Town square: a well in the middle, crates for cover, low buildings around. */
+  var stone = new THREE.MeshStandardMaterial({ color: 0x6d6255, roughness: 0.9 });
+  var well = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 1.5, 16), stone);
+  well.position.y = 0.75;
+  well.castShadow = true; well.receiveShadow = true;
+  scene.add(well);
+  var roofPost = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.2, 6), new THREE.MeshStandardMaterial({ color: 0x4a3524 }));
+  roofPost.position.set(-1.4, 2.2, 0); scene.add(roofPost);
+  var roofPost2 = roofPost.clone(); roofPost2.position.x = 1.4; scene.add(roofPost2);
+  var roof = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.22, 2.6), new THREE.MeshStandardMaterial({ color: 0x3d2b1c }));
+  roof.position.set(0, 3.9, 0); roof.castShadow = true; scene.add(roof);
+
+  var wood = new THREE.MeshStandardMaterial({ color: 0x5a3f28, roughness: 0.94 });
+  for (var c = 0; c < 7; c++) {
+    var ca = rng() * Math.PI * 2, cr = 9 + rng() * 6;
+    var crate = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.1, 1.2), wood);
+    crate.position.set(Math.cos(ca) * cr, 0.55, Math.sin(ca) * cr);
+    crate.rotation.y = rng();
+    crate.castShadow = true; crate.receiveShadow = true;
+    scene.add(crate);
+  }
+  for (var b = 0; b < 10; b++) {
+    var ba = b / 10 * Math.PI * 2 + 0.3;
+    var bw = 6 + rng() * 4, bh = 3.6 + rng() * 2.4;
+    var house = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 5.5), b % 3 ? wood : stone);
+    house.position.set(Math.cos(ba) * 24, bh / 2, Math.sin(ba) * 24);
+    house.rotation.y = -ba;
+    house.castShadow = true; house.receiveShadow = true;
+    scene.add(house);
+  }
+
+  var muzzle = new THREE.PointLight(0xffd08a, 0, 12);
+  scene.add(muzzle);
+  var crosshair = document.createElement('div');
+  crosshair.style.cssText = 'position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,168,120,.85);border-radius:50%;z-index:4;pointer-events:none;box-shadow:0 0 8px rgba(255,80,60,.6)';
+  document.body.appendChild(crosshair);
+
+  var st = { run: false, ammo: 6, reload: 0, down: 0, town: 100, spawn: 1.5, fire: 0, yaw: 0, sway: 0 };
+  var bandits = [];
+  var banditMats = [new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.9 }),
+                    new THREE.MeshStandardMaterial({ color: 0x2a2028, roughness: 0.9 })];
+
+  function spawnBandit() {
+    var a = Math.random() * Math.PI * 2;
+    var r = 26 + Math.random() * 8;
+    var body = A.figure({ cloth: banditMats[Math.floor(Math.random() * 2)].color.getHex(), accent: 0x1c1410, skin: 0x8d6247, hat: 'cowboy', scale: 0.98 });
+    body.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+    body.userData.speed = 1.15 + Math.random() * 0.9;
+    body.userData.alive = true;
+    scene.add(body);
+    bandits.push(body);
+  }
+
+  function start() {
+    st.run = true; st.ammo = 6; st.reload = 0; st.down = 0; st.town = 100; st.spawn = 1.2; st.yaw = 0;
+    bandits.forEach(function (b) { scene.remove(b); });
+    bandits = [];
+    spawnBandit();
+  }
+
+  function finish() {
+    st.run = false;
+    if (st.down > best.get()) best.set(st.down);
+    overlay.show('The well is dry', st.down + ' bandits down before they took the square. Best ' + K.best('redark.redmesa.best').get() + '.', 'AGAIN', start);
+  }
+
+  function fire() {
+    if (!st.run || st.reload > 0) return;
+    if (st.ammo <= 0) { st.reload = 1.15; return; }
+    st.ammo--;
+    st.fire = 0.08;
+    var ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(0, 0), camera);
+    var hits = ray.intersectObjects(bandits, true);
+    if (hits.length && hits[0].distance < 60) {
+      var target = hits[0].object;
+      while (target && bandits.indexOf(target) === -1) target = target.parent;
+      if (target) {
+        target.userData.alive = false;
+        scene.remove(target);
+        bandits.splice(bandits.indexOf(target), 1);
+        st.down++;
+      }
+    }
+  }
+
+  var drag = false, lx = 0;
+  S.renderer.domElement.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;
+    drag = true; lx = e.clientX; st.moved = 0;
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    st.yaw += (e.clientX - lx) * 0.0034;
+    st.moved = (st.moved || 0) + Math.abs(e.clientX - lx);
+    lx = e.clientX;
+  });
+  window.addEventListener('pointerup', function (e) {
+    if (drag && (st.moved || 0) < 6) fire();
+    drag = false;
+  });
+
+  K.loop(function (dt) {
+    var t = performance.now() / 1000;
+    if (st.run) {
+      st.fire = Math.max(0, st.fire - dt);
+      if (st.reload > 0) {
+        st.reload -= dt;
+        if (st.reload <= 0) { st.reload = 0; st.ammo = 6; }
+      } else if (K.keys.down('KeyR') && st.ammo < 6) {
+        st.reload = 1.1;
+      }
+
+      st.spawn -= dt;
+      if (st.spawn <= 0 && bandits.length < 6) {
+        spawnBandit();
+        st.spawn = Math.max(1.1, 2.8 - st.down * 0.08);
+      }
+
+      bandits.forEach(function (b) {
+        var dx = -b.position.x, dz = -b.position.z;
+        var d = Math.hypot(dx, dz) || 0.001;
+        b.position.x += dx / d * b.userData.speed * dt;
+        b.position.z += dz / d * b.userData.speed * dt;
+        b.rotation.y = Math.atan2(-dx, -dz) + Math.PI;
+        A.anim(b, t, true, 1.1);
+        if (d < 2.4) {
+          st.town = Math.max(0, st.town - 14);
+          b.userData.alive = false;
+          scene.remove(b);
+        }
+      });
+      bandits = bandits.filter(function (b) { return b.userData.alive; });
+      if (st.town <= 0) finish();
+    }
+
+    muzzle.position.set(0, 1.6, 0.6);
+    muzzle.intensity = st.fire > 0 ? 9 : 0;
+
+    var cy = 2.6, dist = 8.2;
+    st.sway += dt;
+    camera.position.set(Math.sin(st.yaw) * dist, cy + Math.sin(st.sway * 1.6) * 0.03, Math.cos(st.yaw) * dist);
+    camera.lookAt(Math.sin(st.yaw) * -8, 1.5, Math.cos(st.yaw) * -8);
+
+    hud.set('<div class="row"><b>' + (st.reload > 0 ? 'RELOADING' : st.ammo + ' / 6') + '</b></div>' +
+      '<div class="row"><span>town</span><b>' + st.town + '</b></div>' +
+      '<div class="row"><span>down</span><b>' + st.down + '</b></div>' +
+      '<div class="row"><span>best</span><b>' + K.fmt(best.get()) + '</b></div>');
+    S.renderer.render(scene, camera);
+  });
+
+  overlay.show('Red Mesa', 'The mesa road is open and the town well is the only water for a day. Hold the square, keep the lever moving, and do not let them reach the middle.', 'START', start);
+})();
+</script>
+</body>
+</html>
