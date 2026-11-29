@@ -14,6 +14,7 @@
 <meta name="twitter:title" content="Home - Google Classroom">
 <meta name="twitter:description" content="Google Classroom helps students and teachers organize assignments, boost collaboration, and foster better communication.">
 <script src="cloak.js"></script>
+<script src="theme.js"></script>
 <style>
 :root{--bg:#090a0d;--panel:#14161b;--panel2:#1c2028;--red:#e32636;--text:#f4f4f5;--muted:#a5a7ad}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#241015 0,#090a0d 42%);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
@@ -62,6 +63,67 @@ footer a{color:#ddd;margin:0;text-decoration:none}
 .empty{grid-column:1/-1;border:1px dashed #454b56;border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
 .field select{width:100%;background:#0b0d11;color:white;border:1px solid #414651;border-radius:8px;padding:11px;font:inherit}
 @media(max-width:640px){header{flex-wrap:wrap;gap:10px}.cloak{order:3;width:100%;justify-content:space-between}}
+/* ---------- studio desk ---------- */
+.patch-ticker{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:9px 13px;border:1px solid #2c3038;border-radius:10px;background:linear-gradient(90deg,#17191f,#0e1014);overflow:hidden}
+.ticker-label{flex:0 0 auto;font-size:9.5px;letter-spacing:.15em;font-weight:900;color:var(--red);border:1px solid #e3263655;border-radius:99px;padding:4px 8px;background:#e3263614}
+.ticker-track{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.ticker-body{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1}
+.ticker-date{font-size:9.5px;font-weight:900;letter-spacing:.1em;color:#8d929b;flex:0 0 auto}
+.ticker-title{color:#f1f2f4;font-size:12.5px;white-space:nowrap;flex:0 0 auto}
+.ticker-text{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker-next{background:none;border:1px solid #3a3f49;color:#cfd2d8;border-radius:6px;width:22px;height:22px;cursor:pointer;line-height:1;font-size:14px;flex:0 0 auto}
+.ticker-next:hover{border-color:var(--red);color:#fff}
+.ticker-dots{display:flex;gap:5px;flex:0 0 auto}
+.ticker-dot{width:6px;height:6px;padding:0;border-radius:50%;border:0;background:#3d424c;cursor:pointer}
+.ticker-dot[aria-current="true"]{background:var(--red)}
+.studio-split{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+.labs-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lab-card,.studio-card,.poll-card{border:1px solid #2b2f37;border-radius:14px;padding:16px;background:linear-gradient(170deg,#161920,#0e1014)}
+.lab-card{display:flex;flex-direction:column;gap:8px}
+.lab-top{display:flex;align-items:center;gap:8px}
+.lab-badge{font-size:9.5px;font-weight:900;letter-spacing:.14em;color:#ffcf7a;border:1px solid #ffcf7a55;border-radius:99px;padding:3px 8px;background:#ffcf7a12}
+.lab-genre{font-size:10px;font-weight:800;letter-spacing:.1em;color:#9aa0aa;text-transform:uppercase}
+.lab-card h3{margin:2px 0 0;font-size:16px;letter-spacing:.4px}
+.lab-bar{height:6px;border-radius:99px;background:#22262e;overflow:hidden}
+.lab-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#ff8a5c);border-radius:99px}
+.lab-meta{display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:.08em;color:#9aa0aa}
+.lab-features{margin:0;padding-left:16px;color:var(--muted);font-size:12.5px;line-height:1.55}
+.lab-test{margin-top:auto;text-align:center;text-decoration:none;font-size:11.5px;font-weight:900;letter-spacing:.1em;color:#fff;background:var(--red);border-radius:8px;padding:9px 12px}
+.lab-test:hover{filter:brightness(1.12)}
+.poll-card h3,.studio-card h3{margin:6px 0 8px;font-size:17px;letter-spacing:.3px}
+.poll-card p,.studio-card p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.55}
+.card-kicker{font-size:9.5px;font-weight:900;letter-spacing:.16em;color:var(--red)}
+.poll-options{display:flex;flex-direction:column;gap:8px;margin:12px 0 10px}
+.poll-option{position:relative;display:flex;align-items:center;gap:8px;justify-content:space-between;background:#0f1217;border:1px solid #343943;border-radius:9px;padding:10px 12px;color:#e8e9ec;font:inherit;font-size:12.5px;cursor:pointer;overflow:hidden;text-align:left}
+.poll-option:hover:not(:disabled){border-color:var(--red)}
+.poll-option:disabled{cursor:default}
+.poll-option.is-mine{border-color:var(--red)}
+.poll-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#e3263626;transition:width .5s ease}
+.poll-label,.poll-score{position:relative;z-index:1}
+.poll-label{font-weight:700}
+.poll-score{font-size:11px;color:#b9bdc5;font-weight:800}
+.poll-foot{margin:0!important;font-size:11px!important;color:#8f939c!important}
+.spotlight{border-color:#e3263655;background:linear-gradient(160deg,#241216,#101216)}
+.spotlight h3{font-size:20px}
+.spot-note{font-size:11.5px!important;color:#8f939c!important;margin-top:10px!important}
+.bounty-target{color:#ffcf7a!important;font-weight:800;font-size:13px!important}
+.bounty-reward{font-size:12.5px!important}
+.bounty-reward b{color:#e8e9ec;letter-spacing:.08em;font-size:10.5px}
+.field-row{display:flex;gap:8px;margin:0 0 10px}
+.field-row .field{margin:0;flex:1}
+.field-row input{flex:1;min-width:0;background:#0b0d11;color:#fff;border:1px solid #414651;border-radius:8px;padding:9px 10px;font:inherit;font-size:12.5px}
+.card-btn{width:100%;border:0;border-radius:9px;background:var(--red);color:#fff;font:inherit;font-size:11.5px;font-weight:900;letter-spacing:.1em;padding:11px 12px;cursor:pointer}
+.card-btn:hover{filter:brightness(1.12)}
+.card-note{margin:9px 0 0!important;font-size:11.5px!important;color:#ffb86b!important}
+.champ-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.champ{display:flex;gap:12px;align-items:flex-start;border:1px solid #2b2f37;border-radius:12px;padding:14px;background:linear-gradient(170deg,#161920,#0e1014)}
+.champ-cup{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e3263618;border:1px solid #e3263644;color:#ffb3ba;font-size:16px}
+.champ-body h4{margin:0 0 3px;font-size:14px}
+.champ-badge{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.1em;color:#ffcf7a;border:1px solid #ffcf7a44;border-radius:99px;padding:2px 7px;background:#ffcf7a12}
+.champ-body p{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+.panic-pill{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:900;letter-spacing:.12em;color:#c9ccd3;border:1px solid #3a3f49;border-radius:99px;padding:5px 9px;background:#0f1217}
+.panic-pill b{font-size:12px;color:var(--red)}
+@media(max-width:900px){.studio-split{grid-template-columns:1fr}.labs-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -75,14 +137,44 @@ footer a{color:#ddd;margin:0;text-decoration:none}
 </select>
 <button class="secondary" id="cloakBlank" type="button" title="Continue in a clean tab with no address bar">OPEN IN ABOUT:BLANK</button>
 <span class="cloak-note" id="cloakNote" role="status" aria-live="polite" hidden></span>
+<span class="panic-pill" title="Press this key anywhere, even inside a game, to leave the page">PANIC <b id="panicPill">`</b></span>
 </div><button class="admin-open" id="adminButton">ADMIN</button></header>
 <main>
 <section class="hero"><div class="eyebrow">YOUR NEXT MATCH STARTS HERE</div><h1>PLAY YOUR<br><span style="color:var(--red)">NEXT GAME.</span></h1><p>Thirty full games made here, plus seven official games from other studios that run in this tab. Fifteen of them are 3D titles built here, with real lighting and shadows &mdash; the newest ten are Iron Ring, Neon Dojo, Blockyard, Hollow Bell, Night Shift, Dust &amp; Lead, Red Mesa, Breach Point, Last Light and Paper Moon. They join Ascend, Lemon Off-Road, Gali Sandbox, Dusty Drive, The Laughing House, Burger Rush, Hog Jog and Brick Storm, alongside <a href="#official" style="color:#ff8a93">Minecraft Classic, Slither.io and five more</a> — no downloads, no new tabs.</p></section>
+<div class="patch-ticker" id="studioTicker" aria-label="Latest studio patch notes" hidden></div>
 <section><div class="section-head"><h2>GAME LIBRARY</h2><small id="gameCount">15 GAMES</small></div>
 <div class="lib-tools"><div class="search-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
 <input id="search" type="search" placeholder="Search games, genres, controls&hellip;" aria-label="Search games" autocomplete="off"></div>
 <div class="pills" id="pills" role="group" aria-label="Filter games by genre"></div></div>
 <div class="grid" id="games"></div></section>
+<section id="labs" style="margin-top:34px"><div class="section-head"><h2>RED ARK LABS</h2><small>EARLY BUILDS &middot; THINGS WILL BREAK</small></div>
+<p class="muted" style="margin:0 0 16px;max-width:840px">Prototypes we are building in public. Every card is an unfinished build with the work still left on it: play it, break it, then tell us in the bug desk below. Progress bars are the studio's own estimate, not a promise.</p>
+<div class="studio-split"><div class="labs-grid" id="labsGrid"></div><aside class="poll-card" id="pollCard" aria-live="polite"></aside></div></section>
+<section id="community" style="margin-top:34px"><div class="section-head"><h2>STUDIO DESK</h2><small>PITCHES &middot; BOUNTIES &middot; BUG REPORTS</small></div>
+<p class="muted" style="margin:0 0 16px;max-width:840px">Submissions do not need an account and never touch a database. Each button opens a Gmail message already addressed and filled in: press send in Gmail and it reaches the studio inbox with your name on it.</p>
+<div class="studio-split">
+<article class="studio-card"><span class="card-kicker">CREATE-A-FIGHTER</span><h3>Pitch a hero</h3>
+<p>Name them, give them a weapon and a finisher. The best pitch takes the spotlight card and goes into a build.</p>
+<div class="field"><label for="pitchHero">HERO NAME</label><input id="pitchHero" maxlength="40" placeholder="Volt Harker" autocomplete="off"></div>
+<div class="field"><label for="pitchPower">POWER / WEAPON</label><input id="pitchPower" maxlength="90" placeholder="A street lamp cable used like a whip" autocomplete="off"></div>
+<div class="field"><label for="pitchFinisher">SIGNATURE FINISHER</label><input id="pitchFinisher" maxlength="90" placeholder="Blackout Drop" autocomplete="off"></div>
+<button class="card-btn" id="pitchSend" type="button">SEND PITCH VIA GMAIL</button>
+<p class="card-note" id="pitchNote" role="status" hidden></p></article>
+<article class="studio-card spotlight" id="heroSpotlight"></article>
+</div>
+<div class="studio-split" style="margin-top:16px">
+<article class="studio-card" id="bountyCard"></article>
+<article class="studio-card"><span class="card-kicker">GLITCH HUNTER</span><h3>Report a bug</h3>
+<p>One clear report beats ten angry ones. Say which game, what you did, and what happened.</p>
+<div class="field"><label for="bugGame">GAME</label><input id="bugGame" list="bugGameList" maxlength="60" placeholder="Start typing a game name" autocomplete="off"><datalist id="bugGameList"></datalist></div>
+<div class="field"><label for="bugWhat">WHAT HAPPENED</label><textarea id="bugWhat" maxlength="600" placeholder="The frame went black after the second wave."></textarea></div>
+<div class="field"><label for="bugSteps">STEPS TO REPRODUCE (OPTIONAL)</label><input id="bugSteps" maxlength="200" placeholder="Press play, wait for wave 2, open the moves drawer" autocomplete="off"></div>
+<button class="card-btn" id="bugSend" type="button">SEND BUG REPORT</button>
+<p class="card-note" id="bugNote" role="status" hidden></p></article>
+</div></section>
+<section id="champions" style="margin-top:34px"><div class="section-head"><h2>WALL OF CHAMPIONS</h2><small>BOUNTY WINNERS &middot; HERO CREATORS &middot; QA TESTERS</small></div>
+<p class="muted" style="margin:0 0 14px;max-width:840px">Permanent spots for the people who beat the bounty, pitched a hero that shipped, or found something real. No accounts, no leaderboard grinding &mdash; just names the studio put up itself.</p>
+<div class="champ-grid" id="championsGrid"></div></section>
 <section id="official" style="margin-top:34px"><div class="section-head"><h2>OFFICIAL GAMES</h2><small>7 GAMES &middot; PLAYABLE RIGHT HERE</small></div><p class="muted" style="margin:0 0 14px;max-width:820px">Games from other studios that have a free official browser version, opened live from the studio's own site inside this tab &mdash; nothing is copied, hosted or re-uploaded here. Minecraft Classic, Slither.io, Diep.io, Shell Shockers, Surviv.io, Skribbl.io and Venge.io. Each one loads only when you press play, so the page stays light on a low-memory machine.</p><div class="grid"><article class="game"><div class="game-art" style="background:linear-gradient(135deg,#7fc86b33,#17191f 65%);color:#7fc86b">MI</div>
 <div class="game-body"><h3>Minecraft Classic</h3><p>The original sandbox block game, free from Mojang. <span class="muted">Mojang Studios &middot; official site</span></p><a class="play" href="official.html?g=minecraft">PLAY IN TAB</a></div>
 <a class="game-hit" href="official.html?g=minecraft" tabindex="-1" aria-label="Play Minecraft Classic"></a></article><article class="game"><div class="game-art" style="background:linear-gradient(135deg,#4fd1c533,#17191f 65%);color:#4fd1c5">SL</div>
@@ -113,7 +205,7 @@ footer a{color:#ddd;margin:0;text-decoration:none}
 <div class="overlay" id="adminOverlay"><div class="modal">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Admin panel</h2><button class="secondary" id="logoutButton">LOCK</button></div>
 <p class="muted" id="adminStatus">Checking connection&hellip;</p>
-<div class="admin-tabs"><button class="primary" id="gamesTab">GAMES</button><button class="secondary" id="adsTab">ADS</button></div>
+<div class="admin-tabs"><button class="primary" id="gamesTab">GAMES</button><button class="secondary" id="adsTab">ADS</button><button class="secondary" id="studioTab">STUDIO</button></div>
 <div id="gamesAdmin">
 <h3>Add a game</h3>
 <div class="field"><label>GAME NAME</label><input id="newGameName" placeholder="Example: My New Game"></div>
@@ -133,11 +225,40 @@ footer a{color:#ddd;margin:0;text-decoration:none}
 <div class="actions"><button class="primary" id="addAd">ADD AD</button></div>
 <h3 style="margin-top:24px">Manage ads</h3><div class="admin-list" id="manageAds"></div>
 </div>
+<div id="studioAdmin" hidden>
+<h3>Studio email</h3>
+<div class="field"><label for="studioEmail">STUDIO EMAIL (every submission opens here)</label><input id="studioEmail" type="email" placeholder="you@gmail.com" autocomplete="off"></div>
+<p class="muted" id="studioEmailWarn" style="color:#ffb86b" hidden>This is still the placeholder address. Set your real Gmail and press SAVE STUDIO, or every pitch and bug report opens a draft to nobody.</p>
+<h3 style="margin-top:22px">Panic key</h3>
+<div class="field"><label for="studioPanic">ONE KEY THAT LEAVES THE PAGE (WORKS INSIDE A GAME)</label><input id="studioPanic" maxlength="1" placeholder="`" autocomplete="off"></div>
+<h3 style="margin-top:22px">Community hero of the week</h3>
+<div class="field"><label>HERO NAME</label><input id="studioHeroName" maxlength="40" placeholder="Volt Harker"></div>
+<div class="field"><label>POWER / WEAPON</label><input id="studioHeroPower" maxlength="120" placeholder="A street lamp cable used like a whip"></div>
+<div class="field"><label>SIGNATURE FINISHER</label><input id="studioHeroFinisher" maxlength="120" placeholder="Blackout Drop"></div>
+<h3 style="margin-top:22px">Weekly dev bounty</h3>
+<div class="field"><label>GAME</label><input id="studioBountyGame" maxlength="60" placeholder="Red Mesa"></div>
+<div class="field"><label>TARGET</label><input id="studioBountyTarget" maxlength="140" placeholder="Survive 8 waves with every shop still standing"></div>
+<div class="field"><label>DETAILS</label><textarea id="studioBountyNote" maxlength="400" placeholder="What the screenshot must show"></textarea></div>
+<div class="field"><label>REWARD</label><input id="studioBountyReward" maxlength="140" placeholder="Wall of Champions spot"></div>
+<h3 style="margin-top:22px">Update poll</h3>
+<div class="field"><label>QUESTION</label><input id="studioPollQ" maxlength="120" placeholder="Which mode should the next update add?"></div>
+<div class="field"><label>OPTIONS (ONE PER LINE, 2&ndash;6)</label><textarea id="studioPollOptions" placeholder="Tag-team fights"></textarea></div>
+<label class="muted" style="display:flex;gap:8px;align-items:center;font-size:12px"><input type="checkbox" id="studioPollReset"> Reset the vote counts when saving</label>
+<h3 style="margin-top:22px">Patch notes</h3>
+<div class="field"><label>ONE PER LINE &middot; DATE | TITLE | BODY</label><textarea id="studioPatches" style="min-height:120px" placeholder="2026-11-27 | Realism pass | Painted materials and new lighting."></textarea></div>
+<h3 style="margin-top:22px">RED ARK LABS</h3>
+<div class="field"><label>ONE PER LINE &middot; NAME | GENRE | PERCENT | FEATURES (SEMICOLONS) | LINK | BADGE</label><textarea id="studioLabs" style="min-height:120px" placeholder="Iron Ring: Tag Team | Fighting | 62 | Two fighters; Tag switch | play.html?game=iron-ring | ALPHA"></textarea></div>
+<h3 style="margin-top:22px">Wall of champions</h3>
+<div class="field"><label>ONE PER LINE &middot; NAME | BADGE | NOTE</label><textarea id="studioChampions" style="min-height:110px" placeholder="Ash K. | Bounty Winner | Red Mesa, 11 waves."></textarea></div>
+<div class="actions"><button class="primary" id="studioSave">SAVE STUDIO</button></div>
+<p class="muted" id="studioStatus"></p>
+</div>
 <div class="warning">Games and ads you add here are stored in your Supabase database and appear for every visitor on every device. Only your signed-in account can write: the database refuses changes from anonymous visitors (Row Level Security). If <code>cloud-config.js</code> is empty, the panel falls back to saving in this browser only.</div>
 </div></div>
 <script src="cloud-config.js"></script>
 <script src="redark-cloud.js"></script>
 <script src="library.js"></script>
+<script src="studio.js"></script>
 <script>
 (() => {
 const LOCAL_PASSWORD = "39"; // offline fallback only; see cloud-config.js
@@ -673,8 +794,60 @@ $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBut
 $("adminEmail").addEventListener("keydown",e=>{if(e.key==="Enter")$("adminPassword").focus();});
 $("logoutButton").onclick=async()=>{adminUnlocked=false;$("adminOverlay").classList.remove("show");$("adminPassword").value="";if(cloudOn){await cloud.signOut();setStatus("Signed out. Visitors can still read the live games and ads.");}};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$($(b).dataset.close).classList.remove("show"));
-$("gamesTab").onclick=()=>{$("gamesAdmin").hidden=false;$("adsAdmin").hidden=true;$("gamesTab").className="primary";$("adsTab").className="secondary";};
-$("adsTab").onclick=()=>{$("gamesAdmin").hidden=true;$("adsAdmin").hidden=false;$("gamesTab").className="secondary";$("adsTab").className="primary";};
+const studio=window.RedArkStudio||null;
+function showAdminTab(which){
+  $("gamesAdmin").hidden=which!=="games";$("adsAdmin").hidden=which!=="ads";$("studioAdmin").hidden=which!=="studio";
+  $("gamesTab").className=which==="games"?"primary":"secondary";
+  $("adsTab").className=which==="ads"?"primary":"secondary";
+  $("studioTab").className=which==="studio"?"primary":"secondary";
+  if(which==="studio")fillStudio();
+}
+function fillStudio(){
+  if(!studio)return;
+  const s=studio.settings(),placeholder="YOUR_GMAIL@gmail.com";
+  $("studioEmail").value=s.studio_email===placeholder?"":(s.studio_email||"");
+  $("studioPanic").value=s.panic_key||"`";
+  $("studioHeroName").value=s.hero_name||"";$("studioHeroPower").value=s.hero_power||"";$("studioHeroFinisher").value=s.hero_finisher||"";
+  $("studioBountyGame").value=s.bounty_game||"";$("studioBountyTarget").value=s.bounty_target||"";
+  $("studioBountyNote").value=s.bounty_note||"";$("studioBountyReward").value=s.bounty_reward||"";
+  const poll=(studio.data()||{}).poll||{question:"",options:[]};
+  $("studioPollQ").value=poll.question||"";
+  $("studioPollOptions").value=(poll.options||[]).join("\n");
+  $("studioPatches").value=studio.textPatches();
+  $("studioLabs").value=studio.textLabs();
+  $("studioChampions").value=studio.textChampions();
+}
+$("gamesTab").onclick=()=>showAdminTab("games");
+$("adsTab").onclick=()=>showAdminTab("ads");
+$("studioTab").onclick=()=>showAdminTab("studio");
+$("studioSave").onclick=async()=>{
+  if(!studio){$("studioStatus").textContent="The studio script did not load.";return;}
+  const btn=$("studioSave");btn.disabled=true;$("studioStatus").textContent="Saving…";
+  const options=$("studioPollOptions").value.split("\n").map(v=>v.trim()).filter(Boolean);
+  try{
+    await studio.saveSettings({
+      studio_email:$("studioEmail").value.trim()||"YOUR_GMAIL@gmail.com",
+      panic_key:($("studioPanic").value||"`").slice(0,1),
+      hero_name:$("studioHeroName").value.trim(),
+      hero_power:$("studioHeroPower").value.trim(),
+      hero_finisher:$("studioHeroFinisher").value.trim(),
+      bounty_game:$("studioBountyGame").value.trim(),
+      bounty_target:$("studioBountyTarget").value.trim(),
+      bounty_note:$("studioBountyNote").value.trim(),
+      bounty_reward:$("studioBountyReward").value.trim()
+    });
+    await studio.replacePatches(studio.parsePatches($("studioPatches").value));
+    await studio.replaceLabs(studio.parseLabs($("studioLabs").value));
+    await studio.replaceChampions(studio.parseChampions($("studioChampions").value));
+    if(options.length>1)await studio.savePoll($("studioPollQ").value.trim()||"Which mode next?",options,$("studioPollReset").checked);
+    $("studioPollReset").checked=false;
+    studio.renderAll();fillStudio();
+    $("studioEmailWarn").hidden=studio.settings().studio_email!=="YOUR_GMAIL@gmail.com";
+    $("studioStatus").textContent=studio.cloud()?"Saved. Every visitor on every device now sees this.":"Saved in this browser only — cloud-config.js is still empty.";
+  }catch(err){$("studioStatus").textContent="Could not save: "+err.message;}
+  finally{btn.disabled=false;}
+};
+if(studio)studio.onChange(()=>{if(!$("studioAdmin").hidden)fillStudio();});
 $("addGame").onclick=async()=>{
  const name=$("newGameName").value.trim(),raw=$("newGameUrl").value.trim(),description=$("newGameDesc").value.trim();
  const genre=$("newGameGenre").value,controls=$("newGameControls").value.trim();

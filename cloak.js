@@ -14,7 +14,10 @@
   'use strict';
 
   var KEY = 'redark.cloak.v1';
-  var PANIC_URL = 'https://classroom.google.com';
+  var PANIC_URL = 'https://google.com';
+  /* The one-key exit. The studio can change it from the admin panel; both
+     "`" and "~" mean the same physical key. */
+  var PANIC_KEY = '`';
 
   var PRESETS = {
     classroom: {
@@ -126,13 +129,35 @@
     apply();
   }
 
+  function isPanicKey(key) {
+    if (key === PANIC_KEY) return true;
+    if (PANIC_KEY === '`' && key === '~') return true;
+    if (PANIC_KEY === '~' && key === '`') return true;
+    return false;
+  }
+
+  function isTyping(e) {
+    var t = e.target;
+    return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]'));
+  }
+
+  /* Repaint the tab as Google Classroom, then leave. Cheap enough to run on
+     the way out, and it means the last thing the browser shows is the cover. */
+  function panic() {
+    try {
+      document.title = PRESETS.classroom.title;
+      var link = document.querySelector('link[rel="icon"]');
+      if (link) link.href = svgIcon('classroom');
+    } catch (err) { /* the page is on its way out */ }
+    try { window.location.replace(PANIC_URL); } catch (err) { /* blocked */ }
+  }
+
   function panicGuard(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    var t = e.target;
-    if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
-    if (e.key === ']' || e.key === '`') {
+    if (isTyping(e)) return;
+    if (isPanicKey(e.key)) {
       e.preventDefault();
-      window.location.replace(PANIC_URL);
+      panic();
     }
   }
 
@@ -163,9 +188,9 @@
 
     win.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === ']' || e.key === '`') {
+      if (isPanicKey(e.key)) {
         e.preventDefault();
-        win.location.replace(PANIC_URL);
+        try { win.location.replace(PANIC_URL); } catch (err) { /* blocked */ }
       }
     });
   }
@@ -225,6 +250,42 @@
 
   document.addEventListener('keydown', panicGuard, true);
 
+  /* A game runs in its own frame, so its keydown never reaches this document.
+     Same-origin game frames get the same guard; a cross-origin frame (an
+     official title embedded from its own site) cannot be reached at all, which
+     is why the header pill stays clickable as the fallback. */
+  function guardFrame(frame) {
+    var doc = null;
+    try { doc = frame.contentDocument; } catch (err) { return; }
+    if (!doc || doc.__redarkGuard) return;
+    doc.__redarkGuard = true;
+    doc.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isTyping(e)) return;
+      if (isPanicKey(e.key)) {
+        e.preventDefault();
+        panic();
+      }
+    }, true);
+  }
+
+  function guardFrames() {
+    var frames = document.querySelectorAll('iframe');
+    for (var i = 0; i < frames.length; i++) {
+      guardFrame(frames[i]);
+      if (!frames[i].__redarkLoad) {
+        frames[i].__redarkLoad = true;
+        frames[i].addEventListener('load', function () { guardFrame(this); });
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', guardFrames);
+  else guardFrames();
+  if (window.MutationObserver) {
+    new MutationObserver(guardFrames).observe(document.documentElement, { childList: true, subtree: true });
+  }
+
   window.RedArkCloak = {
     presets: ORDER.map(function (k) { return { id: k, label: PRESETS[k].label }; }),
     set: set,
@@ -232,6 +293,13 @@
     active: function () { return state.preset !== 'off'; },
     titleFor: function (real) { return state.preset === 'off' ? real : PRESETS[state.preset].title; },
     openBlank: openBlank,
+    panic: panic,
+    panicKey: function () { return PANIC_KEY; },
+    setPanicKey: function (key) {
+      if (typeof key === 'string' && key.length === 1) PANIC_KEY = key;
+      var pill = document.getElementById('panicPill');
+      if (pill) pill.textContent = PANIC_KEY;
+    },
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
     apply: apply
   };

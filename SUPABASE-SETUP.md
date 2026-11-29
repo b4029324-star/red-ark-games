@@ -117,6 +117,38 @@ in this folder instead.
 | Cards show but nothing saves | You are in local mode: `cloud-config.js` still has empty strings. |
 | Everything works on desktop but not on the phone | You edited the file locally only — re-upload the folder / new ZIP to Cloudflare Pages. |
 
+## 7a. The studio desk tables (patch notes, labs, poll, champions)
+
+Everything above also carries the studio desk, added at the bottom of
+`supabase/schema.sql.txt`. If you already ran the file once, run it again: the
+new block only creates what is missing and never touches your games or ads.
+
+| Table | Holds | Who writes |
+|---|---|---|
+| `studio_settings` | the studio email, the panic key, the hero spotlight, the weekly bounty | you, in **ADMIN → STUDIO** |
+| `patch_notes` | the ticker entries (`title`, `body`, `published_on`) | you |
+| `labs` | RED ARK LABS prototypes (`name`, `genre`, `percent`, `features`, `url`, `badge`, `sort`) | you |
+| `polls` | the current poll question and its options (`options` is a JSON array of strings) | you |
+| `poll_votes` | one row per vote (`poll_id`, `option`, `voter_key`) | visitors, anonymously |
+| `champions` | the Wall of Champions (`name`, `badge`, `note`) | you |
+
+Notes:
+
+- **Voting is the one public write.** The policy allows an anonymous insert
+  into `poll_votes` and nothing else; a unique index on
+  `(poll_id, voter_key)` stops a second vote from the same browser, and the
+  site also remembers the vote in `localStorage`.
+- **The studio email is stored in the database**, so every device opens Gmail
+  with the same address. Until you set it, the site shows a warning above the
+  submission cards and the compose links point at the placeholder.
+- **Studio email vs. Gmail links.** Submissions never pass through Supabase:
+  the button opens `mail.google.com/mail/?view=cm…` with the subject and body
+  already filled in. Nothing is stored until you press Send in Gmail.
+- **Editing in bulk.** Each ADMIN → STUDIO field takes one item per line:
+  patch notes as `YYYY-MM-DD | Title | Body`, labs as
+  `Name | Genre | 65 | Feature one; Feature two | play.html?game=id | ALPHA`,
+  champions as `Name | Badge | Note`. Blank lines are ignored.
+
 ## 8. What changed in the code
 
 | File | Change |
@@ -125,7 +157,11 @@ in this folder instead.
 | `redark-cloud.js` | **new** — ~200 lines of `fetch` against Supabase: reads for everyone, sign-in/refresh/sign-out, add/update/delete for admins. No SDK, so visitors download almost nothing extra. |
 | `index.html`, `games.html` | Admin login is email + password; the panel reads and writes the database, merges database games with the 14 built-in ones, and falls back to `localStorage` only when the cloud is not configured. |
 | `play.html` | `?game=<id>` now resolves ids that are not built in by asking the database, and plays cross-host games by pointing the frame at their URL instead of fetching them. |
-| `supabase/schema.sql.txt` | **new** — tables, constraints, RLS policies, `is_admin()`. |
+| `supabase/schema.sql.txt` | **new** — tables, constraints, RLS policies, `is_admin()`, plus the studio desk tables and the public vote insert. |
+| `studio.js` | **new** — patch-notes ticker, RED ARK LABS, the poll, the Gmail pitch/bounty/bug forms, the hero spotlight and the Wall of Champions; reads Supabase when configured, this browser otherwise. |
+| `theme.js` | **new** — the accent pill (Crimson, Electric, Toxic, Mono), saved in `localStorage`, driving `--accent`. |
+| `playtools.js` | **new** — the in-player speedrun timer and the MOVES / CONTROLS drawer. |
+| `cloak.js` | the panic hotkey (default `` ` ``) now also fires while focus is inside a game frame. |
 
 The 14 built-in games stay hardcoded in `index.html`, `games.html` and
 `play.html`, so nothing depends on the database being up.

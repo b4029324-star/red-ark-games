@@ -202,6 +202,47 @@
     return write(adsTable, 'DELETE', '?id=eq.' + encodeURIComponent(id));
   }
 
+  /* ---------- generic table access (studio features) ----------
+     reads are public, writes need the signed-in admin because RLS decides. */
+
+  function listRows(table, query) {
+    return request('/rest/v1/' + table + '?select=*' + (query || ''))
+      .then(function (rows) { return Array.isArray(rows) ? rows : []; });
+  }
+
+  function insertRows(table, rows) {
+    if (!user()) return Promise.reject(new Error('Sign in first.'));
+    return request('/rest/v1/' + table, {
+      method: 'POST',
+      body: rows,
+      prefer: 'return=representation'
+    });
+  }
+
+  function patchRows(table, query, patch) {
+    if (!user()) return Promise.reject(new Error('Sign in first.'));
+    return request('/rest/v1/' + table + (query || ''), {
+      method: 'PATCH',
+      body: patch,
+      prefer: 'return=representation'
+    });
+  }
+
+  /* Poll votes are the one public write: the database policy allows an
+     anonymous insert, and a unique index stops a second vote per browser. */
+  function castVote(pollId, option, voterKey) {
+    return request('/rest/v1/poll_votes', {
+      method: 'POST',
+      body: [{ poll_id: pollId, option: option, voter_key: voterKey }],
+      prefer: 'return=minimal'
+    });
+  }
+
+  function deleteRows(table, query) {
+    if (!user()) return Promise.reject(new Error('Sign in first.'));
+    return request('/rest/v1/' + table + (query || ''), { method: 'DELETE' });
+  }
+
   window.RedArkCloud = {
     configured: configured,
     listGames: listGames,
@@ -211,6 +252,11 @@
     signOut: signOut,
     restore: restore,
     user: user,
+    listRows: listRows,
+    insertRows: insertRows,
+    patchRows: patchRows,
+    deleteRows: deleteRows,
+    castVote: castVote,
     addGame: addGame,
     updateGame: updateGame,
     deleteGame: deleteGame,

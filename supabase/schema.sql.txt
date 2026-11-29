@@ -151,3 +151,120 @@ create policy "ads writable by admins"
 -- select 'games' as t, count(*) from public.games
 -- union all select 'ads', count(*) from public.ads
 -- union all select 'admins', count(*) from public.admins;
+
+-- =====================================================================
+-- STUDIO DESK (patch notes, labs, poll, champions, studio settings)
+-- Run this block too if you already ran everything above: it is additive
+-- and safe to run again.
+-- =====================================================================
+
+create table if not exists public.studio_settings (
+  id            text primary key default 'main',
+  studio_email  text not null default '' check (char_length(studio_email) <= 160),
+  panic_key     text not null default '`' check (char_length(panic_key) <= 2),
+  hero_name     text not null default '' check (char_length(hero_name) <= 60),
+  hero_power    text not null default '' check (char_length(hero_power) <= 200),
+  hero_finisher text not null default '' check (char_length(hero_finisher) <= 200),
+  bounty_game   text not null default '' check (char_length(bounty_game) <= 80),
+  bounty_target text not null default '' check (char_length(bounty_target) <= 200),
+  bounty_note   text not null default '' check (char_length(bounty_note) <= 500),
+  bounty_reward text not null default '' check (char_length(bounty_reward) <= 200),
+  updated_at    timestamptz not null default now()
+);
+
+create table if not exists public.patch_notes (
+  id           uuid primary key default gen_random_uuid(),
+  title        text not null check (char_length(title) between 1 and 120),
+  body         text not null default '' check (char_length(body) <= 600),
+  published_on date not null default current_date,
+  created_at   timestamptz not null default now()
+);
+
+create table if not exists public.labs (
+  id       text primary key,
+  name     text not null check (char_length(name) between 1 and 100),
+  genre    text not null default '' check (char_length(genre) <= 30),
+  percent  integer not null default 0 check (percent between 0 and 100),
+  features text not null default '' check (char_length(features) <= 600),
+  url      text not null default '' check (char_length(url) <= 300),
+  badge    text not null default 'ALPHA' check (char_length(badge) <= 12),
+  sort     integer not null default 0
+);
+
+create table if not exists public.polls (
+  id         text primary key default 'current',
+  question   text not null default '' check (char_length(question) <= 160),
+  options    jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.poll_votes (
+  id         uuid primary key default gen_random_uuid(),
+  poll_id    text not null default 'current' check (char_length(poll_id) <= 40),
+  option     text not null check (char_length(option) between 1 and 80),
+  voter_key  text not null default '' check (char_length(voter_key) <= 60),
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists poll_votes_once_per_browser
+  on public.poll_votes (poll_id, voter_key) where voter_key <> '';
+
+create table if not exists public.champions (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null check (char_length(name) between 1 and 60),
+  badge      text not null default 'Champion' check (char_length(badge) <= 40),
+  note       text not null default '' check (char_length(note) <= 300),
+  created_at timestamptz not null default now()
+);
+
+revoke all on public.studio_settings from anon;
+revoke all on public.patch_notes     from anon;
+revoke all on public.labs            from anon;
+revoke all on public.polls           from anon;
+revoke all on public.poll_votes      from anon;
+revoke all on public.champions       from anon;
+
+grant select on public.studio_settings, public.patch_notes, public.labs,
+                public.polls, public.poll_votes, public.champions to anon, authenticated;
+grant insert, update, delete on public.studio_settings, public.patch_notes,
+                                public.labs, public.polls, public.champions to authenticated;
+grant insert on public.poll_votes to anon, authenticated;
+
+alter table public.studio_settings enable row level security;
+alter table public.patch_notes     enable row level security;
+alter table public.labs            enable row level security;
+alter table public.polls           enable row level security;
+alter table public.poll_votes      enable row level security;
+alter table public.champions       enable row level security;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['studio_settings','patch_notes','labs','polls','champions'] loop
+    execute format('drop policy if exists "%s readable by everyone" on public.%I', t, t);
+    execute format('create policy "%s readable by everyone" on public.%I for select to anon, authenticated using (true)', t, t);
+    execute format('drop policy if exists "%s writable by admins" on public.%I', t, t);
+    execute format('create policy "%s writable by admins" on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t, t);
+  end loop;
+end $$;
+
+-- Votes: everyone may add one, nobody may read or change them through a
+-- signed-out session beyond the counts the poll page already shows.
+drop policy if exists "votes readable by everyone" on public.poll_votes;
+create policy "votes readable by everyone"
+  on public.poll_votes for select to anon, authenticated using (true);
+
+drop policy if exists "votes insertable by anyone" on public.poll_votes;
+create policy "votes insertable by anyone"
+  on public.poll_votes for insert to anon, authenticated with check (char_length(option) between 1 and 80);
+
+drop policy if exists "votes deletable by admins" on public.poll_votes;
+create policy "votes deletable by admins"
+  on public.poll_votes for delete to authenticated using (public.is_admin());
+
+-- First settings row, so the panel has something to update:
+insert into public.studio_settings (id) values ('main') on conflict (id) do nothing;
+insert into public.polls (id, question, options)
+values ('current', 'Which mode should the next update add?',
+        '["Tag-team fights","Endless wave mode","Photo mode","A second western map"]'::jsonb)
+on conflict (id) do nothing;
