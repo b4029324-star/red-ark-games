@@ -372,5 +372,16 @@
     "mark": "FS",
     "cover": "covers/floppy-scrap-3d.jpg",
     "url": "play.html?game=floppy-scrap-3d"
+  },
+  {
+    "id": "nightwatch-1998",
+    "name": "Nightwatch 1998",
+    "sub": "Anomaly Hunt Horror",
+    "genre": "Horror",
+    "controls": "WASD walk, SHIFT hurry, mouse look, F flashlight, ESC pause — then pick DOOR A or DOOR B",
+    "description": "You are the night guard on the west corridor with a bodycam rolling. Walk the hallway, learn it, and report what you see. Take DOOR A if nothing changed, DOOR B if anything did. Each correct door moves the clock an hour; a wrong one sends you back to midnight.",
+    "mark": "NW",
+    "cover": "covers/nightwatch-1998.jpg",
+    "url": "play.html?game=nightwatch-1998"
   }
 ]

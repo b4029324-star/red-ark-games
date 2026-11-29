@@ -142,7 +142,7 @@ footer a{color:#ddd;margin:0;text-decoration:none}
 <span class="panic-pill" title="Press this key anywhere, even inside a game, to leave the page">PANIC <b id="panicPill">`</b></span>
 </div><button class="admin-open" id="adminButton">ADMIN</button></header>
 <main>
-<section class="hero"><div class="eyebrow">YOUR NEXT MATCH STARTS HERE</div><h1>PLAY YOUR<br><span style="color:var(--red)">NEXT GAME.</span></h1><p>Thirty-four full games made here, plus seven official games from other studios that run in this tab. Seventeen of them are 3D titles built here, with real lighting and shadows &mdash; the most recent ten are Iron Ring, Neon Dojo, Blockyard, Hollow Bell, Night Shift, Dust &amp; Lead, Red Mesa, Breach Point, Last Light and Paper Moon. They join Ascend, Lemon Off-Road, Gali Sandbox, Dusty Drive, The Laughing House, Burger Rush, Hog Jog and Brick Storm, plus the two newest, <em>Iron Front</em> (combined-arms shooter with drivable tanks and jets) and <em>Floppy Scrap 3D</em> (a toybox platform fighter for two), alongside <a href="#official" style="color:#ff8a93">Minecraft Classic, Slither.io and five more</a> — no downloads, no new tabs.</p></section>
+<section class="hero"><div class="eyebrow">YOUR NEXT MATCH STARTS HERE</div><h1>PLAY YOUR<br><span style="color:var(--red)">NEXT GAME.</span></h1><p>Thirty-five full games made here, plus seven official games from other studios that run in this tab. Eighteen of them are 3D titles built here, with real lighting and shadows &mdash; the most recent ten are Iron Ring, Neon Dojo, Blockyard, Hollow Bell, Night Shift, Dust &amp; Lead, Red Mesa, Breach Point, Last Light and Paper Moon. They join Ascend, Lemon Off-Road, Gali Sandbox, Dusty Drive, The Laughing House, Burger Rush, Hog Jog and Brick Storm, plus the two newest, <em>Iron Front</em> (combined-arms shooter with drivable tanks and jets) and <em>Floppy Scrap 3D</em> (a toybox platform fighter for two), plus <em>Nightwatch 1998</em> (a bodycam anomaly hunt), alongside <a href="#official" style="color:#ff8a93">Minecraft Classic, Slither.io and five more</a> — no downloads, no new tabs.</p></section>
 <div class="patch-ticker" id="studioTicker" aria-label="Latest studio patch notes" hidden></div>
 <section><div class="section-head"><h2>GAME LIBRARY</h2><small id="gameCount">15 GAMES</small></div>
 <div class="lib-tools"><div class="search-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
@@ -643,6 +643,17 @@ const starter = [
 "mark": "FS",
 "cover": "covers/floppy-scrap-3d.jpg",
 "url": "play.html?game=floppy-scrap-3d"
+},
+{
+"id": "nightwatch-1998",
+"name": "Nightwatch 1998",
+"sub": "Anomaly Hunt Horror",
+"genre": "Horror",
+"controls": "WASD walk, SHIFT hurry, mouse look, F flashlight, ESC pause — then pick DOOR A or DOOR B",
+"description": "You are the night guard on the west corridor with a bodycam rolling. Walk the hallway, learn it, and report what you see. Take DOOR A if nothing changed, DOOR B if anything did. Each correct door moves the clock an hour; a wrong one sends you back to midnight.",
+"mark": "NW",
+"cover": "covers/nightwatch-1998.jpg",
+"url": "play.html?game=nightwatch-1998"
 }
 ];
 const read = (key, fallback) => { try { const v=JSON.parse(localStorage.getItem(key)); return Array.isArray(v)?v:fallback; } catch { return fallback; } };
