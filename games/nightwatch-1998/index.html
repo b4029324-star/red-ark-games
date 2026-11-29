@@ -100,7 +100,7 @@ body{font-family:var(--font-body);-webkit-user-select:none;user-select:none;touc
         <div class="a"><span>DOOR A · CLEAR</span>Take it if the hallway is exactly as before.</div>
         <div class="b"><span>DOOR B · ANOMALY</span>Take it if anything changed: a moved object, a red flickering light, an extra door, someone standing there.</div>
       </div>
-      <p>Each correct door moves the clock one hour forward. A wrong door sends you back to 12:00 AM.</p>
+      <p>Each correct door moves the clock one hour forward. A wrong door sends you back to 12:00 AM. <strong>If someone is standing in the hall, do not stare at him.</strong></p>
       <div class="rules">
         <kbd>WASD</kbd><span>Walk (hold Shift to hurry)</span>
         <kbd>MOUSE</kbd><span>Look around</span>
@@ -114,7 +114,7 @@ body{font-family:var(--font-body);-webkit-user-select:none;user-select:none;touc
 </div>
 
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+{"imports":{"three":"./three.module.js"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -137,8 +137,9 @@ const ANOM_KEYS = Object.keys(ANOM_TEXT);
 const state = {
   phase:'menu', hour:0, anomaly:null, freshLoop:true, lastAnom:null,
   yaw:0, pitch:0, pos:new THREE.Vector3(0,EYE,0.4), keys:{}, flash:false,
-  t:0, footT:0, startTime:0, figureGone:false, locked:false
+  t:0, footT:0, startTime:0, figureGone:false, locked:false, stare:0
 };
+const tmpV = new THREE.Vector3(), tmpD = new THREE.Vector3();
 const touchy = matchMedia('(pointer:coarse)').matches;
 if (touchy) document.getElementById('game').classList.add('touchy');
 
@@ -423,7 +424,7 @@ function resetLayout() {
   doorStorage.userData.pivot.rotation.y = 0;
   doorB12.userData.pivot.rotation.y = 0;
   extraDoor.visible = false;
-  figure.visible = false; state.figureGone = false;
+  figure.visible = false; state.figureGone = false; state.stare = 0;
   fixtures.forEach(f => { f.red = false; f.light.color.set(0xe9f0d8); f.tubeMat.color.set(0xf2f6e8); f.light.intensity = f.base; });
 }
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -455,7 +456,7 @@ function newLoop() {
 }
 
 /* ---------- audio ---------- */
-let ac = null, master = null, noiseBuf = null;
+let ac = null, master = null, noiseBuf = null, stareGain = null;
 function initAudio() {
   if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
   ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -475,6 +476,11 @@ function initAudio() {
   for (let i = 0; i < bd.length; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; bd[i] = last * 3.5; }
   const bs = ac.createBufferSource(); bs.buffer = bb; bs.loop = true;
   const bg = ac.createGain(); bg.gain.value = .06; bs.connect(bg); bg.connect(master); bs.start();
+  // rising static while you stare at the figure
+  const ss = ac.createBufferSource(); ss.buffer = noiseBuf; ss.loop = true;
+  const sf = ac.createBiquadFilter(); sf.type = 'highpass'; sf.frequency.value = 1500;
+  stareGain = ac.createGain(); stareGain.gain.value = 0;
+  ss.connect(sf); sf.connect(stareGain); stareGain.connect(master); ss.start();
 }
 function noiseHit(dur, freq, q, gain, when = 0) {
   if (!ac) return;
@@ -582,24 +588,30 @@ function resolveDoor(choice) {
       setTimeout(() => { $('fade').style.opacity = 0; state.phase = 'play'; }, 700);
     }, 600);
   } else {
-    setTimeout(() => {
-      state.phase = 'scare';
-      scareSound();
-      scareC.style.display = 'block';
-      const t0 = performance.now();
-      const loop = () => {
-        const p = (performance.now() - t0) / 1300;
-        if (p < 1) { drawScare(p); requestAnimationFrame(loop); return; }
-        scareC.style.display = 'none';
-        const what = state.anomaly ? ANOM_TEXT[state.anomaly] : 'Nothing had changed.';
-        state.hour = 0; state.freshLoop = true; state.lastAnom = null;
-        updateHud(); newLoop();
-        announce('12:00 AM', `WRONG DOOR. ${what.toUpperCase()}`, true, 3200);
-        setTimeout(() => { $('fade').style.opacity = 0; state.phase = 'play'; }, 900);
-      };
-      loop();
-    }, 350);
+    const what = state.anomaly ? ANOM_TEXT[state.anomaly] : 'Nothing had changed.';
+    setTimeout(() => jumpScare(`WRONG DOOR. ${what}`), 350);
   }
+}
+function jumpScare(msg) {
+  state.phase = 'scare';
+  state.stare = 0;
+  if (stareGain) stareGain.gain.value = 0;
+  scareSound();
+  scareC.style.display = 'block';
+  const t0 = performance.now();
+  const loop = () => {
+    const p = (performance.now() - t0) / 1300;
+    if (p < 1) { drawScare(p); requestAnimationFrame(loop); return; }
+    $('fade').style.transition = 'none'; $('fade').style.opacity = 1;
+    scareC.style.display = 'none';
+    $('noise').style.opacity = '';
+    state.hour = 0; state.freshLoop = true; state.lastAnom = null;
+    updateHud(); newLoop();
+    announce('12:00 AM', msg.toUpperCase(), true, 3200);
+    requestAnimationFrame(() => { $('fade').style.transition = ''; });
+    setTimeout(() => { $('fade').style.opacity = 0; state.phase = 'play'; }, 900);
+  };
+  loop();
 }
 function win() {
   state.phase = 'win';
@@ -742,7 +754,22 @@ function frame() {
     if (figure.visible && Math.hypot(p.x - figure.position.x, p.z - figure.position.z) < 4.2) {
       figure.visible = false; state.figureGone = true; noiseHit(.35, 2400, .6, .4);
     }
-    if (figure.visible) figure.lookAt(p.x, 0, p.z);
+    if (figure.visible) {
+      figure.lookAt(p.x, 0, p.z);
+      // staring: figure's head near the centre of view builds up, then he attacks
+      camera.updateMatrixWorld();
+      camera.getWorldDirection(tmpV);
+      tmpD.set(figure.position.x - p.x, 1.75 - camera.position.y, figure.position.z - p.z);
+      const dist = tmpD.length(); tmpD.normalize();
+      if (tmpV.dot(tmpD) > .975 && dist < 24) state.stare += dt;
+      else state.stare = Math.max(0, state.stare - dt * 1.5);
+    } else state.stare = Math.max(0, state.stare - dt * 3);
+    const STARE_LIMIT = .5;
+    const sp = Math.min(1, state.stare / STARE_LIMIT);
+    $('noise').style.opacity = (.13 + sp * .45).toFixed(3);
+    if (stareGain) stareGain.gain.value = sp * sp * .35;
+    camera.rotation.z += (Math.random() - .5) * .03 * sp;
+    if (state.stare >= STARE_LIMIT) jumpScare('You stared at him.');
   } else if (state.phase === 'menu') {
     camera.position.set(0, EYE, .4 + Math.sin(state.t * .3) * .1);
     camera.rotation.set(0, Math.sin(state.t * .2) * .08, 0);
