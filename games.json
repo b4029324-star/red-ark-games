@@ -383,5 +383,16 @@
     "mark": "NW",
     "cover": "covers/nightwatch-1998.jpg",
     "url": "play.html?game=nightwatch-1998"
+  },
+{
+    "id": "ward-7",
+    "name": "Ward 7: Night Shift",
+    "sub": "Hospital Horror",
+    "genre": "Horror",
+    "controls": "WASD move, SHIFT jog, mouse look, F flashlight, E open/talk/hold to clean, 1 treat patient, 2 seal room",
+    "description": "Custodial shift on the seventh floor of St. Audra General. Four rooms an hour, two messes each, then the patient. Treat the ones who still look and sound human; seal the rooms where the eyes, the head or the voice are wrong. Sign the log when the last round is done.",
+    "mark": "W7",
+    "cover": "covers/ward-7.jpg",
+    "url": "play.html?game=ward-7"
   }
 ]
