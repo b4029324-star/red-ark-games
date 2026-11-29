@@ -16,16 +16,18 @@
 
   var CLOUD = window.RedArkCloud;
   var cloudOn = !!(CLOUD && CLOUD.configured && CLOUD.configured());
-  var LOCAL_KEY = 'redark.studio.v2';
+  var LOCAL_KEY = 'redark.studio.v3';
   var VOTE_KEY = 'redark.poll.vote.v1';
 
   var DEFAULTS = {
     settings: {
       studio_email: STUDIO_EMAIL,
       panic_key: '`',
-      hero_name: 'Volt Harker',
-      hero_power: 'Live wire — drags a street lamp cable like a whip',
-      hero_finisher: 'Blackout Drop: kills the lights, then the block',
+      /* Empty on purpose: no hero has been crowned yet. The first real pick
+         is set in Admin -> STUDIO and only then fills the spotlight. */
+      hero_name: '',
+      hero_power: '',
+      hero_finisher: '',
       bounty_game: 'Red Mesa',
       bounty_target: 'Survive 8 waves with every shop still standing',
       bounty_note: 'Screenshot the results screen with the wave count visible. Fastest verified clear takes the week.',
@@ -403,9 +405,13 @@
     if (!host) return;
     var s = data.settings;
     clear(host);
-    if (!s.hero_name) { host.hidden = true; return; }
     host.hidden = false;
     host.appendChild(el('span', 'card-kicker', 'COMMUNITY HERO OF THE WEEK'));
+    if (!s.hero_name) {
+      host.appendChild(el('h3', null, 'No hero crowned yet'));
+      host.appendChild(el('p', null, 'Nobody has won the spotlight so far. Send a pitch with the box on the left — the studio reads every one and crowns a hero when a design is ready to build.'));
+      return;
+    }
     host.appendChild(el('h3', null, s.hero_name));
     if (s.hero_power) {
       var p = el('p');
