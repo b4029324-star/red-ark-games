@@ -828,7 +828,7 @@ $("studioSave").onclick=async()=>{
   // Read every field before the first await: each save re-renders the desk and
   // refills this panel, so anything read afterwards would be the old text again.
   const settings={
-    studio_email:$("studioEmail").value.trim()||"YOUR_GMAIL@gmail.com",
+    studio_email:$("studioEmail").value.trim()||studio.STUDIO_EMAIL,
     panic_key:($("studioPanic").value||"`").slice(0,1),
     hero_name:$("studioHeroName").value.trim(),
     hero_power:$("studioHeroPower").value.trim(),
@@ -850,7 +850,7 @@ $("studioSave").onclick=async()=>{
     if(options.length>1)await studio.savePoll(pollQuestion,options,resetVotes);
     $("studioPollReset").checked=false;
     studio.renderAll();fillStudio();
-    $("studioEmailWarn").hidden=studio.settings().studio_email!=="YOUR_GMAIL@gmail.com";
+    const studioEmail=studio.settings().studio_email;$("studioEmailWarn").hidden=!!studioEmail&&studioEmail!=="YOUR_GMAIL@gmail.com";
     $("studioStatus").textContent=studio.cloud()?"Saved. Every visitor on every device now sees this.":"Saved in this browser only — cloud-config.js is still empty.";
   }catch(err){$("studioStatus").textContent="Could not save: "+err.message;}
   finally{btn.disabled=false;}

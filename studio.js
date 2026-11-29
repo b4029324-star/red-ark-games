@@ -12,7 +12,8 @@
   'use strict';
 
   /* ---- feature 1: the one address every submission goes to ---- */
-  var STUDIO_EMAIL = 'YOUR_GMAIL@gmail.com';
+  var STUDIO_EMAIL = 'b4029324@gmail.com'; // the studio inbox: same address as contact.html
+  var PLACEHOLDER_EMAIL = 'YOUR_GMAIL@gmail.com'; // old builds saved this; warn if it ever comes back
 
   var CLOUD = window.RedArkCloud;
   var cloudOn = !!(CLOUD && CLOUD.configured && CLOUD.configured());
@@ -755,7 +756,7 @@
   function boot() {
     loadAll().then(function () {
       renderAll();
-      if (data.settings.studio_email === STUDIO_EMAIL) {
+      if (!data.settings.studio_email || data.settings.studio_email === PLACEHOLDER_EMAIL) {
         var warn = document.getElementById('studioEmailWarn');
         if (warn) warn.hidden = false;
       }
