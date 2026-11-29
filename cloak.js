@@ -41,7 +41,7 @@
     off: {
       label: 'Off (RED ARK)',
       title: 'RED ARK GAMES',
-      description: 'Thirty full games made here, plus official browser games from other studios, playable in this tab.',
+      description: 'Thirty-two full games made here, plus official browser games from other studios, playable in this tab.',
       icon: 'ark'
     }
   };

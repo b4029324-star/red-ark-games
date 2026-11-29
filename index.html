@@ -142,7 +142,7 @@ footer a{color:#ddd;margin:0;text-decoration:none}
 <span class="panic-pill" title="Press this key anywhere, even inside a game, to leave the page">PANIC <b id="panicPill">`</b></span>
 </div><button class="admin-open" id="adminButton">ADMIN</button></header>
 <main>
-<section class="hero"><div class="eyebrow">YOUR NEXT MATCH STARTS HERE</div><h1>PLAY YOUR<br><span style="color:var(--red)">NEXT GAME.</span></h1><p>Thirty full games made here, plus seven official games from other studios that run in this tab. Fifteen of them are 3D titles built here, with real lighting and shadows &mdash; the newest ten are Iron Ring, Neon Dojo, Blockyard, Hollow Bell, Night Shift, Dust &amp; Lead, Red Mesa, Breach Point, Last Light and Paper Moon. They join Ascend, Lemon Off-Road, Gali Sandbox, Dusty Drive, The Laughing House, Burger Rush, Hog Jog and Brick Storm, alongside <a href="#official" style="color:#ff8a93">Minecraft Classic, Slither.io and five more</a> — no downloads, no new tabs.</p></section>
+<section class="hero"><div class="eyebrow">YOUR NEXT MATCH STARTS HERE</div><h1>PLAY YOUR<br><span style="color:var(--red)">NEXT GAME.</span></h1><p>Thirty-two full games made here, plus seven official games from other studios that run in this tab. Fifteen of them are 3D titles built here, with real lighting and shadows &mdash; the newest ten are Iron Ring, Neon Dojo, Blockyard, Hollow Bell, Night Shift, Dust &amp; Lead, Red Mesa, Breach Point, Last Light and Paper Moon. They join Ascend, Lemon Off-Road, Gali Sandbox, Dusty Drive, The Laughing House, Burger Rush, Hog Jog and Brick Storm, alongside <a href="#official" style="color:#ff8a93">Minecraft Classic, Slither.io and five more</a> — no downloads, no new tabs.</p></section>
 <div class="patch-ticker" id="studioTicker" aria-label="Latest studio patch notes" hidden></div>
 <section><div class="section-head"><h2>GAME LIBRARY</h2><small id="gameCount">15 GAMES</small></div>
 <div class="lib-tools"><div class="search-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
@@ -599,6 +599,28 @@ const starter = [
 "mark": "PM",
 "cover": "covers/paper-moon.jpg",
 "url": "play.html?game=paper-moon"
+},
+{
+"id": "neon-skyfall",
+"name": "Neon Skyfall",
+"sub": "Rooftop Fighting",
+"genre": "Fighting",
+"controls": "WASD to move, J punch, K kick, L special, I block",
+"description": "A neon rooftop, two fighters and a health bar each. Read the jump-in, block the special, and finish the combo before the round timer does.",
+"mark": "NS",
+"cover": "covers/neon-skyfall.jpg",
+"url": "play.html?game=neon-skyfall"
+},
+{
+"id": "ragdoll-protocol",
+"name": "Ragdoll Protocol",
+"sub": "Physics Sandbox Brawler",
+"genre": "Sandbox",
+"controls": "WASD to move, mouse to look, SPACE to jump and jet, J punch, K grab, L throw",
+"description": "A physics playground with limp-bodied brawlers in it. Pick up anything, weld it, fire a thruster under it, and see what the engine does next.",
+"mark": "RP",
+"cover": "covers/ragdoll-protocol.jpg",
+"url": "play.html?game=ragdoll-protocol"
 }
 ];
 const read = (key, fallback) => { try { const v=JSON.parse(localStorage.getItem(key)); return Array.isArray(v)?v:fallback; } catch { return fallback; } };
