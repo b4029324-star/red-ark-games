@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>WARD 7: Night Shift</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,7 +60,6 @@ body{font-family:var(--mono);font-size:14px}
 #hourcard{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .6s}
 #hourcard .t{font-family:var(--display);font-weight:700;font-size:clamp(48px,11vw,120px);letter-spacing:.04em;line-height:1}
 #hourcard .s{font-size:13px;letter-spacing:.3em;color:var(--dim);margin-top:10px}
-.screen[hidden]{display:none}
 .screen{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));overflow:auto}
 .card{max-width:620px;width:100%}
 .card h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,9vw,86px);line-height:.95;margin:0 0 4px;letter-spacing:.01em;text-wrap:balance}
@@ -1233,3 +1233,5 @@ setupHour(0);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>rooms.forEach(drawPlate));
 frame();
 </script>
+
+</body></html>
