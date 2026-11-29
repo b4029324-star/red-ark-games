@@ -16,7 +16,7 @@
 
   var CLOUD = window.RedArkCloud;
   var cloudOn = !!(CLOUD && CLOUD.configured && CLOUD.configured());
-  var LOCAL_KEY = 'redark.studio.v1';
+  var LOCAL_KEY = 'redark.studio.v2';
   var VOTE_KEY = 'redark.poll.vote.v1';
 
   var DEFAULTS = {
@@ -52,13 +52,9 @@
       { id: 'lab-breach-point', name: 'Breach Point: Co-op', genre: 'Shooter', percent: 21, url: 'play.html?game=breach-point', badge: 'IN-DEV',
         features: 'Shared breach door|Split wave budget|Downed-and-revive' }
     ],
-    champions: [
-      { name: 'Ash K.', badge: 'Bounty Winner', note: 'Red Mesa, 11 waves, no shop lost.' },
-      { name: 'Mira D.', badge: 'Hero Creator', note: 'Iron Ring\'s "Sable" made it into the roster.' },
-      { name: 'Tobias R.', badge: 'Official QA Tester', note: 'Found the bell duplication bug in one evening.' },
-      { name: 'Juno P.', badge: 'Bounty Winner', note: 'Fastest clean clear of Blockyard.' },
-      { name: 'Kai L.', badge: 'Hero Creator', note: 'Pitched the grapple finisher used in Neon Dojo.' }
-    ]
+    /* Empty on purpose: nobody has won anything yet, and the wall must not
+       invent a winner. The first real claim is added in Admin -> STUDIO. */
+    champions: []
   };
 
   var data = null;
@@ -444,6 +440,18 @@
       host.appendChild(reward);
     }
 
+    var winners = (data.champions || []).filter(function (c) { return /bounty/i.test(c.badge || ''); });
+    var status = el('p', 'bounty-status');
+    status.id = 'bountyStatus';
+    if (winners.length) {
+      status.appendChild(el('b', null, 'CURRENT HOLDER  '));
+      status.appendChild(document.createTextNode(winners[0].name + (winners[0].note ? ' — ' + winners[0].note : '')));
+    } else {
+      status.appendChild(el('b', null, 'STATUS  '));
+      status.appendChild(document.createTextNode('Nobody has won it yet. The first verified clear takes the week.'));
+    }
+    host.appendChild(status);
+
     var row = el('div', 'field-row');
     var name = el('input');
     name.id = 'bountyName'; name.type = 'text'; name.maxLength = 40;
@@ -487,7 +495,7 @@
       tile.appendChild(body);
       host.appendChild(tile);
     });
-    if (!(data.champions || []).length) host.appendChild(el('p', 'empty', 'The wall is empty. Win a bounty and take the first spot.'));
+    if (!(data.champions || []).length) host.appendChild(el('p', 'empty', 'Nobody has won it yet. Beat the weekly bounty below and the first spot on this wall is yours.'));
   }
 
   /* ---------- features 5 & 7: pitch box and bug desk ---------- */
@@ -582,7 +590,10 @@
   function replaceRows(table, rows) {
     if (!cloudOn) return Promise.resolve();
     return CLOUD.listRows(table).then(function (old) {
-      return CLOUD.insertRows(table, rows).then(function () {
+      /* An empty list is a legitimate save (clearing the wall), and posting
+         zero rows is not: skip the insert and just drop what is there. */
+      var write = rows.length ? CLOUD.insertRows(table, rows) : Promise.resolve();
+      return write.then(function () {
         var ids = old.map(function (r) { return r.id; }).filter(function (v) { return v != null; });
         if (!ids.length) return null;
         return CLOUD.deleteRows(table, '?id=in.(' + ids.join(',') + ')');

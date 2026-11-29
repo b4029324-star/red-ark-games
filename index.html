@@ -109,6 +109,8 @@ footer a{color:#ddd;margin:0;text-decoration:none}
 .bounty-target{color:#ffcf7a!important;font-weight:800;font-size:13px!important}
 .bounty-reward{font-size:12.5px!important}
 .bounty-reward b{color:#e8e9ec;letter-spacing:.08em;font-size:10.5px}
+.bounty-status{margin:10px 0 0!important;padding:8px 10px;border:1px dashed #4a4f5a;border-radius:8px;font-size:12px!important;color:#c9ccd3!important;background:#0c0e12}
+.bounty-status b{color:#ffb3ba;letter-spacing:.08em;font-size:10px}
 .field-row{display:flex;gap:8px;margin:0 0 10px}
 .field-row .field{margin:0;flex:1}
 .field-row input{flex:1;min-width:0;background:#0b0d11;color:#fff;border:1px solid #414651;border-radius:8px;padding:9px 10px;font:inherit;font-size:12.5px}
@@ -823,23 +825,29 @@ $("studioTab").onclick=()=>showAdminTab("studio");
 $("studioSave").onclick=async()=>{
   if(!studio){$("studioStatus").textContent="The studio script did not load.";return;}
   const btn=$("studioSave");btn.disabled=true;$("studioStatus").textContent="Saving…";
+  // Read every field before the first await: each save re-renders the desk and
+  // refills this panel, so anything read afterwards would be the old text again.
+  const settings={
+    studio_email:$("studioEmail").value.trim()||"YOUR_GMAIL@gmail.com",
+    panic_key:($("studioPanic").value||"`").slice(0,1),
+    hero_name:$("studioHeroName").value.trim(),
+    hero_power:$("studioHeroPower").value.trim(),
+    hero_finisher:$("studioHeroFinisher").value.trim(),
+    bounty_game:$("studioBountyGame").value.trim(),
+    bounty_target:$("studioBountyTarget").value.trim(),
+    bounty_note:$("studioBountyNote").value.trim(),
+    bounty_reward:$("studioBountyReward").value.trim()
+  };
+  const patchesText=$("studioPatches").value, labsText=$("studioLabs").value, champsText=$("studioChampions").value;
+  const pollQuestion=$("studioPollQ").value.trim()||"Which mode next?";
   const options=$("studioPollOptions").value.split("\n").map(v=>v.trim()).filter(Boolean);
+  const resetVotes=$("studioPollReset").checked;
   try{
-    await studio.saveSettings({
-      studio_email:$("studioEmail").value.trim()||"YOUR_GMAIL@gmail.com",
-      panic_key:($("studioPanic").value||"`").slice(0,1),
-      hero_name:$("studioHeroName").value.trim(),
-      hero_power:$("studioHeroPower").value.trim(),
-      hero_finisher:$("studioHeroFinisher").value.trim(),
-      bounty_game:$("studioBountyGame").value.trim(),
-      bounty_target:$("studioBountyTarget").value.trim(),
-      bounty_note:$("studioBountyNote").value.trim(),
-      bounty_reward:$("studioBountyReward").value.trim()
-    });
-    await studio.replacePatches(studio.parsePatches($("studioPatches").value));
-    await studio.replaceLabs(studio.parseLabs($("studioLabs").value));
-    await studio.replaceChampions(studio.parseChampions($("studioChampions").value));
-    if(options.length>1)await studio.savePoll($("studioPollQ").value.trim()||"Which mode next?",options,$("studioPollReset").checked);
+    await studio.saveSettings(settings);
+    await studio.replacePatches(studio.parsePatches(patchesText));
+    await studio.replaceLabs(studio.parseLabs(labsText));
+    await studio.replaceChampions(studio.parseChampions(champsText));
+    if(options.length>1)await studio.savePoll(pollQuestion,options,resetVotes);
     $("studioPollReset").checked=false;
     studio.renderAll();fillStudio();
     $("studioEmailWarn").hidden=studio.settings().studio_email!=="YOUR_GMAIL@gmail.com";
